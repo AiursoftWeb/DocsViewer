@@ -18,11 +18,20 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="Back to first page" xml:space="preserve">
+      <data name="AI Semantic Search" xml:space="preserve">
+    <value>AIセマンティック検索</value>
+  </data>
+  <data name="Back to first page" xml:space="preserve">
     <value>最初のページに戻る</value>
   </data>
   <data name="First" xml:space="preserve">
     <value>最初</value>
+  </data>
+  <data name="Found {0} documents matching your query." xml:space="preserve">
+    <value>クエリに一致する{0}件のドキュメントが見つかりました。</value>
+  </data>
+  <data name="Keyword Search" xml:space="preserve">
+    <value>キーワード検索</value>
   </data>
   <data name="Last" xml:space="preserve">
     <value>最終</value>
@@ -32,6 +41,9 @@
   </data>
   <data name="No documents matched your search. Try different keywords." xml:space="preserve">
     <value>検索条件に一致するドキュメントが見つかりませんでした。別のキーワードをお試しください。</value>
+  </data>
+  <data name="Page {0} of {1}" xml:space="preserve">
+    <value>{0} / {1} ページ</value>
   </data>
   <data name="Previous" xml:space="preserve">
     <value>前へ</value>

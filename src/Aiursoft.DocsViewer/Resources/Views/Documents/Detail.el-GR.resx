@@ -51,6 +51,9 @@
   <data name="Favorite" xml:space="preserve">
     <value>Αγαπημένα</value>
   </data>
+  <data name="Favorited" xml:space="preserve">
+    <value>Αγαπημένο</value>
+  </data>
   <data name="History" xml:space="preserve">
     <value>Ιστορικό</value>
   </data>
@@ -68,6 +71,9 @@
   </data>
   <data name="Like" xml:space="preserve">
     <value>Αρέσει</value>
+  </data>
+  <data name="Liked" xml:space="preserve">
+    <value>Αρέστηκε</value>
   </data>
   <data name="Login to comment" xml:space="preserve">
     <value>Συνδεθείτε για να σχολιάσετε</value>
@@ -92,6 +98,9 @@
   </data>
   <data name="Reply" xml:space="preserve">
     <value>Απάντηση</value>
+  </data>
+  <data name="Reply to {0}..." xml:space="preserve">
+    <value>Απάντηση στο {0}...</value>
   </data>
   <data name="Send Reply" xml:space="preserve">
     <value>Αποστολή Απάντησης</value>

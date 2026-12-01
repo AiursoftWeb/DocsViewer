@@ -18,11 +18,20 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="Back to first page" xml:space="preserve">
+      <data name="AI Semantic Search" xml:space="preserve">
+    <value>การค้นหาเชิงความหมายด้วย AI</value>
+  </data>
+  <data name="Back to first page" xml:space="preserve">
     <value>กลับไปยังหน้าแรก</value>
   </data>
   <data name="First" xml:space="preserve">
     <value>หน้าแรก</value>
+  </data>
+  <data name="Found {0} documents matching your query." xml:space="preserve">
+    <value>พบเอกสาร {0} รายการที่ตรงกับคำค้นหาของคุณ</value>
+  </data>
+  <data name="Keyword Search" xml:space="preserve">
+    <value>การค้นหาคำหลัก</value>
   </data>
   <data name="Last" xml:space="preserve">
     <value>หน้าสุดท้าย</value>
@@ -32,6 +41,9 @@
   </data>
   <data name="No documents matched your search. Try different keywords." xml:space="preserve">
     <value>ไม่พบเอกสารที่ตรงกับคำค้นหาของคุณ ลองใช้คำสำคัญอื่นดู</value>
+  </data>
+  <data name="Page {0} of {1}" xml:space="preserve">
+    <value>หน้า {0} จาก {1}</value>
   </data>
   <data name="Previous" xml:space="preserve">
     <value>ก่อนหน้า</value>

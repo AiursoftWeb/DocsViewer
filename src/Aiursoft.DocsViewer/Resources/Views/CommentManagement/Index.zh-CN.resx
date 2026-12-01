@@ -111,6 +111,21 @@
   <data name="Status" xml:space="preserve">
     <value>状态</value>
   </data>
+  <data name="The operation completed successfully." xml:space="preserve">
+    <value>操作已成功完成。</value>
+  </data>
+  <data name="The reply was published." xml:space="preserve">
+    <value>回复已发布。</value>
+  </data>
+  <data name="The selected comments were approved." xml:space="preserve">
+    <value>所选评论已批准。</value>
+  </data>
+  <data name="The selected comments were deleted." xml:space="preserve">
+    <value>所选评论已被删除。</value>
+  </data>
+  <data name="The selected comments were rejected." xml:space="preserve">
+    <value>所选评论已被拒绝。</value>
+  </data>
   <data name="Type" xml:space="preserve">
     <value>类型</value>
   </data>
@@ -119,6 +134,9 @@
   </data>
   <data name="Write an administrator reply..." xml:space="preserve">
     <value>撰写管理员回复...</value>
+  </data>
+  <data name="{0} replies" xml:space="preserve">
+    <value>{0} 条回复</value>
   </data>
 
 </root>

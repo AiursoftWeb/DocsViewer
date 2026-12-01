@@ -18,11 +18,20 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="Back to first page" xml:space="preserve">
+      <data name="AI Semantic Search" xml:space="preserve">
+    <value>AI-semantisk søgning</value>
+  </data>
+  <data name="Back to first page" xml:space="preserve">
     <value>Tilbage til første side</value>
   </data>
   <data name="First" xml:space="preserve">
     <value>Første</value>
+  </data>
+  <data name="Found {0} documents matching your query." xml:space="preserve">
+    <value>Fandt {0} dokumenter, der matcher din forespørgsel.</value>
+  </data>
+  <data name="Keyword Search" xml:space="preserve">
+    <value>Nøgleordsøgning</value>
   </data>
   <data name="Last" xml:space="preserve">
     <value>Sidste</value>
@@ -32,6 +41,9 @@
   </data>
   <data name="No documents matched your search. Try different keywords." xml:space="preserve">
     <value>Ingen dokumenter matchede din søgning. Prøv andre nøgleord.</value>
+  </data>
+  <data name="Page {0} of {1}" xml:space="preserve">
+    <value>Side {0} af {1}</value>
   </data>
   <data name="Previous" xml:space="preserve">
     <value>Forrige</value>

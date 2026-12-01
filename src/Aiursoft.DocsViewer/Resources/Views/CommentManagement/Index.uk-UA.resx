@@ -111,6 +111,21 @@
   <data name="Status" xml:space="preserve">
     <value>Статус</value>
   </data>
+  <data name="The operation completed successfully." xml:space="preserve">
+    <value>Операцію успішно завершено.</value>
+  </data>
+  <data name="The reply was published." xml:space="preserve">
+    <value>Відповідь була опублікована.</value>
+  </data>
+  <data name="The selected comments were approved." xml:space="preserve">
+    <value>Вибрані коментарі було затверджено.</value>
+  </data>
+  <data name="The selected comments were deleted." xml:space="preserve">
+    <value>Обрані коментарі було видалено.</value>
+  </data>
+  <data name="The selected comments were rejected." xml:space="preserve">
+    <value>Обрані коментарі було відхилено.</value>
+  </data>
   <data name="Type" xml:space="preserve">
     <value>Тип</value>
   </data>
@@ -119,6 +134,9 @@
   </data>
   <data name="Write an administrator reply..." xml:space="preserve">
     <value>Напишіть відповідь адміністратора...</value>
+  </data>
+  <data name="{0} replies" xml:space="preserve">
+    <value>{0} відповідей</value>
   </data>
 
 </root>

@@ -111,6 +111,21 @@
   <data name="Status" xml:space="preserve">
     <value>สถานะ</value>
   </data>
+  <data name="The operation completed successfully." xml:space="preserve">
+    <value>การดำเนินการเสร็จสิ้นอย่างสำเร็จ</value>
+  </data>
+  <data name="The reply was published." xml:space="preserve">
+    <value>การตอบกลับได้รับการเผยแพร่แล้ว</value>
+  </data>
+  <data name="The selected comments were approved." xml:space="preserve">
+    <value>ความคิดเห็นที่เลือกได้รับการอนุมัติแล้ว</value>
+  </data>
+  <data name="The selected comments were deleted." xml:space="preserve">
+    <value>ความคิดเห็นที่เลือกไว้ถูกลบแล้ว</value>
+  </data>
+  <data name="The selected comments were rejected." xml:space="preserve">
+    <value>ความคิดเห็นที่เลือกถูกปฏิเสธแล้ว</value>
+  </data>
   <data name="Type" xml:space="preserve">
     <value>ประเภท</value>
   </data>
@@ -119,6 +134,9 @@
   </data>
   <data name="Write an administrator reply..." xml:space="preserve">
     <value>เขียนคำตอบจากผู้ดูแลระบบ...</value>
+  </data>
+  <data name="{0} replies" xml:space="preserve">
+    <value>{0} คำตอบ</value>
   </data>
 
 </root>

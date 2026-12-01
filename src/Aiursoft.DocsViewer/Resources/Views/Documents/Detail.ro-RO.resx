@@ -51,6 +51,9 @@
   <data name="Favorite" xml:space="preserve">
     <value>Adaugă la favorite</value>
   </data>
+  <data name="Favorited" xml:space="preserve">
+    <value>Adăugat la favorite</value>
+  </data>
   <data name="History" xml:space="preserve">
     <value>Istoric</value>
   </data>
@@ -68,6 +71,9 @@
   </data>
   <data name="Like" xml:space="preserve">
     <value>Apreciază</value>
+  </data>
+  <data name="Liked" xml:space="preserve">
+    <value>Plăcut</value>
   </data>
   <data name="Login to comment" xml:space="preserve">
     <value>Autentificați-vă pentru a comenta</value>
@@ -92,6 +98,9 @@
   </data>
   <data name="Reply" xml:space="preserve">
     <value>Răspunde</value>
+  </data>
+  <data name="Reply to {0}..." xml:space="preserve">
+    <value>Răspunde la {0}...</value>
   </data>
   <data name="Send Reply" xml:space="preserve">
     <value>Trimite răspunsul</value>

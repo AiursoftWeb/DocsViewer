@@ -18,11 +18,20 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="Back to first page" xml:space="preserve">
+      <data name="AI Semantic Search" xml:space="preserve">
+    <value>Σημασιολογική Αναζήτηση Τεχνητής Νοημοσύνης</value>
+  </data>
+  <data name="Back to first page" xml:space="preserve">
     <value>Επιστροφή στην πρώτη σελίδα</value>
   </data>
   <data name="First" xml:space="preserve">
     <value>Πρώτη</value>
+  </data>
+  <data name="Found {0} documents matching your query." xml:space="preserve">
+    <value>Βρέθηκαν {0} έγγραφα που ταιριάζουν με την ερώτησή σας.</value>
+  </data>
+  <data name="Keyword Search" xml:space="preserve">
+    <value>Αναζήτηση λέξεων-κλειδιών</value>
   </data>
   <data name="Last" xml:space="preserve">
     <value>Τελευταία</value>
@@ -32,6 +41,9 @@
   </data>
   <data name="No documents matched your search. Try different keywords." xml:space="preserve">
     <value>Δεν βρέθηκαν έγγραφα που να ταιριάζουν με την αναζήτησή σας. Δοκιμάστε διαφορετικούς όρους.</value>
+  </data>
+  <data name="Page {0} of {1}" xml:space="preserve">
+    <value>Σελίδα {0} από {1}</value>
   </data>
   <data name="Previous" xml:space="preserve">
     <value>Προηγούμενη</value>
