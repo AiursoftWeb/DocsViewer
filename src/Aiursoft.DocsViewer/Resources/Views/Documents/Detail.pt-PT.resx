@@ -51,6 +51,9 @@
   <data name="Favorite" xml:space="preserve">
     <value>Favorito</value>
   </data>
+  <data name="Favorited" xml:space="preserve">
+    <value>Favoritado</value>
+  </data>
   <data name="History" xml:space="preserve">
     <value>Histórico</value>
   </data>
@@ -68,6 +71,9 @@
   </data>
   <data name="Like" xml:space="preserve">
     <value>Gostar</value>
+  </data>
+  <data name="Liked" xml:space="preserve">
+    <value>Gostei</value>
   </data>
   <data name="Login to comment" xml:space="preserve">
     <value>Inicie sessão para comentar</value>
@@ -92,6 +98,9 @@
   </data>
   <data name="Reply" xml:space="preserve">
     <value>Responder</value>
+  </data>
+  <data name="Reply to {0}..." xml:space="preserve">
+    <value>Responder a {0}...</value>
   </data>
   <data name="Send Reply" xml:space="preserve">
     <value>Enviar resposta</value>

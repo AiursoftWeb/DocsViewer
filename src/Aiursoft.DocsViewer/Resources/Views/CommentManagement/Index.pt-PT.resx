@@ -111,6 +111,21 @@
   <data name="Status" xml:space="preserve">
     <value>Estado</value>
   </data>
+  <data name="The operation completed successfully." xml:space="preserve">
+    <value>A operação foi concluída com sucesso.</value>
+  </data>
+  <data name="The reply was published." xml:space="preserve">
+    <value>A resposta foi publicada.</value>
+  </data>
+  <data name="The selected comments were approved." xml:space="preserve">
+    <value>Os comentários selecionados foram aprovados.</value>
+  </data>
+  <data name="The selected comments were deleted." xml:space="preserve">
+    <value>Os comentários selecionados foram eliminados.</value>
+  </data>
+  <data name="The selected comments were rejected." xml:space="preserve">
+    <value>Os comentários selecionados foram rejeitados.</value>
+  </data>
   <data name="Type" xml:space="preserve">
     <value>Tipo</value>
   </data>
@@ -119,6 +134,9 @@
   </data>
   <data name="Write an administrator reply..." xml:space="preserve">
     <value>Escrever uma resposta do administrador...</value>
+  </data>
+  <data name="{0} replies" xml:space="preserve">
+    <value>{0} respostas</value>
   </data>
 
 </root>

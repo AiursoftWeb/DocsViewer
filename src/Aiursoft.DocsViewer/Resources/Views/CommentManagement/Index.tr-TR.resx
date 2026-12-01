@@ -111,6 +111,21 @@
   <data name="Status" xml:space="preserve">
     <value>Durum</value>
   </data>
+  <data name="The operation completed successfully." xml:space="preserve">
+    <value>İşlem başarıyla tamamlandı.</value>
+  </data>
+  <data name="The reply was published." xml:space="preserve">
+    <value>Yanıt yayınlandı.</value>
+  </data>
+  <data name="The selected comments were approved." xml:space="preserve">
+    <value>Seçilen yorumlar onaylandı.</value>
+  </data>
+  <data name="The selected comments were deleted." xml:space="preserve">
+    <value>Seçilen yorumlar silindi.</value>
+  </data>
+  <data name="The selected comments were rejected." xml:space="preserve">
+    <value>Seçilen yorumlar reddedildi.</value>
+  </data>
   <data name="Type" xml:space="preserve">
     <value>Tür</value>
   </data>
@@ -119,6 +134,9 @@
   </data>
   <data name="Write an administrator reply..." xml:space="preserve">
     <value>Bir yönetici yanıtı yazın...</value>
+  </data>
+  <data name="{0} replies" xml:space="preserve">
+    <value>{0} yanıt</value>
   </data>
 
 </root>

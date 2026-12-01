@@ -111,6 +111,21 @@
   <data name="Status" xml:space="preserve">
     <value>Stare</value>
   </data>
+  <data name="The operation completed successfully." xml:space="preserve">
+    <value>Operația a fost finalizată cu succes.</value>
+  </data>
+  <data name="The reply was published." xml:space="preserve">
+    <value>Răspunsul a fost publicat.</value>
+  </data>
+  <data name="The selected comments were approved." xml:space="preserve">
+    <value>Comentariile selectate au fost aprobate.</value>
+  </data>
+  <data name="The selected comments were deleted." xml:space="preserve">
+    <value>Comentariile selectate au fost șterse.</value>
+  </data>
+  <data name="The selected comments were rejected." xml:space="preserve">
+    <value>Comentariile selectate au fost respinse.</value>
+  </data>
   <data name="Type" xml:space="preserve">
     <value>Tip</value>
   </data>
@@ -119,6 +134,9 @@
   </data>
   <data name="Write an administrator reply..." xml:space="preserve">
     <value>Scrieți un răspuns de administrator...</value>
+  </data>
+  <data name="{0} replies" xml:space="preserve">
+    <value>{0} răspunsuri</value>
   </data>
 
 </root>

@@ -18,11 +18,20 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="Back to first page" xml:space="preserve">
+      <data name="AI Semantic Search" xml:space="preserve">
+    <value>Ricerca semantica con IA</value>
+  </data>
+  <data name="Back to first page" xml:space="preserve">
     <value>Torna alla prima pagina</value>
   </data>
   <data name="First" xml:space="preserve">
     <value>Prima</value>
+  </data>
+  <data name="Found {0} documents matching your query." xml:space="preserve">
+    <value>Trovati {0} documenti corrispondenti alla tua query.</value>
+  </data>
+  <data name="Keyword Search" xml:space="preserve">
+    <value>Ricerca per parola chiave</value>
   </data>
   <data name="Last" xml:space="preserve">
     <value>Ultimo</value>
@@ -32,6 +41,9 @@
   </data>
   <data name="No documents matched your search. Try different keywords." xml:space="preserve">
     <value>Nessun documento corrisponde alla tua ricerca. Prova con parole chiave diverse.</value>
+  </data>
+  <data name="Page {0} of {1}" xml:space="preserve">
+    <value>Pagina {0} di {1}</value>
   </data>
   <data name="Previous" xml:space="preserve">
     <value>Precedente</value>
