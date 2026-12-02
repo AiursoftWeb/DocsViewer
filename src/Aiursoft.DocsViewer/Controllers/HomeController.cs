@@ -1,3 +1,4 @@
+using Aiursoft.DocsViewer.Authorization;
 using Aiursoft.DocsViewer.Entities;
 using Aiursoft.DocsViewer.Models.HomeViewModels;
 using Aiursoft.DocsViewer.Services;
@@ -9,6 +10,7 @@ using Microsoft.Extensions.Localization;
 
 namespace Aiursoft.DocsViewer.Controllers;
 
+[RequireLoginToRead]
 [LimitPerMin]
 public class HomeController(
     DocsViewerDbContext db,

@@ -115,6 +115,9 @@ public class ViewModelArgsInjector(
         var projectName = globalSettingsService.GetSettingValueAsync(SettingsMap.ProjectName).GetAwaiter().GetResult();
         var brandName = globalSettingsService.GetSettingValueAsync(SettingsMap.BrandName).GetAwaiter().GetResult();
         var brandHomeUrl = globalSettingsService.GetSettingValueAsync(SettingsMap.BrandHomeUrl).GetAwaiter().GetResult();
+        var requireLoginToRead = globalSettingsService.GetBoolSettingAsync(SettingsMap.RequireLoginToRead).GetAwaiter().GetResult();
+        var isSignedIn = signInManager.IsSignedIn(context.User);
+        var canReadDocuments = isSignedIn || !requireLoginToRead;
         toInject.PageTitle = localizer[toInject.PageTitle ?? "View"];
         toInject.AppName = projectName;
         toInject.Theme = preferDarkTheme ? UiTheme.Dark : UiTheme.Light;
@@ -132,12 +135,14 @@ public class ViewModelArgsInjector(
         toInject.Navbar = new NavbarViewModel
         {
             ThemeSwitchApiCallEndpoint = "/api/switch-theme",
-            SearchForm = new SearchFormViewModel
-            {
-                SearchUrl = "/Documents/Search",
-                SearchParam = "q",
-                Placeholder = localizer["Search documents…"]
-            }
+            SearchForm = canReadDocuments
+                ? new SearchFormViewModel
+                {
+                    SearchUrl = "/Documents/Search",
+                    SearchParam = "q",
+                    Placeholder = localizer["Search documents…"]
+                }
+                : null
         };
 
         var currentViewingController = context.GetRouteValue("controller")?.ToString();
@@ -201,58 +206,61 @@ public class ViewModelArgsInjector(
             }
         }
 
-        var documentTree = documentTreeService.GetTreeAsync().GetAwaiter().GetResult();
-        var allDocsForLocalization = CollectDocumentsFromTree(documentTree);
-        var (localizedTitles, _) = documentLocalization.LoadLocalizedStringsAsync(allDocsForLocalization).GetAwaiter().GetResult();
-        var groupNames = CollectGroupNamesFromTree(documentTree);
-        var localizedNavTitles = navTitleLocalization.LoadLocalizedNavTitlesAsync(groupNames).GetAwaiter().GetResult();
-        var docNavGroups = new List<NavGroup>();
-
-        foreach (var l1Node in documentTree)
+        if (canReadDocuments)
         {
-            if (l1Node.Document != null) continue; // Handled in root group below
+            var documentTree = documentTreeService.GetTreeAsync().GetAwaiter().GetResult();
+            var allDocsForLocalization = CollectDocumentsFromTree(documentTree);
+            var (localizedTitles, _) = documentLocalization.LoadLocalizedStringsAsync(allDocsForLocalization).GetAwaiter().GetResult();
+            var groupNames = CollectGroupNamesFromTree(documentTree);
+            var localizedNavTitles = navTitleLocalization.LoadLocalizedNavTitlesAsync(groupNames).GetAwaiter().GetResult();
+            var docNavGroups = new List<NavGroup>();
 
-            var navGroup = new NavGroup
+            foreach (var l1Node in documentTree)
             {
-                Name = localizedNavTitles.GetValueOrDefault(l1Node.Name, l1Node.Name),
-                Items = new List<SideBarItem>()
-            };
+                if (l1Node.Document != null) continue; // Handled in root group below
 
-            foreach (var l2Node in l1Node.Children)
-            {
-                navGroup.Items.Add(BuildSideBarItem(l2Node, currentViewingController, currentDocId, currentPath, localizedTitles, localizedNavTitles));
-            }
-            
-            if (navGroup.Items.Any())
-            {
-                docNavGroups.Add(navGroup);
-            }
-        }
-        
-        var rootFiles = documentTree.Where(n => n.Document != null).ToList();
-        if (rootFiles.Any())
-        {
-            var rootGroup = new NavGroup
-            {
-                Name = localizer["Documentation"],
-                Items = rootFiles.Select(n => 
+                var navGroup = new NavGroup
                 {
-                    var htmlPath = n.Document!.FilePath[..^3].Replace('\\', '/') + ".html";
-                    return (SideBarItem)new LinkSideBarItem
-                    {
-                        LucideIcon = "file-text",
-                        Text = localizedTitles.GetValueOrDefault(n.Document!.Id, n.Document!.Title),
-                        Href = $"/{htmlPath}",
-                        IsActive = (currentViewingController == "Documents" && currentDocId == n.Document.Id.ToString()) ||
-                                   string.Equals(currentPath, htmlPath, StringComparison.OrdinalIgnoreCase)
-                    };
-                }).ToList()
-            };
-            docNavGroups.Insert(0, rootGroup);
-        }
+                    Name = localizedNavTitles.GetValueOrDefault(l1Node.Name, l1Node.Name),
+                    Items = new List<SideBarItem>()
+                };
 
-        // Insert docs first, then Settings (Personal), then Administration
-        navGroupsForView.InsertRange(0, docNavGroups);
+                foreach (var l2Node in l1Node.Children)
+                {
+                    navGroup.Items.Add(BuildSideBarItem(l2Node, currentViewingController, currentDocId, currentPath, localizedTitles, localizedNavTitles));
+                }
+
+                if (navGroup.Items.Any())
+                {
+                    docNavGroups.Add(navGroup);
+                }
+            }
+
+            var rootFiles = documentTree.Where(n => n.Document != null).ToList();
+            if (rootFiles.Any())
+            {
+                var rootGroup = new NavGroup
+                {
+                    Name = localizer["Documentation"],
+                    Items = rootFiles.Select(n =>
+                    {
+                        var htmlPath = n.Document!.FilePath[..^3].Replace('\\', '/') + ".html";
+                        return (SideBarItem)new LinkSideBarItem
+                        {
+                            LucideIcon = "file-text",
+                            Text = localizedTitles.GetValueOrDefault(n.Document!.Id, n.Document!.Title),
+                            Href = $"/{htmlPath}",
+                            IsActive = (currentViewingController == "Documents" && currentDocId == n.Document.Id.ToString()) ||
+                                       string.Equals(currentPath, htmlPath, StringComparison.OrdinalIgnoreCase)
+                        };
+                    }).ToList()
+                };
+                docNavGroups.Insert(0, rootGroup);
+            }
+
+            // Insert docs first, then Settings (Personal), then Administration
+            navGroupsForView.InsertRange(0, docNavGroups);
+        }
 
         toInject.Sidebar = new SidebarViewModel
         {
@@ -292,7 +300,7 @@ public class ViewModelArgsInjector(
             }
         };
 
-        if (signInManager.IsSignedIn(context.User))
+        if (isSignedIn)
         {
             var avatarPath = context.User.Claims.First(c => c.Type == UserClaimsPrincipalFactory.AvatarClaimType)
                 .Value;

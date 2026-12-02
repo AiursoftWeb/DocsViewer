@@ -132,7 +132,8 @@ public class SyncDocsRepoJobTests
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 { "Storage:Path", _tempPath },
-                { $"GlobalSettings:{SettingsMap.DocsRepoUrl}", _mockRepoPath }
+                { $"GlobalSettings:{SettingsMap.DocsRepoUrl}", _mockRepoPath },
+                { $"GlobalSettings:{SettingsMap.DocsRepoAccessToken}", "oauth2:test-token" }
             })
             .Build();
 
@@ -168,5 +169,19 @@ public class SyncDocsRepoJobTests
         // Assert — stray file removed, repo still valid
         Assert.IsFalse(File.Exists(strayFile), "Stray file should have been removed by git clean");
         Assert.IsTrue(Directory.Exists(Path.Combine(_tempPath, "repo", ".git")));
+    }
+
+    [TestMethod]
+    public void RedactUrlCredentials_RemovesEmbeddedCredentialsOnly()
+    {
+        Assert.AreEqual(
+            "https://gitlab.aiursoft.com/aiursoft/WorkNote.git",
+            SyncDocsRepoJob.RedactUrlCredentials("https://oauth2:secret-token@gitlab.aiursoft.com/aiursoft/WorkNote.git"));
+        Assert.AreEqual(
+            "https://gitlab.aiursoft.com/aiursoft/WorkNote.git",
+            SyncDocsRepoJob.RedactUrlCredentials("https://gitlab.aiursoft.com/aiursoft/WorkNote.git"));
+        Assert.AreEqual(
+            "/tmp/local/repo",
+            SyncDocsRepoJob.RedactUrlCredentials("/tmp/local/repo"));
     }
 }

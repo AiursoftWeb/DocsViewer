@@ -1,5 +1,6 @@
 using Aiursoft.CSTools.Models;
 using Aiursoft.CSTools.Tools;
+using Aiursoft.DocsViewer.Configuration;
 using Aiursoft.DocsViewer.Services;
 using Aiursoft.DocsViewer.Services.FileStorage;
 using Aiursoft.WebTools.Attributes;
@@ -15,6 +16,7 @@ namespace Aiursoft.DocsViewer.Controllers;
 public class FilesController(
     ImageProcessingService imageCompressor,
     FileDeliveryPolicy deliveryPolicy,
+    GlobalSettingsService globalSettingsService,
     ILogger<FilesController> logger,
     StorageService storage) : ControllerBase
 {
@@ -136,9 +138,16 @@ public class FilesController(
     }
 
     [Route("download/{**folderNames}")]
-    public Task<IActionResult> Download([FromRoute] string folderNames)
+    public async Task<IActionResult> Download([FromRoute] string folderNames)
     {
-        return ProcessDownload(folderNames, isVault: false);
+        var requireLoginToRead = await globalSettingsService.GetBoolSettingAsync(SettingsMap.RequireLoginToRead);
+        var isPublicAsset = IsPublicAssetPath(folderNames);
+        if (requireLoginToRead && !isPublicAsset && User.Identity?.IsAuthenticated != true)
+        {
+            return Challenge();
+        }
+
+        return await ProcessDownload(folderNames, isVault: false, isPrivateDelivery: requireLoginToRead && !isPublicAsset);
     }
 
     [Route("download-private/{**folderNames}")]
@@ -155,11 +164,12 @@ public class FilesController(
             return Unauthorized("Invalid or expired token.");
         }
 
-        return await ProcessDownload(folderNames, isVault: true);
+        return await ProcessDownload(folderNames, isVault: true, isPrivateDelivery: true);
     }
 
-    private async Task<IActionResult> ProcessDownload(string folderNames, bool isVault)
+    private async Task<IActionResult> ProcessDownload(string folderNames, bool isVault, bool isPrivateDelivery)
     {
+        var isPrivate = isVault || isPrivateDelivery;
         string physicalPath;
         try
         {
@@ -177,31 +187,32 @@ public class FilesController(
 
         if (!deliveryPolicy.CanRenderInline(Request))
         {
-            return this.WebFile(physicalPath, isPrivate: isVault);
+            return this.WebFile(physicalPath, isPrivate: isPrivate);
         }
 
         if (physicalPath.IsStaticImage() && await imageCompressor.IsValidImageAsync(physicalPath))
         {
-            return await FileWithImageCompressor(folderNames, isVault, physicalPath);
+            return await FileWithImageCompressor(folderNames, isVault, physicalPath, isPrivate);
         }
 
         if (deliveryPolicy.TryGetVerifiedInlineMediaType(folderNames, physicalPath, out var mediaType))
         {
-            return this.VerifiedInlineFile(physicalPath, mediaType, isPrivate: isVault);
+            return this.VerifiedInlineFile(physicalPath, mediaType, isPrivate: isPrivate);
         }
 
         if (deliveryPolicy.CanRenderArbitraryContentInline(Request))
         {
-            return this.IsolatedOriginInlineFile(physicalPath, isPrivate: isVault);
+            return this.IsolatedOriginInlineFile(physicalPath, isPrivate: isPrivate);
         }
 
-        return this.WebFile(physicalPath, isPrivate: isVault);
+        return this.WebFile(physicalPath, isPrivate: isPrivate);
     }
 
     private async Task<IActionResult> FileWithImageCompressor(
         string logicalPath,
         bool isVault,
-        string originalPhysicalPath)
+        string originalPhysicalPath,
+        bool isPrivate)
     {
         var passedWidth = int.TryParse(Request.Query["w"], out var width);
         var passedSquare = bool.TryParse(Request.Query["square"], out var square);
@@ -221,14 +232,31 @@ public class FilesController(
         if (Path.GetFullPath(processedPath).Equals(Path.GetFullPath(originalPhysicalPath), StringComparison.Ordinal))
         {
             logger.LogWarning("Image sanitization failed for {LogicalPath}; serving it as an attachment.", logicalPath);
-            return this.WebFile(originalPhysicalPath, isPrivate: isVault);
+            return this.WebFile(originalPhysicalPath, isPrivate: isPrivate);
         }
 
         var extension = Path.GetExtension(processedPath).TrimStart('.');
         return this.VerifiedInlineFile(
             processedPath,
             Mime.GetContentType(extension),
-            isPrivate: isVault);
+            isPrivate: isPrivate);
+    }
+
+    private static bool IsPublicAssetPath(string? folderNames)
+    {
+        if (string.IsNullOrWhiteSpace(folderNames))
+        {
+            return false;
+        }
+
+        var normalized = folderNames.Replace('\\', '/').Trim('/');
+        var segments = normalized.Split('/');
+        if (segments.Length < 2 || segments.Any(segment => segment is "" or "." or ".."))
+        {
+            return false;
+        }
+
+        return segments[0].Equals("project-logo", StringComparison.OrdinalIgnoreCase);
     }
 
     private IActionResult PayloadTooLarge()

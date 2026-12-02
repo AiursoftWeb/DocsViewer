@@ -9,10 +9,12 @@ public class SettingsMap
     public const string BrandHomeUrl = "BrandHomeUrl";
     public const string ProjectLogo = "ProjectLogo";
     public const string AllowUserAdjustNickname = "Allow_User_Adjust_Nickname";
+    public const string RequireLoginToRead = "RequireLoginToRead";
     public const string Icp = "Icp";
     
     public const string DocsRepoUrl = "DocsRepoUrl";
     public const string DocsRepoBackupUrl = "DocsRepoBackupUrl";
+    public const string DocsRepoAccessToken = "DocsRepoAccessToken";
     
     public const string OpenAiInstance = "OpenAiInstance";
     public const string OpenAiLocalizationModel = "OpenAiLocalizationModel";
@@ -87,6 +89,14 @@ public class SettingsMap
         },
         new GlobalSettingDefinition
         {
+            Key = RequireLoginToRead,
+            Name = Localizer["Require Login to Read"],
+            Description = Localizer["When enabled, visitors must sign in before reading documents, searching, viewing document images, or browsing the documentation tree."],
+            Type = SettingType.Bool,
+            DefaultValue = "False"
+        },
+        new GlobalSettingDefinition
+        {
             Key = Icp,
             Name = Localizer["ICP Number"],
             Description = Localizer["The ICP license number for China mainland users. Leave empty to hide."],
@@ -107,6 +117,14 @@ public class SettingsMap
             Name = Localizer["Docs Repository Backup URL"],
             Description = Localizer["The backup URL of the git repository. Used if the primary URL fails."],
             Type = SettingType.Text,
+            DefaultValue = ""
+        },
+        new GlobalSettingDefinition
+        {
+            Key = DocsRepoAccessToken,
+            Name = Localizer["Docs Repository Access Token"],
+            Description = Localizer["Optional access token or 'username:token' credential used to clone a private HTTPS docs repository (for example, a GitHub PAT, 'oauth2:<token>', or a GitLab deploy token). Leave empty for public repositories."],
+            Type = SettingType.Secret,
             DefaultValue = ""
         },
         // ── AI: Translation (3 settings) ─────────────────────────────────────────
@@ -135,7 +153,7 @@ public class SettingsMap
             DefaultValue = ""
         },
 
-        // ── AI: Document Assistant (4 settings) ───────────────────────────────────
+        // ── AI: Document Assistant (4 settings) ──────────────────────────────────
         new GlobalSettingDefinition
         {
             Key = OpenAiAgentInstance,
@@ -168,7 +186,7 @@ public class SettingsMap
             Type = SettingType.Text,
             DefaultValue = ""
         },
-        // ── AI: Embedding / Vector Search (3 settings) ────────────────────────────
+        // ── AI: Embedding / Vector Search (3 settings) ───────────────────────────
         new GlobalSettingDefinition
         {
             Key = EmbeddingOllamaInstance,
@@ -194,7 +212,7 @@ public class SettingsMap
             DefaultValue = ""
         },
 
-        // ── AI: Feature switch ────────────────────────────────────────────────────
+        // ── AI: Feature switch ───────────────────────────────────────────────────
         new GlobalSettingDefinition
         {
             Key = EnableEmbeddingBasedSearch,
@@ -204,7 +222,7 @@ public class SettingsMap
             DefaultValue = "False"
         },
 
-        // ── Localization ──────────────────────────────────────────────────────────
+        // ── Localization ─────────────────────────────────────────────────────────
         new GlobalSettingDefinition
         {
             Key = LocalizationLanguages,
@@ -222,7 +240,7 @@ public class SettingsMap
             DefaultValue = "2000"
         },
 
-        // ── Rate Limiting ─────────────────────────────────────────────────────────
+        // ── Rate Limiting ────────────────────────────────────────────────────────
         new GlobalSettingDefinition
         {
             Key = EnableComments,
