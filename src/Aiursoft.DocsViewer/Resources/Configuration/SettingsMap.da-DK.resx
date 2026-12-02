@@ -57,6 +57,9 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Kommaadskilte BCP-47-sprogkoder til at oversætte dokumenter til, f.eks. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Lad være tom eller indstil til et enkelt sprog for at deaktivere AI-oversættelse.</value>
   </data>
+  <data name="Docs Repository Access Token" xml:space="preserve">
+    <value>Dokumentrepository-adgangstoken</value>
+  </data>
   <data name="Docs Repository Backup URL" xml:space="preserve">
     <value>Backup-URL til dokumentationsrepositoryt</value>
   </data>
@@ -114,6 +117,9 @@
   <data name="OpenAI Chat Endpoint" xml:space="preserve">
     <value>OpenAI Chat-endepunkt</value>
   </data>
+  <data name="Optional access token or &apos;username:token&apos; credential used to clone a private HTTPS docs repository (for example, a GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, or a GitLab deploy token). Leave empty for public repositories." xml:space="preserve">
+    <value>Valgfrit adgangstoken eller &apos;brugernavn:token&apos;-credential, der bruges til at kloner et privat HTTPS-dokumentationsrepository (for eksempel et GitHub PAT, &apos;oauth2:&lt;token&gt;&apos; eller et GitLab deploy token). Lad stå tomt for offentlige repositories.</value>
+  </data>
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>Valgfri administratørvejledning til Dokumentassistenten. Den kan justere stil eller omfang, men kan ikke overskrive regler for belagte svar, citationer eller sikkerhed.</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Require Comment Review" xml:space="preserve">
     <value>Krav om kommentargennemgang</value>
+  </data>
+  <data name="Require Login to Read" xml:space="preserve">
+    <value>Krav om login for at læse</value>
   </data>
   <data name="The ICP license number for China mainland users. Leave empty to hide." xml:space="preserve">
     <value>ICP-licensenr. for brugere i Kina. Lad stå tomt for at skjule.</value>
@@ -188,6 +197,9 @@
   </data>
   <data name="Translation Endpoint" xml:space="preserve">
     <value>Oversættelsesendepunkt</value>
+  </data>
+  <data name="When enabled, visitors must sign in before reading documents, searching, viewing document images, or browsing the documentation tree." xml:space="preserve">
+    <value>Når aktiveret, skal besøgende logge ind, før de kan læse dokumenter, søge, se billederne af dokumenterne eller gennemse dokumentationstræet.</value>
   </data>
 
 </root>

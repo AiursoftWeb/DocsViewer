@@ -57,6 +57,9 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Pilkuilla erotellut BCP-47-kielikoodit, joihin dokumentit käännetään, esim. en-US, ja-JP, ko-KR, fr-FR, zh-CN. Jätä tyhjäksi tai aseta yksittäinen kieli, jos tekoälykäännös halutaan poistaa käytöstä.</value>
   </data>
+  <data name="Docs Repository Access Token" xml:space="preserve">
+    <value>Dokumentaation varaston pääsyavain</value>
+  </data>
   <data name="Docs Repository Backup URL" xml:space="preserve">
     <value>Dokumentaation säilytyspaikan varmuuskopion URL-osoite</value>
   </data>
@@ -114,6 +117,9 @@
   <data name="OpenAI Chat Endpoint" xml:space="preserve">
     <value>OpenAI-keskustelupäätepiste</value>
   </data>
+  <data name="Optional access token or &apos;username:token&apos; credential used to clone a private HTTPS docs repository (for example, a GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, or a GitLab deploy token). Leave empty for public repositories." xml:space="preserve">
+    <value>Valinnainen pääsytunnus tai &apos;käyttäjätunnus:tunnus&apos;-tunniste, jota käytetään yksityisen HTTPS-dokumentaatiomakron kloonaukseen (esimerkiksi GitHub PAT, &apos;oauth2:&lt;token&gt;&apos; tai GitLab deploy token). Jätä tyhjäksi julkisille varastoille.</value>
+  </data>
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>Valinnaiset ohjeet ylläpitäjälle Dokumenttiavustajalle. Niillä voi hienosäätää tyyliä tai sovellusalueen rajaa, mutta niillä ei voi ohittaa perusteltujen vastausten, viitteiden tai turvallisuusmääritelmien sääntöjä.</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Require Comment Review" xml:space="preserve">
     <value>Vaadi kommenttien tarkistusta</value>
+  </data>
+  <data name="Require Login to Read" xml:space="preserve">
+    <value>Vaadi kirjautumista lukemiseen</value>
   </data>
   <data name="The ICP license number for China mainland users. Leave empty to hide." xml:space="preserve">
     <value>ICP-lisenssinumero Kiinan päävaltakunnan käyttäjille. Jätä tyhjäksi piilottaaksesi.</value>
@@ -188,6 +197,9 @@
   </data>
   <data name="Translation Endpoint" xml:space="preserve">
     <value>Käännösloppupiste</value>
+  </data>
+  <data name="When enabled, visitors must sign in before reading documents, searching, viewing document images, or browsing the documentation tree." xml:space="preserve">
+    <value>Kun käytössä, vieraita vaaditaan kirjautumaan sisään ennen dokumenttien lukemista, hakuja, dokumenttikuvien katselua tai dokumentaatiopuun selailua.</value>
   </data>
 
 </root>
