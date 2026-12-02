@@ -57,6 +57,9 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation.</value>
   </data>
+  <data name="Docs Repository Access Token" xml:space="preserve">
+    <value>Docs Repository Access Token</value>
+  </data>
   <data name="Docs Repository Backup URL" xml:space="preserve">
     <value>Docs Repository Backup URL</value>
   </data>
@@ -114,6 +117,9 @@
   <data name="OpenAI Chat Endpoint" xml:space="preserve">
     <value>OpenAI Chat Endpoint</value>
   </data>
+  <data name="Optional access token or &apos;username:token&apos; credential used to clone a private HTTPS docs repository (for example, a GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, or a GitLab deploy token). Leave empty for public repositories." xml:space="preserve">
+    <value>Optional access token or &apos;username:token&apos; credential used to clone a private HTTPS docs repository (for example, a GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, or a GitLab deploy token). Leave empty for public repositories.</value>
+  </data>
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules.</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Require Comment Review" xml:space="preserve">
     <value>Require Comment Review</value>
+  </data>
+  <data name="Require Login to Read" xml:space="preserve">
+    <value>Require Login to Read</value>
   </data>
   <data name="The ICP license number for China mainland users. Leave empty to hide." xml:space="preserve">
     <value>The ICP license number for China mainland users. Leave empty to hide.</value>
@@ -188,6 +197,9 @@
   </data>
   <data name="Translation Endpoint" xml:space="preserve">
     <value>Translation Endpoint</value>
+  </data>
+  <data name="When enabled, visitors must sign in before reading documents, searching, viewing document images, or browsing the documentation tree." xml:space="preserve">
+    <value>When enabled, visitors must sign in before reading documents, searching, viewing document images, or browsing the documentation tree.</value>
   </data>
 
 </root>

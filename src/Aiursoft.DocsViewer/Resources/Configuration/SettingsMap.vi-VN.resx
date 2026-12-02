@@ -57,6 +57,9 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Mã ngôn ngữ BCP-47 phân cách bằng dấu phẩy để dịch tài liệu sang, ví dụ: en-US,ja-JP,ko-KR,fr-FR,zh-CN. Để trống hoặc đặt thành một mã ngôn ngữ đơn lẻ để tắt tính năng dịch AI.</value>
   </data>
+  <data name="Docs Repository Access Token" xml:space="preserve">
+    <value>Token truy cập kho tài liệu</value>
+  </data>
   <data name="Docs Repository Backup URL" xml:space="preserve">
     <value>URL Sao Lưu Kho TÀI LIỆU</value>
   </data>
@@ -114,6 +117,9 @@
   <data name="OpenAI Chat Endpoint" xml:space="preserve">
     <value>Điểm cuối Chat OpenAI</value>
   </data>
+  <data name="Optional access token or &apos;username:token&apos; credential used to clone a private HTTPS docs repository (for example, a GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, or a GitLab deploy token). Leave empty for public repositories." xml:space="preserve">
+    <value>Token truy cập tùy chọn hoặc thông tin xác thực &apos;username:token&apos; được sử dụng để clone kho tài liệu HTTPS riêng tư (ví dụ: PAT của GitHub, &apos;oauth2:&lt;token&gt;&apos;, hoặc token triển khai của GitLab). Để trống đối với kho lưu trữ công khai.</value>
+  </data>
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>Hướng dẫn tùy chọn cho quản trị viên dành cho Trợ lý Tài liệu. Có thể tinh chỉnh phong cách hoặc phạm vi, nhưng không thể ghi đè các quy tắc trả lời dựa trên tài liệu, trích dẫn hoặc an toàn.</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Require Comment Review" xml:space="preserve">
     <value>Yêu cầu xem xét bình luận</value>
+  </data>
+  <data name="Require Login to Read" xml:space="preserve">
+    <value>Yêu cầu đăng nhập để đọc</value>
   </data>
   <data name="The ICP license number for China mainland users. Leave empty to hide." xml:space="preserve">
     <value>Số giấy phép ICP cho người dùng tại Trung Quốc đại lục. Để trống để ẩn.</value>
@@ -188,6 +197,9 @@
   </data>
   <data name="Translation Endpoint" xml:space="preserve">
     <value>Điểm cuối dịch thuật</value>
+  </data>
+  <data name="When enabled, visitors must sign in before reading documents, searching, viewing document images, or browsing the documentation tree." xml:space="preserve">
+    <value>Khi được bật, khách truy cập phải đăng nhập trước khi đọc tài liệu, tìm kiếm, xem hình ảnh tài liệu hoặc duyệt cây tài liệu.</value>
   </data>
 
 </root>

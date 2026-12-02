@@ -57,6 +57,9 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>以逗號分隔的 BCP-47 語言代碼，用於指定要將文件翻譯成的語言，例如 en-US、ja-JP、ko-KR、fr-FR、zh-CN。留空或僅設定單一語言即可停用 AI 翻譯功能。</value>
   </data>
+  <data name="Docs Repository Access Token" xml:space="preserve">
+    <value>文件儲存庫存取權杖</value>
+  </data>
   <data name="Docs Repository Backup URL" xml:space="preserve">
     <value>文件庫備份 URL</value>
   </data>
@@ -114,6 +117,9 @@
   <data name="OpenAI Chat Endpoint" xml:space="preserve">
     <value>OpenAI 聊天端點</value>
   </data>
+  <data name="Optional access token or &apos;username:token&apos; credential used to clone a private HTTPS docs repository (for example, a GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, or a GitLab deploy token). Leave empty for public repositories." xml:space="preserve">
+    <value>選擇性的存取權杖或 &apos;username:token&apos; 憑證，用於複製私有的 HTTPS 文件儲存庫（例如 GitHub PAT、&apos;oauth2:&lt;token&gt;&apos; 或 GitLab 部署權杖）。若為公開儲存庫，請留空。</value>
+  </data>
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>文件助理的選填管理員指引。可調整風格或範圍，但無法覆蓋基於文件的回答、引用或安全性規則。</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Require Comment Review" xml:space="preserve">
     <value>留言需經審核</value>
+  </data>
+  <data name="Require Login to Read" xml:space="preserve">
+    <value>需登入才能閱讀</value>
   </data>
   <data name="The ICP license number for China mainland users. Leave empty to hide." xml:space="preserve">
     <value>適用於中國大陸使用者的 ICP 備案號碼。留空則隱藏。</value>
@@ -188,6 +197,9 @@
   </data>
   <data name="Translation Endpoint" xml:space="preserve">
     <value>翻譯端點</value>
+  </data>
+  <data name="When enabled, visitors must sign in before reading documents, searching, viewing document images, or browsing the documentation tree." xml:space="preserve">
+    <value>啟用後，訪客必須先登入才能閱讀文件、搜尋、檢視文件圖片或瀏覽文件樹。</value>
   </data>
 
 </root>

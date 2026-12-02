@@ -57,6 +57,9 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Codici lingua BCP-47 separati da virgole per tradurre i documenti, ad es. en-US, ja-JP, ko-KR, fr-FR, zh-CN. Lasciare vuoto o impostare un&apos;unica lingua per disabilitare la traduzione AI.</value>
   </data>
+  <data name="Docs Repository Access Token" xml:space="preserve">
+    <value>Token di accesso al repository dei documenti</value>
+  </data>
   <data name="Docs Repository Backup URL" xml:space="preserve">
     <value>URL di backup del repository della documentazione</value>
   </data>
@@ -114,6 +117,9 @@
   <data name="OpenAI Chat Endpoint" xml:space="preserve">
     <value>Endpoint Chat OpenAI</value>
   </data>
+  <data name="Optional access token or &apos;username:token&apos; credential used to clone a private HTTPS docs repository (for example, a GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, or a GitLab deploy token). Leave empty for public repositories." xml:space="preserve">
+    <value>Token di accesso facoltativo o credenziale &apos;username:token&apos; utilizzato per clonare un repository HTTPS privato di documenti (ad esempio, un PAT di GitHub, &apos;oauth2:&lt;token&gt;&apos; o un token di deployment di GitLab). Lasciare vuoto per i repository pubblici.</value>
+  </data>
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>Guidance facoltativa per l&apos;amministratore per l&apos;Assistente Documentale. Può affinare lo stile o l&apos;ambito, ma non può ignorare le regole relative alle risposte basate su fonti, alle citazioni o alla sicurezza.</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Require Comment Review" xml:space="preserve">
     <value>Richiedi revisione commenti</value>
+  </data>
+  <data name="Require Login to Read" xml:space="preserve">
+    <value>Richiede accesso per la lettura</value>
   </data>
   <data name="The ICP license number for China mainland users. Leave empty to hide." xml:space="preserve">
     <value>Il numero di licenza ICP per gli utenti della Cina continentale. Lasciare vuoto per nascondere.</value>
@@ -188,6 +197,9 @@
   </data>
   <data name="Translation Endpoint" xml:space="preserve">
     <value>Endpoint di traduzione</value>
+  </data>
+  <data name="When enabled, visitors must sign in before reading documents, searching, viewing document images, or browsing the documentation tree." xml:space="preserve">
+    <value>Quando abilitato, i visitatori devono effettuare l&apos;accesso prima di leggere i documenti, effettuare ricerche, visualizzare le immagini dei documenti o sfogliare l&apos;albero della documentazione.</value>
   </data>
 
 </root>

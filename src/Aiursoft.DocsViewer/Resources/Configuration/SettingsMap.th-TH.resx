@@ -57,6 +57,9 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>รหัสภาษา BCP-47 คั่นด้วยเครื่องหมายจุลภาค เพื่อแปลเอกสาร เช่น en-US,ja-JP,ko-KR,fr-FR,zh-CN. ปล่อยว่างหรือตั้งค่าเป็นภาษาเดียวเพื่อปิดการทำงานการแปลด้วย AI</value>
   </data>
+  <data name="Docs Repository Access Token" xml:space="preserve">
+    <value>โทเคนเข้าถึงคลังเอกสาร</value>
+  </data>
   <data name="Docs Repository Backup URL" xml:space="preserve">
     <value>URL สำรองของเอกสารรีโพสิทอรี</value>
   </data>
@@ -114,6 +117,9 @@
   <data name="OpenAI Chat Endpoint" xml:space="preserve">
     <value>จุดสิ้นสุดการแชทของ OpenAI</value>
   </data>
+  <data name="Optional access token or &apos;username:token&apos; credential used to clone a private HTTPS docs repository (for example, a GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, or a GitLab deploy token). Leave empty for public repositories." xml:space="preserve">
+    <value>โทเคนการเข้าถึงแบบไม่บังคับ หรือข้อมูลรับรอง &apos;username:token&apos; ที่ใช้สำหรับโคลนคลังเอกสาร HTTPS ส่วนตัว (เช่น GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, หรือ GitLab deploy token) ทิ้งว่างไว้สำหรับคลังสาธารณะ</value>
+  </data>
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>คำแนะนำเพิ่มเติมสำหรับผู้ดูแลระบบสำหรับผู้ช่วยเอกสาร สามารถปรับแต่งรูปแบบหรือขอบเขตได้ แต่ไม่สามารถลบล้างกฎการตอบคำถามที่มีแหล่งอ้างอิง กฎการอ้างอิง หรือกฎความปลอดภัยได้</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Require Comment Review" xml:space="preserve">
     <value>ต้องมีการตรวจสอบความคิดเห็น</value>
+  </data>
+  <data name="Require Login to Read" xml:space="preserve">
+    <value>ต้องเข้าสู่ระบบเพื่ออ่าน</value>
   </data>
   <data name="The ICP license number for China mainland users. Leave empty to hide." xml:space="preserve">
     <value>หมายเลขใบอนุญาต ICP สำหรับผู้ใช้ในแผ่นดินใหญ่จีน ปล่อยว่างไว้เพื่อซ่อน</value>
@@ -188,6 +197,9 @@
   </data>
   <data name="Translation Endpoint" xml:space="preserve">
     <value>จุดปลายทางสำหรับการแปล</value>
+  </data>
+  <data name="When enabled, visitors must sign in before reading documents, searching, viewing document images, or browsing the documentation tree." xml:space="preserve">
+    <value>เมื่อเปิดใช้งาน ผู้เยี่ยมชมต้องเข้าสู่ระบบก่อนอ่านเอกสาร ค้นหา ดูรูปภาพเอกสาร หรือเรียกดูต้นไม้เอกสาร</value>
   </data>
 
 </root>

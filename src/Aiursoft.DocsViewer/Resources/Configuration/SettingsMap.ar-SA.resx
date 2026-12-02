@@ -57,6 +57,9 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>رموز لغة BCP-47 مفصولة بفواصل للترجمة المستندة إلى الوثائق، مثل en-US,ja-JP,ko-KR,fr-FR,zh-CN. اتركها فارغة أو اضبطها على لغة واحدة واحدة لتعطيل ترجمة الذكاء الاصطناعي.</value>
   </data>
+  <data name="Docs Repository Access Token" xml:space="preserve">
+    <value>رمز الوصول إلى مستودع المستندات</value>
+  </data>
   <data name="Docs Repository Backup URL" xml:space="preserve">
     <value>رابط النسخ الاحتياطي لمستودع المستندات</value>
   </data>
@@ -114,6 +117,9 @@
   <data name="OpenAI Chat Endpoint" xml:space="preserve">
     <value>نهاية دردشة OpenAI</value>
   </data>
+  <data name="Optional access token or &apos;username:token&apos; credential used to clone a private HTTPS docs repository (for example, a GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, or a GitLab deploy token). Leave empty for public repositories." xml:space="preserve">
+    <value>رمز وصول اختياري أو بيانات اعتماد &apos;اسم_المستخدم:الرمز&apos; المستخدمة لاستنساخ مستودع توثيق خاص عبر HTTPS (على سبيل المثال، PAT من GitHub أو &apos;oauth2:&lt;token&gt;&apos; أو رمز نشر GitLab). اتركه فارغًا للمستودعات العامة.</value>
+  </data>
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>إرشادات اختيارية من المسؤول لمساعد المستندات. يمكنه تحسين الأسلوب أو النطاق، لكنه لا يمكنه تجاوز قواعد الإجابة المبنية على المستندات أو الاستشهادات أو الأمان.</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Require Comment Review" xml:space="preserve">
     <value>تتطلب مراجعة التعليقات</value>
+  </data>
+  <data name="Require Login to Read" xml:space="preserve">
+    <value>تتطلب تسجيل الدخول للقراءة</value>
   </data>
   <data name="The ICP license number for China mainland users. Leave empty to hide." xml:space="preserve">
     <value>رقم ترخيص ICP للمستخدمين في الصين القارية. اتركه فارغًا لإخفائه.</value>
@@ -188,6 +197,9 @@
   </data>
   <data name="Translation Endpoint" xml:space="preserve">
     <value>نقطة نهاية الترجمة</value>
+  </data>
+  <data name="When enabled, visitors must sign in before reading documents, searching, viewing document images, or browsing the documentation tree." xml:space="preserve">
+    <value>عند التفعيل، يجب على الزوار تسجيل الدخول قبل قراءة المستندات أو البحث أو عرض صور المستندات أو تصفح شجرة التوثيق.</value>
   </data>
 
 </root>

@@ -57,6 +57,9 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>ドキュメントに翻訳するためのカンマ区切りのBCP-47言語コード。例：en-US,ja-JP,ko-KR,fr-FR,zh-CN。AI翻訳を無効にするには、空白のままにするか、単一の言語に設定してください。</value>
   </data>
+  <data name="Docs Repository Access Token" xml:space="preserve">
+    <value>ドキュメントリポジトリのアクセストークン</value>
+  </data>
   <data name="Docs Repository Backup URL" xml:space="preserve">
     <value>ドキュメントリポジトリのバックアップURL</value>
   </data>
@@ -114,6 +117,9 @@
   <data name="OpenAI Chat Endpoint" xml:space="preserve">
     <value>OpenAI チャットエンドポイント</value>
   </data>
+  <data name="Optional access token or &apos;username:token&apos; credential used to clone a private HTTPS docs repository (for example, a GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, or a GitLab deploy token). Leave empty for public repositories." xml:space="preserve">
+    <value>プライベートなHTTPSドキュメントリポジトリをクローンするために使用する、任意のアクセストークンまたは&apos;user name:token&apos;認証情報（例：GitHub PAT、&apos;oauth2:&lt;token&gt;&apos;、GitLabデプロイトークンなど）。パブリックリポジトリの場合は空欄のままにしてください。</value>
+  </data>
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>ドキュメントアシスタント用の任意の管理者ガイダンスです。スタイルや範囲の調整は可能ですが、根拠に基づく回答、引用、または安全ルールを上書きすることはできません。</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Require Comment Review" xml:space="preserve">
     <value>コメントの承認を必須にする</value>
+  </data>
+  <data name="Require Login to Read" xml:space="preserve">
+    <value>閲覧にログインが必要</value>
   </data>
   <data name="The ICP license number for China mainland users. Leave empty to hide." xml:space="preserve">
     <value>中国本土ユーザー向けのICPライセンス番号。空欄のままにすると非表示になります。</value>
@@ -188,6 +197,9 @@
   </data>
   <data name="Translation Endpoint" xml:space="preserve">
     <value>翻訳エンドポイント</value>
+  </data>
+  <data name="When enabled, visitors must sign in before reading documents, searching, viewing document images, or browsing the documentation tree." xml:space="preserve">
+    <value>有効にすると、訪問者はドキュメントの閲覧、検索、ドキュメント画像の表示、またはドキュメントツリーのブラウジングの前にサインインする必要があります。</value>
   </data>
 
 </root>

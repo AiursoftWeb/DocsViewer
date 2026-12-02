@@ -51,6 +51,9 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Kodovi jezika BCP-47 odvojeni zarezima za prijevode dokumenata, npr. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Ostavite prazno ili postavite na jedan jezik za onemogućavanje AI prijevoda.</value>
   </data>
+  <data name="Docs Repository Access Token" xml:space="preserve">
+    <value>Pristupni token repozitorija dokumentacije</value>
+  </data>
   <data name="Docs Repository Backup URL" xml:space="preserve">
     <value>URL sigurnosne kopije repozitorija dokumentacije</value>
   </data>
@@ -96,6 +99,9 @@
   <data name="Maximum number of cached query embeddings in the database. When exceeded, the least recently accessed entries are evicted (LRU). Default 2000. Adjust based on your database capacity and expected query diversity." xml:space="preserve">
     <value>Maksimalan broj predmemorisanih upitnih embeddinga u bazi podataka. Kada se prekorači, stavke s najmanje nedavnom upotrebom se uklanjaju (LRU). Zadano 2000. Prilagodite prema kapacitetu vaše baze podataka i očekivanoj raznolikosti upita.</value>
   </data>
+  <data name="Optional access token or &apos;username:token&apos; credential used to clone a private HTTPS docs repository (for example, a GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, or a GitLab deploy token). Leave empty for public repositories." xml:space="preserve">
+    <value>Opcionalni token za pristup ili &apos;korisničko_ime:token&apos; vjerodajnica koja se koristi za kloniranje privatnog HTTPS repozitorija dokumentacije (na primjer, GitHub PAT, &apos;oauth2:&lt;token&gt;&apos; ili GitLab deploy token). Ostavite prazno za javne repozitorije.</value>
+  </data>
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>Neobavezna uputa administratora za Asistenta za dokumente. Može usavršiti stil ili opseg, ali ne može nadjačati pravila utemeljenih odgovora, citiranja ili sigurnosti.</value>
   </data>
@@ -107,6 +113,9 @@
   </data>
   <data name="Require Comment Review" xml:space="preserve">
     <value>Zatraži pregled komentara</value>
+  </data>
+  <data name="Require Login to Read" xml:space="preserve">
+    <value>Zahtijeva prijavu za čitanje</value>
   </data>
   <data name="The ICP license number for China mainland users. Leave empty to hide." xml:space="preserve">
     <value>ICP broj licence za korisnike u kontinentalnoj Kini. Ostavite prazno za skrivanje.</value>
@@ -161,6 +170,9 @@
   </data>
   <data name="Translation Endpoint" xml:space="preserve">
     <value>Prijevodno sučelje</value>
+  </data>
+  <data name="When enabled, visitors must sign in before reading documents, searching, viewing document images, or browsing the documentation tree." xml:space="preserve">
+    <value>Kada je omogućeno, posjetitelji se moraju prijaviti prije čitanja dokumenata, pretraživanja, pregleda slika dokumenata ili pregleda stabla dokumentacije.</value>
   </data>
 
 </root>

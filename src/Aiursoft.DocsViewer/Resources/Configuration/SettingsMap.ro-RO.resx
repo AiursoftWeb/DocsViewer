@@ -57,6 +57,9 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Coduri de limbă BCP-47 separate prin virgulă pentru a traduce documente, de exemplu en-US,ja-JP,ko-KR,fr-FR,zh-CN. Lăsați gol sau setați la o singură limbă pentru a dezactiva traducerea prin AI.</value>
   </data>
+  <data name="Docs Repository Access Token" xml:space="preserve">
+    <value>Token de acces pentru depozitul de documentație</value>
+  </data>
   <data name="Docs Repository Backup URL" xml:space="preserve">
     <value>URL de rezervă a depozitului de documente</value>
   </data>
@@ -114,6 +117,9 @@
   <data name="OpenAI Chat Endpoint" xml:space="preserve">
     <value>Endpoint de chat OpenAI</value>
   </data>
+  <data name="Optional access token or &apos;username:token&apos; credential used to clone a private HTTPS docs repository (for example, a GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, or a GitLab deploy token). Leave empty for public repositories." xml:space="preserve">
+    <value>Token de acces opțional sau acreditarea &apos;username:token&apos; utilizată pentru a clona un depozit de documentație HTTPS privat (de exemplu, un PAT GitHub, &apos;oauth2:&lt;token&gt;&apos; sau un token de implementare GitLab). Lăsați gol pentru depozitele publice.</value>
+  </data>
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>Instrucțiuni opționale pentru administrator destinate Asistentului pentru documente. Acestea pot rafina stilul sau domeniul de aplicare, dar nu pot anula regulile privind răspunsurile bazate pe documente, citarea surselor sau siguranța.</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Require Comment Review" xml:space="preserve">
     <value>Necesită aprobarea comentariilor</value>
+  </data>
+  <data name="Require Login to Read" xml:space="preserve">
+    <value>Cerinți autentificare pentru a citi</value>
   </data>
   <data name="The ICP license number for China mainland users. Leave empty to hide." xml:space="preserve">
     <value>Numărul de înregistrare ICP pentru utilizatorii din China continentală. Lăsați gol pentru a ascunde.</value>
@@ -188,6 +197,9 @@
   </data>
   <data name="Translation Endpoint" xml:space="preserve">
     <value>Punct de traducere</value>
+  </data>
+  <data name="When enabled, visitors must sign in before reading documents, searching, viewing document images, or browsing the documentation tree." xml:space="preserve">
+    <value>Când este activat, vizitatorii trebuie să se autentifice înainte de a citi documente, a căuta, a vizualiza imagini de documente sau a parcurge arborele de documentație.</value>
   </data>
 
 </root>

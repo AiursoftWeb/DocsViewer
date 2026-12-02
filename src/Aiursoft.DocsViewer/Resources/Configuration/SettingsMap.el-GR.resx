@@ -57,6 +57,9 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Κωδικοί γλωσσών BCP-47, διαχωρισμένοι με κόμμα, προς μετάφραση εγγράφων, π.χ. en-US, ja-JP, ko-KR, fr-FR, zh-CN. Αφήστε το κενό ή ορίστε μία μόνο γλώσσα για να απενεργοποιήσετε τη μετάφραση με AI.</value>
   </data>
+  <data name="Docs Repository Access Token" xml:space="preserve">
+    <value>Σημείο πρόσβασης αποθετηρίου εγγράφων</value>
+  </data>
   <data name="Docs Repository Backup URL" xml:space="preserve">
     <value>Διεύθυνση Αντίγραφου Αποθετηρίου Τεκμηρίωσης</value>
   </data>
@@ -114,6 +117,9 @@
   <data name="OpenAI Chat Endpoint" xml:space="preserve">
     <value>Διεύθυνση Τερματικού Συνομιλίας OpenAI</value>
   </data>
+  <data name="Optional access token or &apos;username:token&apos; credential used to clone a private HTTPS docs repository (for example, a GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, or a GitLab deploy token). Leave empty for public repositories." xml:space="preserve">
+    <value>Προαιρετικό access token ή διαπιστευτήρια &apos;username:token&apos; που χρησιμοποιούνται για το κλωνοποίηση ενός ιδιωτικού HTTPS αποθετηρίου εγγράφων (για παράδειγμα, GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, ή GitLab deploy token). Αφήστε κενό για δημόσια αποθετήρια.</value>
+  </data>
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>Προαιρετικές οδηγίες διαχείρισης για τον Βοηθό Εγγράφων. Μπορεί να βελτιώσει το στυλ ή το πεδίο εφαρμογής, αλλά δεν μπορεί να ανατρέψει τους κανόνες βασισμένων σε πηγές απαντήσεων, παραπομπών ή ασφαλείας.</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Require Comment Review" xml:space="preserve">
     <value>Απαιτείται Εξέταση Σχολίων</value>
+  </data>
+  <data name="Require Login to Read" xml:space="preserve">
+    <value>Απαιτείται Σύνδεση για Ανάγνωση</value>
   </data>
   <data name="The ICP license number for China mainland users. Leave empty to hide." xml:space="preserve">
     <value>Ο αριθμός άδειας ICP για χρήστες της κυρίως Κίνας. Αφήστε κενό για να κρυφτεί.</value>
@@ -188,6 +197,9 @@
   </data>
   <data name="Translation Endpoint" xml:space="preserve">
     <value>Τελικό σημείο μετάφρασης</value>
+  </data>
+  <data name="When enabled, visitors must sign in before reading documents, searching, viewing document images, or browsing the documentation tree." xml:space="preserve">
+    <value>Όταν είναι ενεργοποιημένο, οι επισκέπτες πρέπει να συνδεθούν πριν διαβάσουν έγγραφα, αναζητήσουν, προβάλουν εικόνες εγγράφων ή περιηγηθούν στο δέντρο τεκμηρίωσης.</value>
   </data>
 
 </root>
