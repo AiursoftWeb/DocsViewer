@@ -1,7 +1,9 @@
+using Aiursoft.DocsViewer.Authorization;
 using Aiursoft.DocsViewer.Configuration;
 using Aiursoft.DocsViewer.Entities;
 using Aiursoft.DocsViewer.Models.DocumentsViewModels;
 using Aiursoft.DocsViewer.Services;
+using Aiursoft.DocsViewer.Services.BackgroundJobs;
 using Aiursoft.DocsViewer.Services.FileStorage;
 using Aiursoft.Dotlang.Shared;
 using Aiursoft.WebTools.Attributes;
@@ -13,6 +15,7 @@ using Microsoft.Extensions.Localization;
 
 namespace Aiursoft.DocsViewer.Controllers;
 
+[RequireLoginToRead]
 [LimitPerMin]
 public class DocumentsController(
     DocsViewerDbContext db,
@@ -242,7 +245,8 @@ public class DocumentsController(
         
         var html = renderer.RenderHtml(markdown);
 
-        var repoUrl = await globalSettingsService.GetSettingValueAsync(SettingsMap.DocsRepoUrl);
+        var repoUrl = SyncDocsRepoJob.RedactUrlCredentials(
+            await globalSettingsService.GetSettingValueAsync(SettingsMap.DocsRepoUrl));
         var repoWebUrl = repoUrl.EndsWith(".git", StringComparison.OrdinalIgnoreCase)
             ? repoUrl[..^4]
             : repoUrl;
