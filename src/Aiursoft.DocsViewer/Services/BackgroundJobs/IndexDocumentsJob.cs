@@ -100,55 +100,35 @@ public class IndexDocumentsJob(
             {
                 existingDoc.IsDeleted = false;
 
-                var titleChanged = existingDoc.Title != title;
-                var contentChanged = existingDoc.Content != processedContent;
-                var timestampChanged = existingDoc.FileLastModified != lastModified;
-
-                if (titleChanged || contentChanged || timestampChanged)
+                if (existingDoc.Title != title || existingDoc.Content != processedContent || existingDoc.FileLastModified != lastModified)
                 {
-                    if (titleChanged || contentChanged)
+                    if (existingDoc.Title != title || existingDoc.Content != processedContent)
                     {
                         var translations = await db.LocalizedDocuments
                             .Where(localized => localized.DocumentId == existingDoc.Id)
                             .ToListAsync();
 
-                        var imagePathChanges = contentChanged
+                        var imagePathChanges = existingDoc.Title == title
                             ? DocumentImageStorage.GetImagePathChanges(existingDoc.Content, processedContent)
                             : null;
-                        var substantiveContentChanged = contentChanged && imagePathChanges == null;
-
                         if (imagePathChanges != null)
                         {
-                            // Keep the translated body text when only stored image URLs change.
+                            // Keep the translated text and its timestamp when only stored image URLs change.
                             foreach (var translation in translations)
                             {
                                 translation.LocalizedContent = DocumentImageStorage.ReplaceImagePaths(
                                     translation.LocalizedContent, imagePathChanges);
                             }
                         }
-
-                        if (substantiveContentChanged)
+                        else
                         {
                             // Stale-while-revalidate: keep existing translations live for readers while
                             // marking them stale so LocalizeDocumentsJob refreshes them in place.
                             foreach (var translation in translations)
                             {
                                 translation.LastLocalizedAt = DateTime.MinValue;
-                                translation.IsTitleStale = false;
                             }
-
                             existingDoc.SourceCulture = null;
-                            existingDoc.LastSeoGeneratedAt = DateTime.MinValue;
-                        }
-                        else if (titleChanged)
-                        {
-                            // Title-only change: keep SourceCulture and LocalizedContent intact so
-                            // LocalizeDocumentsJob only re-translates the short title.
-                            foreach (var translation in translations)
-                            {
-                                translation.IsTitleStale = true;
-                            }
-
                             existingDoc.LastSeoGeneratedAt = DateTime.MinValue;
                         }
                     }

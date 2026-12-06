@@ -194,9 +194,6 @@ namespace Aiursoft.DocsViewer.MySql.Migrations
                     b.Property<int>("DocumentId")
                         .HasColumnType("int");
 
-                    b.Property<bool>("IsTitleStale")
-                        .HasColumnType("tinyint(1)");
-
                     b.Property<DateTime>("LastLocalizedAt")
                         .HasColumnType("datetime(6)");
 

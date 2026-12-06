@@ -183,9 +183,6 @@ namespace Aiursoft.DocsViewer.Sqlite.Migrations
                     b.Property<int>("DocumentId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<bool>("IsTitleStale")
-                        .HasColumnType("INTEGER");
-
                     b.Property<DateTime>("LastLocalizedAt")
                         .HasColumnType("TEXT");
 

@@ -162,10 +162,8 @@ public class IndexDocumentsJobTests
             {
                 DocumentId = document.Id,
                 Culture = culture,
-                LocalizedTitle = "Old localized title",
                 LocalizedContent = "Old translation",
-                LastLocalizedAt = gitTimestamp.AddDays(1),
-                IsTitleStale = false
+                LastLocalizedAt = gitTimestamp.AddDays(1)
             });
         }
         var unrelated = new Document
@@ -185,71 +183,16 @@ public class IndexDocumentsJobTests
         var docTranslations = await db.LocalizedDocuments
             .Where(l => l.DocumentId == document.Id)
             .ToListAsync();
-
         Assert.AreEqual(gitTimestamp, indexed.FileLastModified);
-        // Translations are always kept in place (stale-while-revalidate) so live readers never fall back to English.
+        // Keep existing translations readable (stale-while-revalidate) while marking them stale on change.
         Assert.HasCount(2, docTranslations);
         Assert.IsTrue(docTranslations.All(t => t.LocalizedContent == "Old translation"));
-
-        if (change == "unchanged")
-        {
-            Assert.AreEqual("en-US", indexed.SourceCulture);
-            Assert.AreEqual(seoTimestamp, indexed.LastSeoGeneratedAt);
-            Assert.IsTrue(docTranslations.All(t => t.LastLocalizedAt == gitTimestamp.AddDays(1) && !t.IsTitleStale));
-        }
-        else if (change == "title")
-        {
-            // Title-only change keeps SourceCulture and body freshness intact, marking only the title stale.
-            Assert.AreEqual("en-US", indexed.SourceCulture);
-            Assert.AreEqual(DateTime.MinValue, indexed.LastSeoGeneratedAt);
-            Assert.IsTrue(docTranslations.All(t => t.LastLocalizedAt == gitTimestamp.AddDays(1) && t.IsTitleStale));
-        }
-        else // content
-        {
-            // Substantive content change marks translations stale in place and resets SourceCulture.
-            Assert.IsNull(indexed.SourceCulture);
-            Assert.AreEqual(DateTime.MinValue, indexed.LastSeoGeneratedAt);
-            Assert.IsTrue(docTranslations.All(t => t.LastLocalizedAt == DateTime.MinValue && !t.IsTitleStale));
-        }
-
+        var expectedLocalizedAt = change == "unchanged" ? gitTimestamp.AddDays(1) : DateTime.MinValue;
+        Assert.IsTrue(docTranslations.All(t => t.LastLocalizedAt == expectedLocalizedAt));
+        Assert.AreEqual(change == "unchanged" ? "en-US" : null, indexed.SourceCulture);
+        Assert.AreEqual(change == "unchanged" ? seoTimestamp : DateTime.MinValue, indexed.LastSeoGeneratedAt);
         Assert.AreEqual("Keep me", (await db.LocalizedDocuments.IgnoreQueryFilters()
             .SingleAsync(l => l.DocumentId == unrelated.Id)).LocalizedContent);
-    }
-
-    [TestMethod]
-    public async Task ContentChangeAfterPendingTitleChange_ClearsTitleOnlyFlagAndMarksFullStale()
-    {
-        var (syncJob, rootProvider, _, loggerFactory, options, folders, _, cache) =
-            BuildServices("ContentSupersedesTitle_" + Guid.NewGuid());
-        await syncJob.ExecuteAsync();
-        await using var db = new InMemoryContext(options);
-        var job = new IndexDocumentsJob(db, rootProvider,
-            new NavConfigParser(NullLogger<NavConfigParser>.Instance), folders, cache,
-            loggerFactory.CreateLogger<IndexDocumentsJob>());
-        await job.ExecuteAsync();
-
-        var document = await db.Documents.SingleAsync();
-        document.SourceCulture = "en-US";
-        document.Content = "Stale body before edit";
-        db.LocalizedDocuments.Add(new LocalizedDocument
-        {
-            DocumentId = document.Id,
-            Culture = "zh-CN",
-            LocalizedTitle = "旧标题",
-            LocalizedContent = "旧正文",
-            LastLocalizedAt = document.FileLastModified.AddDays(1),
-            IsTitleStale = true
-        });
-        await db.SaveChangesAsync();
-
-        await job.ExecuteAsync();
-        db.ChangeTracker.Clear();
-
-        var translation = await db.LocalizedDocuments.SingleAsync(l => l.DocumentId == document.Id);
-        Assert.AreEqual(DateTime.MinValue, translation.LastLocalizedAt);
-        Assert.IsFalse(translation.IsTitleStale,
-            "Substantive content change must supersede a pending title-only stale flag.");
-        Assert.AreEqual("旧正文", translation.LocalizedContent);
     }
 
     [TestMethod]
@@ -313,7 +256,7 @@ public class IndexDocumentsJobTests
         var dbName = "IndexJobTest_" + Guid.NewGuid();
         var (syncJob, storageRootPathProvider, _, loggerFactory, dbOptions, foldersProvider, _, memCache) = BuildServices(dbName);
 
-        // ── Step 1: sync and index normally ──────────────────────────────────
+        // ── Step 1: sync and index normally ────────────────────────────────────
         await syncJob.ExecuteAsync();
 
         await using (var db = new InMemoryContext(dbOptions))
@@ -333,7 +276,6 @@ public class IndexDocumentsJobTests
             Assert.IsNull(document.SourceCulture,
                 "New documents must have null SourceCulture (awaiting detection).");
 
-            document.SourceCulture = "en-US";
             document.Title = "Old Title";
             await db.SaveChangesAsync();
         }
@@ -352,8 +294,8 @@ public class IndexDocumentsJobTests
             var document = await db.Documents.FirstAsync();
             Assert.AreEqual("test_doc", document.Title,
                 "Second run must re-index and restore title value for documents.");
-            Assert.AreEqual("en-US", document.SourceCulture,
-                "SourceCulture must be preserved when only title changes.");
+            Assert.IsNull(document.SourceCulture,
+                "SourceCulture must be reset to null when title changes.");
         }
     }
 

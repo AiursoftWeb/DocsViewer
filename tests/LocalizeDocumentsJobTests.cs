@@ -12,21 +12,27 @@ namespace Aiursoft.DocsViewer.Tests;
 [TestClass]
 public class LocalizeDocumentsJobTests
 {
-    private sealed class FakeTranslationService(Func<string, string, Task<string>>? handler = null) : IDocumentTranslationService
+    // ─────────────────────────────────────────────────────────────────────────
+    // Fake translation service: returns predictable translations.
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private sealed class FakeTranslationService(
+        Func<string, string, Task<string>>? handler = null) : IDocumentTranslationService
     {
-        public List<(string Text, string Culture)> Calls { get; } = [];
+        public List<(string Text, string TargetLanguage)> Calls { get; } = [];
 
         public Task<string> TranslateAsync(string text, string targetLanguage)
         {
             Calls.Add((text, targetLanguage));
-            if (handler != null)
-            {
-                return handler(text, targetLanguage);
-            }
-
-            return Task.FromResult($"[{targetLanguage}] {text}");
+            return handler != null
+                ? handler(text, targetLanguage)
+                : Task.FromResult($"[{targetLanguage}] {text}");
         }
     }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // SQLite in-memory context (InMemory provider doesn't support complex queries)
+    // ─────────────────────────────────────────────────────────────────────────
 
     private sealed class SqliteTestContext(DbContextOptions<SqliteTestContext> options)
         : DocsViewerDbContext(options)
@@ -60,6 +66,18 @@ public class LocalizeDocumentsJobTests
         _connection.Dispose();
     }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // Helper: build a configured LocalizeDocumentsJob
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private async Task<LocalizeDocumentsJob> CreateJobAsync(
+        string languages = "en-US",
+        string openAiInstance = "http://localhost:11434")
+    {
+        var (job, _) = await CreateJobWithTranslatorAsync(languages, openAiInstance);
+        return job;
+    }
+
     private async Task<(LocalizeDocumentsJob Job, FakeTranslationService Translator)> CreateJobWithTranslatorAsync(
         string languages = "en-US",
         string openAiInstance = "http://localhost:11434",
@@ -68,6 +86,7 @@ public class LocalizeDocumentsJobTests
     {
         if (seedSettings)
         {
+            // Seed settings into a fresh context
             await using var seedDb = new SqliteTestContext(_dbOptions);
             seedDb.GlobalSettings.Add(new GlobalSetting
             {
@@ -92,15 +111,14 @@ public class LocalizeDocumentsJobTests
             await seedDb.SaveChangesAsync();
         }
 
+        // Create a new DB context for the job (owns its own context)
         var db = new SqliteTestContext(_dbOptions);
+
         var config = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>())
             .Build();
 
-        var settings = new GlobalSettingsService(
-            db, config, null!, _cache,
-            new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider(),
-            NullLogger<GlobalSettingsService>.Instance);
+        var settings = new GlobalSettingsService(db, config, null!, _cache, new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider(), NullLogger<GlobalSettingsService>.Instance);
         var translator = new FakeTranslationService(handler);
 
         var job = new LocalizeDocumentsJob(
@@ -109,14 +127,6 @@ public class LocalizeDocumentsJobTests
             translator,
             NullLogger<LocalizeDocumentsJob>.Instance);
         return (job, translator);
-    }
-
-    private async Task<LocalizeDocumentsJob> CreateJobAsync(
-        string languages = "en-US",
-        string openAiInstance = "http://localhost:11434")
-    {
-        var (job, _) = await CreateJobWithTranslatorAsync(languages, openAiInstance);
-        return job;
     }
 
     private static async Task SeedAsync(DocsViewerDbContext db, params object[] entities)
@@ -143,8 +153,7 @@ public class LocalizeDocumentsJobTests
     private static LocalizedDocument CreateLocalized(int id, int documentId, string culture,
         DateTime lastLocalizedAt,
         string title = "Old translated title",
-        string content = "Old translated content",
-        bool isTitleStale = false)
+        string content = "Old translated content")
     {
         return new LocalizedDocument
         {
@@ -153,16 +162,20 @@ public class LocalizeDocumentsJobTests
             Culture = culture,
             LocalizedTitle = title,
             LocalizedContent = content,
-            LastLocalizedAt = lastLocalizedAt,
-            IsTitleStale = isTitleStale
+            LastLocalizedAt = lastLocalizedAt
         };
     }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // Test 1: Stale translation → cleared and re-translated
+    // ═════════════════════════════════════════════════════════════════════════
 
     [TestMethod]
     public async Task ExecuteAsync_ReLocalizesWhenSourceUpdated()
     {
+        // Arrange: document was updated after the last localization
         var sourceUpdateTime = new DateTime(2026, 6, 21, 12, 0, 0, DateTimeKind.Utc);
-        var lastLocalizedTime = new DateTime(2026, 6, 20, 12, 0, 0, DateTimeKind.Utc);
+        var lastLocalizedTime = new DateTime(2026, 6, 20, 12, 0, 0, DateTimeKind.Utc); // 1 day older
 
         var document = CreateDocument(1, "西红柿炒鸡蛋", sourceUpdateTime);
         var oldLocalized = CreateLocalized(1, 1, "en-US", lastLocalizedTime,
@@ -173,8 +186,11 @@ public class LocalizeDocumentsJobTests
         await using var seedDb = new SqliteTestContext(_dbOptions);
         await SeedAsync(seedDb, document, oldLocalized);
 
+        // Act
         await job.ExecuteAsync();
 
+        // Assert: the localized content must be from the fake translator,
+        // NOT the old content.
         await using var assertDb = new SqliteTestContext(_dbOptions);
         var localized = await assertDb.LocalizedDocuments
             .FirstAsync(lr => lr.DocumentId == 1 && lr.Culture == "en-US");
@@ -187,11 +203,16 @@ public class LocalizeDocumentsJobTests
             "LastLocalizedAt must be updated to a current timestamp.");
     }
 
+    // ═════════════════════════════════════════════════════════════════════════
+    // Test 2: Current translation → skipped entirely
+    // ═════════════════════════════════════════════════════════════════════════
+
     [TestMethod]
     public async Task ExecuteAsync_SkipsDocumentWhenTranslationIsCurrent()
     {
+        // Arrange: translation was done AFTER the source was last modified
         var sourceUpdateTime = new DateTime(2026, 6, 20, 12, 0, 0, DateTimeKind.Utc);
-        var lastLocalizedTime = new DateTime(2026, 6, 21, 12, 0, 0, DateTimeKind.Utc);
+        var lastLocalizedTime = new DateTime(2026, 6, 21, 12, 0, 0, DateTimeKind.Utc); // newer than source
 
         var document = CreateDocument(1, "西红柿炒鸡蛋", sourceUpdateTime);
         var currentLocalized = CreateLocalized(1, 1, "en-US", lastLocalizedTime,
@@ -202,8 +223,10 @@ public class LocalizeDocumentsJobTests
         await using var seedDb = new SqliteTestContext(_dbOptions);
         await SeedAsync(seedDb, document, currentLocalized);
 
+        // Act
         await job.ExecuteAsync();
 
+        // Assert: the localized content must be UNCHANGED
         await using var assertDb = new SqliteTestContext(_dbOptions);
         var localized = await assertDb.LocalizedDocuments
             .FirstAsync(lr => lr.DocumentId == 1 && lr.Culture == "en-US");
@@ -213,9 +236,14 @@ public class LocalizeDocumentsJobTests
         Assert.AreEqual("Current Content", localized.LocalizedContent);
     }
 
+    // ═════════════════════════════════════════════════════════════════════════
+    // Test 3: New document with no existing localization → fresh translation
+    // ═════════════════════════════════════════════════════════════════════════
+
     [TestMethod]
     public async Task ExecuteAsync_LocalizesNewDocumentWithNoExistingTranslation()
     {
+        // Arrange: document exists but has NO LocalizedDocument row
         var sourceUpdateTime = new DateTime(2026, 6, 21, 12, 0, 0, DateTimeKind.Utc);
         var document = CreateDocument(1, "新菜谱", sourceUpdateTime);
 
@@ -223,8 +251,10 @@ public class LocalizeDocumentsJobTests
         await using var seedDb = new SqliteTestContext(_dbOptions);
         await SeedAsync(seedDb, document);
 
+        // Act
         await job.ExecuteAsync();
 
+        // Assert: a new LocalizedDocument was created with fresh translations
         await using var assertDb = new SqliteTestContext(_dbOptions);
         var localized = await assertDb.LocalizedDocuments
             .FirstOrDefaultAsync(lr => lr.DocumentId == 1 && lr.Culture == "en-US");
@@ -234,6 +264,10 @@ public class LocalizeDocumentsJobTests
         Assert.AreNotEqual(DateTime.MinValue, localized.LastLocalizedAt,
             "LastLocalizedAt must be set after successful translation.");
     }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // Test 4: Multiple cultures — each gets its own localization
+    // ═════════════════════════════════════════════════════════════════════════
 
     [TestMethod]
     public async Task ExecuteAsync_LocalizesMultipleCultures()
@@ -245,8 +279,10 @@ public class LocalizeDocumentsJobTests
         await using var seedDb = new SqliteTestContext(_dbOptions);
         await SeedAsync(seedDb, document);
 
+        // Act
         await job.ExecuteAsync();
 
+        // Assert: both cultures get translations
         await using var assertDb = new SqliteTestContext(_dbOptions);
         var enRow = await assertDb.LocalizedDocuments
             .FirstOrDefaultAsync(lr => lr.DocumentId == 1 && lr.Culture == "en-US");
@@ -259,31 +295,51 @@ public class LocalizeDocumentsJobTests
         Assert.AreEqual("[ja-JP] 西红柿炒鸡蛋", jaRow.LocalizedTitle);
     }
 
+    // ═════════════════════════════════════════════════════════════════════════
+    // Test 5: AI disabled → entire job is skipped
+    // ═════════════════════════════════════════════════════════════════════════
+
     [TestMethod]
     public async Task ExecuteAsync_SkipsWhenAiDisabled()
     {
         var sourceUpdateTime = new DateTime(2026, 6, 21, 12, 0, 0, DateTimeKind.Utc);
         var document = CreateDocument(1, "西红柿炒鸡蛋", sourceUpdateTime);
 
+        // OpenAiInstance is empty → AI localization is disabled
         var job = await CreateJobAsync(languages: "en-US", openAiInstance: "");
         await using var seedDb = new SqliteTestContext(_dbOptions);
         await SeedAsync(seedDb, document);
 
+        // Act
         await job.ExecuteAsync();
 
+        // Assert: no localization was created
         await using var assertDb = new SqliteTestContext(_dbOptions);
         var anyLocalized = await assertDb.LocalizedDocuments.AnyAsync();
         Assert.IsFalse(anyLocalized, "No localization should be created when AI is disabled.");
     }
 
+    // ═════════════════════════════════════════════════════════════════════════
+    // Test 6: Source updated → only changed document fields are re-translated
+    //         (unchanged fields keep their old translations... wait, no!
+    //          With our fix, ALL fields are cleared and re-translated when
+    //          FileLastModified > LastLocalizedAt — verifying that here.)
+    // ═════════════════════════════════════════════════════════════════════════
+
     [TestMethod]
     public async Task ExecuteAsync_ClearsAndReTranslatesAllFieldsWhenSourceUpdated()
     {
+        // Arrange: source was updated, but the old localization still exists.
+        // Only SOME fields changed in the source (e.g. Name changed, Steps changed).
+        // But ALL localized fields must be refreshed regardless.
         var sourceUpdateTime = new DateTime(2026, 6, 21, 12, 0, 0, DateTimeKind.Utc);
         var lastLocalizedTime = new DateTime(2026, 6, 20, 12, 0, 0, DateTimeKind.Utc);
 
+        // Source has different content than what was previously translated
         var document = CreateDocument(1, "Updated Title", sourceUpdateTime,
             content: "Updated Content");
+
+        // Old localization had different (stale) content
         var oldLocalized = CreateLocalized(1, 1, "en-US", lastLocalizedTime,
             title: "Stale Title",
             content: "Stale Content");
@@ -292,8 +348,11 @@ public class LocalizeDocumentsJobTests
         await using var seedDb = new SqliteTestContext(_dbOptions);
         await SeedAsync(seedDb, document, oldLocalized);
 
+        // Act
         await job.ExecuteAsync();
 
+        // Assert: EVERY field reflects the fake translator output
+        // (which means they were cleared and re-translated, not left as stale content)
         await using var assertDb = new SqliteTestContext(_dbOptions);
         var localized = await assertDb.LocalizedDocuments
             .FirstAsync(lr => lr.DocumentId == 1 && lr.Culture == "en-US");
@@ -301,6 +360,10 @@ public class LocalizeDocumentsJobTests
         Assert.AreEqual("[en-US] Updated Title", localized.LocalizedTitle);
         Assert.AreEqual("[en-US] Updated Content", localized.LocalizedContent);
     }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // Test 7: No languages configured → job is skipped
+    // ═════════════════════════════════════════════════════════════════════════
 
     [TestMethod]
     public async Task ExecuteAsync_SkipsWhenNoLanguagesConfigured()
@@ -312,12 +375,18 @@ public class LocalizeDocumentsJobTests
         await using var seedDb = new SqliteTestContext(_dbOptions);
         await SeedAsync(seedDb, document);
 
+        // Act
         await job.ExecuteAsync();
 
+        // Assert: nothing was localized
         await using var assertDb = new SqliteTestContext(_dbOptions);
         var anyLocalized = await assertDb.LocalizedDocuments.AnyAsync();
         Assert.IsFalse(anyLocalized, "No localization when languages are empty.");
     }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // Test 8: Source == target → pass-through (copy original, no AI)
+    // ═════════════════════════════════════════════════════════════════════════
 
     [TestMethod]
     public async Task ExecuteAsync_PassThrough_WhenSourceEqualsTarget()
@@ -330,8 +399,10 @@ public class LocalizeDocumentsJobTests
         await using var seedDb = new SqliteTestContext(_dbOptions);
         await SeedAsync(seedDb, document);
 
+        // Act
         await job.ExecuteAsync();
 
+        // Assert: pass-through copies original, not fake-translated
         await using var assertDb = new SqliteTestContext(_dbOptions);
         var localized = await assertDb.LocalizedDocuments
             .FirstAsync(ld => ld.DocumentId == 1 && ld.Culture == "en-US");
@@ -344,6 +415,10 @@ public class LocalizeDocumentsJobTests
             "Fake translator prefix must NOT appear — pass-through skipped AI.");
     }
 
+    // ═════════════════════════════════════════════════════════════════════════
+    // Test 9: SourceCulture == null → skipped (awaiting detection)
+    // ═════════════════════════════════════════════════════════════════════════
+
     [TestMethod]
     public async Task ExecuteAsync_SkipsWhenSourceCultureIsNull()
     {
@@ -355,13 +430,19 @@ public class LocalizeDocumentsJobTests
         await using var seedDb = new SqliteTestContext(_dbOptions);
         await SeedAsync(seedDb, document);
 
+        // Act
         await job.ExecuteAsync();
 
+        // Assert: no localization created because SourceCulture is null
         await using var assertDb = new SqliteTestContext(_dbOptions);
         var anyLocalized = await assertDb.LocalizedDocuments.AnyAsync();
         Assert.IsFalse(anyLocalized,
             "Documents with null SourceCulture must be skipped (awaiting detection).");
     }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // Test 10: Source != target → AI translation invoked
+    // ═════════════════════════════════════════════════════════════════════════
 
     [TestMethod]
     public async Task ExecuteAsync_TranslatesWhenSourceDiffersFromTarget()
@@ -374,8 +455,10 @@ public class LocalizeDocumentsJobTests
         await using var seedDb = new SqliteTestContext(_dbOptions);
         await SeedAsync(seedDb, document);
 
+        // Act
         await job.ExecuteAsync();
 
+        // Assert: AI translation was called (fake translator adds prefix)
         await using var assertDb = new SqliteTestContext(_dbOptions);
         var localized = await assertDb.LocalizedDocuments
             .FirstAsync(ld => ld.DocumentId == 1 && ld.Culture == "en-US");
@@ -386,46 +469,9 @@ public class LocalizeDocumentsJobTests
             "Content must be translated.");
     }
 
-    [TestMethod]
-    public async Task ExecuteAsync_TitleOnlyStale_RefreshesOnlyTitleAndPreservesContent()
-    {
-        var sourceUpdateTime = new DateTime(2026, 6, 20, 12, 0, 0, DateTimeKind.Utc);
-        var lastLocalizedTime = new DateTime(2026, 6, 21, 12, 0, 0, DateTimeKind.Utc);
-
-        var document = CreateDocument(1, "Nextcloud", sourceUpdateTime,
-            content: "Very long English body that did not change.",
-            sourceCulture: "en-US");
-        var enRow = CreateLocalized(1, 1, "en-US", lastLocalizedTime,
-            title: "Introduction",
-            content: "Very long English body that did not change.",
-            isTitleStale: true);
-        var zhRow = CreateLocalized(2, 1, "zh-CN", lastLocalizedTime,
-            title: "简介",
-            content: "未发生变化的完整中文正文。",
-            isTitleStale: true);
-
-        var (job, translator) = await CreateJobWithTranslatorAsync(languages: "en-US,zh-CN");
-        await using var seedDb = new SqliteTestContext(_dbOptions);
-        await SeedAsync(seedDb, document, enRow, zhRow);
-
-        await job.ExecuteAsync();
-
-        // Only ONE AI call (the short title for zh-CN); zero body calls and zero en-US calls!
-        Assert.HasCount(1, translator.Calls);
-        Assert.AreEqual(("Nextcloud", "zh-CN"), translator.Calls[0]);
-
-        await using var assertDb = new SqliteTestContext(_dbOptions);
-        var updatedEn = await assertDb.LocalizedDocuments.FirstAsync(ld => ld.DocumentId == 1 && ld.Culture == "en-US");
-        var updatedZh = await assertDb.LocalizedDocuments.FirstAsync(ld => ld.DocumentId == 1 && ld.Culture == "zh-CN");
-
-        Assert.AreEqual("Nextcloud", updatedEn.LocalizedTitle);
-        Assert.AreEqual("Very long English body that did not change.", updatedEn.LocalizedContent);
-        Assert.IsFalse(updatedEn.IsTitleStale);
-
-        Assert.AreEqual("[zh-CN] Nextcloud", updatedZh.LocalizedTitle);
-        Assert.AreEqual("未发生变化的完整中文正文。", updatedZh.LocalizedContent);
-        Assert.IsFalse(updatedZh.IsTitleStale);
-    }
+    // ═════════════════════════════════════════════════════════════════════════
+    // Test 11: Overlapping run → skipped immediately by RunLock
+    // ═════════════════════════════════════════════════════════════════════════
 
     [TestMethod]
     public async Task ExecuteAsync_SkipsOverlappingRun_WhenPreviousRunIsActive()
