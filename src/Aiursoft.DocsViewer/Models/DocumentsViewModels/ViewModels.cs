@@ -15,6 +15,9 @@ public class IndexViewModel : UiStackLayoutViewModel
     public Dictionary<int, int> LikeCounts { get; set; } = [];
     public Dictionary<int, string> LocalizedTitles { get; set; } = [];
     public Dictionary<int, string> LocalizedContents { get; set; } = [];
+    public string? MetaDescription { get; set; }
+    public string? CanonicalUrl { get; set; }
+    public bool NoIndex { get; set; }
 }
 
 public class DocumentCardsViewModel
@@ -52,6 +55,8 @@ public class DetailViewModel : UiStackLayoutViewModel
     /// Populated via LanguageMetadata.SupportedCultures.
     /// </summary>
     public string? SourceLanguageName { get; set; }
+    public string? MetaDescription { get; set; }
+    public string? CanonicalUrl { get; set; }
 }
 
 public class SimilarViewModel : UiStackLayoutViewModel

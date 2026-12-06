@@ -33,6 +33,7 @@ public class HomeController(
             if (System.IO.File.Exists(homePagePath))
             {
                 string content;
+                string? storedMetaDescription = null;
 
                 var relativePath = navConfig.HomePage.Replace('\\', '/').ToLowerInvariant();
                 var dbDoc = await db.Documents
@@ -50,6 +51,9 @@ public class HomeController(
                         : await db.LocalizedDocuments
                             .FirstOrDefaultAsync(ld => ld.DocumentId == dbDoc.Id && ld.Culture == currentCulture);
                     content = localized?.LocalizedContent ?? dbDoc.Content;
+                    storedMetaDescription = isSourceCulture
+                        ? dbDoc.MetaDescription
+                        : localized?.LocalizedMetaDescription ?? (localized == null ? dbDoc.MetaDescription : null);
                 }
                 else
                 {
@@ -59,19 +63,26 @@ public class HomeController(
                 }
 
                 var html = renderer.RenderHtml(content);
+                var baseUrl = SeoMetadataExtractor.GetPublicBaseUrl(Request);
                 return this.StackView(new IndexViewModel
                 {
                     HasReadme = true,
                     ReadmeHtml = html,
-                    DocumentId = dbDoc?.Id
+                    DocumentId = dbDoc?.Id,
+                    MetaDescription = !string.IsNullOrWhiteSpace(storedMetaDescription)
+                        ? storedMetaDescription
+                        : SeoMetadataExtractor.ExtractDescriptionFromHtml(html),
+                    CanonicalUrl = $"{baseUrl}/"
                 });
             }
         }
 
+        var fallbackBaseUrl = SeoMetadataExtractor.GetPublicBaseUrl(Request);
         return this.StackView(new IndexViewModel
         {
             HasReadme = false,
-            ReadmeHtml = localizer["No properdocs.yml found, or the first document could not be located. Please check your repository configuration."].Value
+            ReadmeHtml = localizer["No properdocs.yml found, or the first document could not be located. Please check your repository configuration."].Value,
+            CanonicalUrl = $"{fallbackBaseUrl}/"
         });
     }
 }

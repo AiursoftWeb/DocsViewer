@@ -54,6 +54,19 @@ public class DocumentsController(
 
         var displayName = GetDisplayName(category, sortBy);
         var (localizedTitles, localizedContents) = await documentLocalization.LoadLocalizedStringsAsync(documents);
+        var baseUrl = SeoMetadataExtractor.GetPublicBaseUrl(Request);
+        var canonicalUrl = string.IsNullOrEmpty(category)
+            ? $"{baseUrl}/Documents/Index"
+            : $"{baseUrl}/Documents/Index?category={Uri.EscapeDataString(category)}";
+        var sampleTitles = documents
+            .Take(5)
+            .Select(d => localizedTitles.GetValueOrDefault(d.Id, d.Title))
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .ToList();
+        var rawDescription = sampleTitles.Count > 0
+            ? $"{displayName}: {string.Join(", ", sampleTitles)}"
+            : displayName;
+        var metaDescription = SeoMetadataExtractor.TruncateAtWordBoundary(rawDescription);
 
         return this.StackView(new IndexViewModel
         {
@@ -66,7 +79,10 @@ public class DocumentsController(
             HasMore = totalCount > IndexViewModel.PageSize,
             LikeCounts = await LoadLikeCountsAsync(documents),
             LocalizedTitles = localizedTitles,
-            LocalizedContents = localizedContents
+            LocalizedContents = localizedContents,
+            MetaDescription = metaDescription,
+            CanonicalUrl = canonicalUrl,
+            NoIndex = !string.IsNullOrEmpty(sortBy)
         });
     }
 
@@ -174,8 +190,8 @@ public class DocumentsController(
         if (doc == null)
             return NotFound();
 
-        var htmlPath = doc.FilePath[..^3].Replace('\\', '/') + ".html";
-        return Redirect($"/{htmlPath}");
+        var canonicalPath = SeoMetadataExtractor.GetCanonicalHtmlRelativePath(doc.FilePath);
+        return Redirect($"/{SeoMetadataExtractor.GetEscapedRelativeUrlPath(canonicalPath)}");
     }
 
     public async Task<IActionResult> Detail(string path)
@@ -203,6 +219,14 @@ public class DocumentsController(
         if (doc == null)
         {
             return NotFound();
+        }
+
+        var canonicalRelativePath = SeoMetadataExtractor.GetCanonicalHtmlRelativePath(doc.FilePath);
+        var normalizedRequestPath = path.Replace('\\', '/').TrimStart('/');
+        if (!string.Equals(normalizedRequestPath, canonicalRelativePath, StringComparison.Ordinal))
+        {
+            var escapedCanonicalPath = SeoMetadataExtractor.GetEscapedRelativeUrlPath(canonicalRelativePath);
+            return RedirectPermanent($"/{escapedCanonicalPath}");
         }
 
         var id = doc.Id;
@@ -301,8 +325,20 @@ public class DocumentsController(
             ShowSourceFallbackNotice = showSourceFallbackNotice,
             SourceLanguageName = sourceLanguageName,
             ShowSimilarDocumentsButton = embeddingCache.Count > 0 && embeddingCache.Count >= await db.Documents.CountAsync(),
-            Contributors = contributors
+            Contributors = contributors,
+            MetaDescription = ResolveMetaDescription(doc, localized, isSourceCulture, html),
+            CanonicalUrl = $"{SeoMetadataExtractor.GetPublicBaseUrl(Request)}/{SeoMetadataExtractor.GetEscapedRelativeUrlPath(canonicalRelativePath)}"
         });
+    }
+
+    private static string ResolveMetaDescription(Document doc, LocalizedDocument? localized, bool isSourceCulture, string html)
+    {
+        var stored = isSourceCulture
+            ? doc.MetaDescription
+            : localized?.LocalizedMetaDescription ?? (localized == null ? doc.MetaDescription : null);
+        return !string.IsNullOrWhiteSpace(stored)
+            ? stored
+            : SeoMetadataExtractor.ExtractDescriptionFromHtml(html);
     }
 
     [HttpGet]
