@@ -173,6 +173,20 @@ public class DocumentsControllerTests : TestBase
         var html = await canonicalResponse.Content.ReadAsStringAsync();
         StringAssert.Contains(html, "<meta name=\"description\" content=\"Step-by-step instructions to install AnduinOS from a USB drive.\" />");
         StringAssert.Contains(html, $"<link rel=\"canonical\" href=\"{Http.BaseAddress}Install/{slug}.html\" />");
+
+        // Verify stored MetaDescription from GenerateSeoMetadataJob takes precedence over raw HTML extraction
+        using (var scope = Server!.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<DocsViewerDbContext>();
+            var entity = db.Documents.Single(d => d.FilePath == $"Install/{slug}.md");
+            entity.MetaDescription = "AI-curated USB installation guide for AnduinOS 2.0 LTS.";
+            await db.SaveChangesAsync();
+        }
+
+        var cachedResponse = await Http.GetAsync($"/Install/{slug}.html");
+        Assert.AreEqual(HttpStatusCode.OK, cachedResponse.StatusCode);
+        var cachedHtml = await cachedResponse.Content.ReadAsStringAsync();
+        StringAssert.Contains(cachedHtml, "<meta name=\"description\" content=\"AI-curated USB installation guide for AnduinOS 2.0 LTS.\" />");
     }
 
     [TestMethod]

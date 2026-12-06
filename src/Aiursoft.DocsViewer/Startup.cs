@@ -106,6 +106,7 @@ public class Startup : IWebStartup
         var detectSourceCultureJob = services.RegisterBackgroundJob<DetectSourceCultureJob>();
         var localizeDocsJob = services.RegisterBackgroundJob<LocalizeDocumentsJob>();
         var localizeNavTitlesJob = services.RegisterBackgroundJob<LocalizeNavTitlesJob>();
+        var generateSeoMetadataJob = services.RegisterBackgroundJob<GenerateSeoMetadataJob>();
         var generateEmbeddingsJob = services.RegisterBackgroundJob<GenerateEmbeddingsJob>();
         var refreshCacheJob = services.RegisterBackgroundJob<RefreshEmbeddingCacheJob>();
         var cleanupLocalizedDocsJob = services.RegisterBackgroundJob<CleanupLocalizedDocumentsJob>();
@@ -117,6 +118,7 @@ public class Startup : IWebStartup
         services.RegisterScheduledTask(registration: detectSourceCultureJob,  period: TimeSpan.FromHours(4), startDelay: TimeSpan.FromMinutes(25));
         services.RegisterScheduledTask(registration: localizeDocsJob,         period: TimeSpan.FromMinutes(30), startDelay: TimeSpan.FromMinutes(30));
         services.RegisterScheduledTask(registration: localizeNavTitlesJob,    period: TimeSpan.FromMinutes(30), startDelay: TimeSpan.FromMinutes(35));
+        services.RegisterScheduledTask(registration: generateSeoMetadataJob,  period: TimeSpan.FromMinutes(30), startDelay: TimeSpan.FromMinutes(40));
         services.RegisterScheduledTask(registration: generateEmbeddingsJob,   period: TimeSpan.FromMinutes(30), startDelay: TimeSpan.FromMinutes(50));
         services.RegisterScheduledTask(registration: refreshCacheJob,         period: TimeSpan.FromHours(8), startDelay: TimeSpan.FromMinutes(1));
         services.RegisterScheduledTask(registration: cleanupLocalizedDocsJob, period: TimeSpan.FromHours(6), startDelay: TimeSpan.FromMinutes(55));

@@ -1,10 +1,26 @@
 using System.Net;
+using Markdig;
 using System.Text.RegularExpressions;
 
 namespace Aiursoft.DocsViewer.Services;
 
 public static partial class SeoMetadataExtractor
 {
+    private static readonly MarkdownPipeline PlainPipeline = new MarkdownPipelineBuilder()
+        .UseAdvancedExtensions()
+        .DisableHtml()
+        .Build();
+
+    public static string ExtractDescriptionFromMarkdown(string? markdown, int maxLength = 160)
+    {
+        if (string.IsNullOrWhiteSpace(markdown) || maxLength <= 0)
+        {
+            return string.Empty;
+        }
+
+        var html = Markdown.ToHtml(markdown, PlainPipeline);
+        return ExtractDescriptionFromHtml(html, maxLength);
+    }
     public static string GetPublicBaseUrl(HttpRequest request)
     {
         var scheme = string.IsNullOrWhiteSpace(request.Scheme) ? "https" : request.Scheme;

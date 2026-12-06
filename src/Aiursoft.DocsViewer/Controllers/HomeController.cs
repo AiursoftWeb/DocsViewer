@@ -33,6 +33,7 @@ public class HomeController(
             if (System.IO.File.Exists(homePagePath))
             {
                 string content;
+                string? storedMetaDescription = null;
 
                 var relativePath = navConfig.HomePage.Replace('\\', '/').ToLowerInvariant();
                 var dbDoc = await db.Documents
@@ -50,6 +51,9 @@ public class HomeController(
                         : await db.LocalizedDocuments
                             .FirstOrDefaultAsync(ld => ld.DocumentId == dbDoc.Id && ld.Culture == currentCulture);
                     content = localized?.LocalizedContent ?? dbDoc.Content;
+                    storedMetaDescription = isSourceCulture
+                        ? dbDoc.MetaDescription
+                        : localized?.LocalizedMetaDescription ?? (localized == null ? dbDoc.MetaDescription : null);
                 }
                 else
                 {
@@ -65,7 +69,9 @@ public class HomeController(
                     HasReadme = true,
                     ReadmeHtml = html,
                     DocumentId = dbDoc?.Id,
-                    MetaDescription = SeoMetadataExtractor.ExtractDescriptionFromHtml(html),
+                    MetaDescription = !string.IsNullOrWhiteSpace(storedMetaDescription)
+                        ? storedMetaDescription
+                        : SeoMetadataExtractor.ExtractDescriptionFromHtml(html),
                     CanonicalUrl = $"{baseUrl}/"
                 });
             }

@@ -326,9 +326,19 @@ public class DocumentsController(
             SourceLanguageName = sourceLanguageName,
             ShowSimilarDocumentsButton = embeddingCache.Count > 0 && embeddingCache.Count >= await db.Documents.CountAsync(),
             Contributors = contributors,
-            MetaDescription = SeoMetadataExtractor.ExtractDescriptionFromHtml(html),
+            MetaDescription = ResolveMetaDescription(doc, localized, isSourceCulture, html),
             CanonicalUrl = $"{SeoMetadataExtractor.GetPublicBaseUrl(Request)}/{SeoMetadataExtractor.GetEscapedRelativeUrlPath(canonicalRelativePath)}"
         });
+    }
+
+    private static string ResolveMetaDescription(Document doc, LocalizedDocument? localized, bool isSourceCulture, string html)
+    {
+        var stored = isSourceCulture
+            ? doc.MetaDescription
+            : localized?.LocalizedMetaDescription ?? (localized == null ? doc.MetaDescription : null);
+        return !string.IsNullOrWhiteSpace(stored)
+            ? stored
+            : SeoMetadataExtractor.ExtractDescriptionFromHtml(html);
     }
 
     [HttpGet]
