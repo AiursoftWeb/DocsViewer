@@ -26,7 +26,7 @@ public class CommentManagementTests : TestBase
         {
             { "documentId", documentId.ToString() },
             { "content", content }
-        }, tokenUrl: "/moderation-test.md");
+        }, tokenUrl: "/moderation-test.html");
         Assert.AreEqual(HttpStatusCode.Found, postResponse.StatusCode);
 
         int commentId;
@@ -38,7 +38,7 @@ public class CommentManagementTests : TestBase
             commentId = comment.Id;
         }
 
-        var publicResponse = await Http.GetAsync("/moderation-test.md");
+        var publicResponse = await Http.GetAsync("/moderation-test.html");
         publicResponse.EnsureSuccessStatusCode();
         var publicHtml = await publicResponse.Content.ReadAsStringAsync();
         Assert.IsFalse(publicHtml.Contains(content, StringComparison.Ordinal));
@@ -64,7 +64,7 @@ public class CommentManagementTests : TestBase
             Assert.IsNotNull(approved.ModeratedByUserId);
         }
 
-        publicResponse = await Http.GetAsync("/moderation-test.md");
+        publicResponse = await Http.GetAsync("/moderation-test.html");
         publicHtml = await publicResponse.Content.ReadAsStringAsync();
         Assert.Contains(content, publicHtml);
 
@@ -74,7 +74,7 @@ public class CommentManagementTests : TestBase
         }, tokenUrl: "/CommentManagement/Index");
         Assert.AreEqual(HttpStatusCode.Found, rejectResponse.StatusCode);
 
-        publicResponse = await Http.GetAsync("/moderation-test.md");
+        publicResponse = await Http.GetAsync("/moderation-test.html");
         publicHtml = await publicResponse.Content.ReadAsStringAsync();
         Assert.IsFalse(publicHtml.Contains(content, StringComparison.Ordinal));
 

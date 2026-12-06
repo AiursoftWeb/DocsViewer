@@ -46,6 +46,7 @@ public class SeoControllerTests : TestBase
         Assert.Contains("User-agent: *", robotsBody, StringComparison.Ordinal);
         Assert.Contains("Allow: /", robotsBody, StringComparison.Ordinal);
         Assert.Contains("Disallow: /Account/", robotsBody, StringComparison.Ordinal);
+        Assert.Contains("Disallow: /Culture/", robotsBody, StringComparison.Ordinal);
         Assert.Contains("Sitemap: ", robotsBody, StringComparison.Ordinal);
         Assert.Contains("/sitemap.xml", robotsBody, StringComparison.Ordinal);
 

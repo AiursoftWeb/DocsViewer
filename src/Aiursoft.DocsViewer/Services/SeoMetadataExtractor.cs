@@ -1,0 +1,106 @@
+using System.Net;
+using System.Text.RegularExpressions;
+
+namespace Aiursoft.DocsViewer.Services;
+
+public static partial class SeoMetadataExtractor
+{
+    public static string GetPublicBaseUrl(HttpRequest request)
+    {
+        var scheme = string.IsNullOrWhiteSpace(request.Scheme) ? "https" : request.Scheme;
+        var host = request.Host.Value;
+        return string.IsNullOrWhiteSpace(host) ? "https://localhost" : $"{scheme}://{host}";
+    }
+
+    public static string GetCanonicalHtmlRelativePath(string filePath)
+    {
+        var normalized = filePath.Replace('\\', '/').TrimStart('/');
+        if (normalized.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
+        {
+            return normalized[..^3] + ".html";
+        }
+
+        if (normalized.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
+        {
+            return normalized;
+        }
+
+        return normalized + ".html";
+    }
+
+    public static string GetEscapedRelativeUrlPath(string relativePath)
+    {
+        return string.Join(
+            '/',
+            relativePath
+                .Replace('\\', '/')
+                .Split('/', StringSplitOptions.RemoveEmptyEntries)
+                .Select(Uri.EscapeDataString));
+    }
+
+    public static string ExtractDescriptionFromHtml(string? html, int maxLength = 160)
+    {
+        if (string.IsNullOrWhiteSpace(html) || maxLength <= 0)
+        {
+            return string.Empty;
+        }
+
+        var cleaned = ScriptStylePreH1Regex().Replace(html, " ");
+        var plain = HtmlToPlainText(cleaned);
+
+        if (string.IsNullOrWhiteSpace(plain))
+        {
+            var fallback = ScriptStyleRegex().Replace(html, " ");
+            plain = HtmlToPlainText(fallback);
+        }
+
+        return TruncateAtWordBoundary(plain, maxLength);
+    }
+
+    public static string TruncateAtWordBoundary(string? text, int maxLength = 160)
+    {
+        if (string.IsNullOrWhiteSpace(text) || maxLength <= 0)
+        {
+            return string.Empty;
+        }
+
+        var normalized = WhitespaceRegex().Replace(text, " ").Trim();
+        if (normalized.Length <= maxLength)
+        {
+            return normalized;
+        }
+
+        var limit = Math.Max(1, maxLength - 1);
+        var slice = normalized[..limit];
+        var lastSpace = slice.LastIndexOf(' ');
+        if (lastSpace >= Math.Max(1, limit - 35))
+        {
+            slice = slice[..lastSpace];
+        }
+
+        return slice.TrimEnd(' ', ',', ';', ':', '-', '—', '–') + "…";
+    }
+
+    private static string HtmlToPlainText(string html)
+    {
+        var withSpaces = BlockTagRegex().Replace(html, " ");
+        var stripped = AnyTagRegex().Replace(withSpaces, string.Empty);
+        var decoded = WebUtility.HtmlDecode(stripped);
+        return WhitespaceRegex().Replace(decoded, " ").Trim();
+    }
+
+    [GeneratedRegex(@"<(script|style|pre|h1)\b[^>]*>.*?</\1>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex ScriptStylePreH1Regex();
+
+    [GeneratedRegex(@"<(script|style)\b[^>]*>.*?</\1>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex ScriptStyleRegex();
+
+    [GeneratedRegex(@"</?(p|br|div|li|tr|td|th|h[1-6]|blockquote|section|article)\b[^>]*>", RegexOptions.IgnoreCase)]
+    private static partial Regex BlockTagRegex();
+
+    [GeneratedRegex(@"<[^>]+>", RegexOptions.Singleline)]
+    private static partial Regex AnyTagRegex();
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex WhitespaceRegex();
+}

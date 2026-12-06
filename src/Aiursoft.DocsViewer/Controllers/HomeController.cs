@@ -59,19 +59,24 @@ public class HomeController(
                 }
 
                 var html = renderer.RenderHtml(content);
+                var baseUrl = SeoMetadataExtractor.GetPublicBaseUrl(Request);
                 return this.StackView(new IndexViewModel
                 {
                     HasReadme = true,
                     ReadmeHtml = html,
-                    DocumentId = dbDoc?.Id
+                    DocumentId = dbDoc?.Id,
+                    MetaDescription = SeoMetadataExtractor.ExtractDescriptionFromHtml(html),
+                    CanonicalUrl = $"{baseUrl}/"
                 });
             }
         }
 
+        var fallbackBaseUrl = SeoMetadataExtractor.GetPublicBaseUrl(Request);
         return this.StackView(new IndexViewModel
         {
             HasReadme = false,
-            ReadmeHtml = localizer["No properdocs.yml found, or the first document could not be located. Please check your repository configuration."].Value
+            ReadmeHtml = localizer["No properdocs.yml found, or the first document could not be located. Please check your repository configuration."].Value,
+            CanonicalUrl = $"{fallbackBaseUrl}/"
         });
     }
 }

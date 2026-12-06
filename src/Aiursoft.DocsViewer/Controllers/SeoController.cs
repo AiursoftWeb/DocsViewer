@@ -46,6 +46,7 @@ public class SeoController(
         sb.AppendLine("Disallow: /Search/");
         sb.AppendLine("Disallow: /Agent/");
         sb.AppendLine("Disallow: /Comments/");
+        sb.AppendLine("Disallow: /Culture/");
         sb.AppendLine();
         sb.AppendLine($"Sitemap: {baseUrl}/sitemap.xml");
         return Content(sb.ToString(), "text/plain", Encoding.UTF8);

@@ -33,7 +33,7 @@ public class DocumentsControllerTests : TestBase
         }
 
         // Test the Details endpoint which triggers EF Core translation for path
-        var url = "/test-doc.md";
+        var url = "/test-doc.html";
         var response = await Http.GetAsync(url);
         
         // This validates that the request completes without crashing (500 Error)
@@ -139,6 +139,54 @@ public class DocumentsControllerTests : TestBase
         StringAssert.Contains(content, "Back to first page");
         StringAssert.Contains(content, "page=1");
         Assert.IsFalse(content.Contains("No documents matched your search"));
+    }
+
+    [TestMethod]
+    public async Task NonCanonicalDocUrlsRedirectPermanentlyAndCanonicalRendersSeoMetadata()
+    {
+        var slug = $"Canonical-SEO-{Guid.NewGuid():N}";
+        using (var scope = Server!.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<DocsViewerDbContext>();
+            db.Documents.Add(new Document
+            {
+                FilePath = $"Install/{slug}.md",
+                Category = "Install",
+                Title = "Canonical SEO Guide",
+                Content = "# Canonical SEO Guide\n\nStep-by-step instructions to install AnduinOS from a USB drive.",
+                SourceCulture = "en-US",
+                FileLastModified = DateTime.UtcNow
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var mdResponse = await Http.GetAsync($"/Install/{slug}.md");
+        Assert.AreEqual(HttpStatusCode.MovedPermanently, mdResponse.StatusCode);
+        Assert.AreEqual($"/Install/{slug}.html", mdResponse.Headers.Location?.OriginalString);
+
+        var wrongCaseResponse = await Http.GetAsync($"/install/{slug.ToLowerInvariant()}.html");
+        Assert.AreEqual(HttpStatusCode.MovedPermanently, wrongCaseResponse.StatusCode);
+        Assert.AreEqual($"/Install/{slug}.html", wrongCaseResponse.Headers.Location?.OriginalString);
+
+        var canonicalResponse = await Http.GetAsync($"/Install/{slug}.html");
+        Assert.AreEqual(HttpStatusCode.OK, canonicalResponse.StatusCode);
+        var html = await canonicalResponse.Content.ReadAsStringAsync();
+        StringAssert.Contains(html, "<meta name=\"description\" content=\"Step-by-step instructions to install AnduinOS from a USB drive.\" />");
+        StringAssert.Contains(html, $"<link rel=\"canonical\" href=\"{Http.BaseAddress}Install/{slug}.html\" />");
+    }
+
+    [TestMethod]
+    public async Task DocumentsIndexRendersH1MetaDescriptionAndNoIndexWhenSorted()
+    {
+        var indexHtml = await Http.GetStringAsync("/Documents/Index");
+        StringAssert.Contains(indexHtml, "<h1 class=\"h3 mb-0\">");
+        StringAssert.Contains(indexHtml, "<meta name=\"description\"");
+        StringAssert.Contains(indexHtml, "<link rel=\"canonical\"");
+        Assert.IsFalse(indexHtml.Contains("noindex, follow", StringComparison.Ordinal));
+
+        var sortedHtml = await Http.GetStringAsync("/Documents/Index?sortBy=likes_desc");
+        StringAssert.Contains(sortedHtml, "<h1 class=\"h3 mb-0\">");
+        StringAssert.Contains(sortedHtml, "<meta name=\"robots\" content=\"noindex, follow\" />");
     }
 
     private async Task DisableVectorSearch()
