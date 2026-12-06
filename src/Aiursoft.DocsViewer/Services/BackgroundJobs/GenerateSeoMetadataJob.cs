@@ -2,6 +2,7 @@ using Aiursoft.Canon;
 using Aiursoft.Canon.BackgroundJobs;
 using Aiursoft.DocsViewer.Configuration;
 using Aiursoft.DocsViewer.Entities;
+using Aiursoft.DocsViewer.Util;
 using Aiursoft.Dotlang.Shared;
 using Aiursoft.GptClient.Abstractions;
 using Aiursoft.GptClient.Services;
@@ -15,9 +16,9 @@ namespace Aiursoft.DocsViewer.Services.BackgroundJobs;
 ///
 /// Behavior:
 /// - When AI localization endpoint is configured: uses the configured LLM to write
-///   a concise, search-intent-focused meta description (up to 160 chars) in the document's
-///   language. Transient AI failures leave LastSeoGeneratedAt unchanged so the next
-///   scheduled run retries automatically.
+///   a concise, complete-sentence, search-intent-focused meta description in the document's
+///   language, validating target script and retrying once if over-length or wrong-script.
+///   Transient AI failures leave LastSeoGeneratedAt unchanged so the next scheduled run retries automatically.
 /// - When AI is not configured: deterministically pre-computes the description from
 ///   rendered markdown via <see cref="SeoMetadataExtractor"/>.
 /// - Only processes records whose description is missing or older than the latest
@@ -31,6 +32,7 @@ public class GenerateSeoMetadataJob(
     ILogger<GenerateSeoMetadataJob> logger) : IBackgroundJob
 {
     private const int ContentSampleLength = 2500;
+    private static readonly SemaphoreSlim RunLock = new(1, 1);
 
     public string Name => "Generate SEO Metadata";
 
@@ -41,13 +43,26 @@ public class GenerateSeoMetadataJob(
 
     public async Task ExecuteAsync()
     {
-        var aiEnabled = await settingsService.IsAiLocalizationEnabledAsync();
-        var docsUpdated = await ProcessSourceDocumentsAsync(aiEnabled);
-        var localizedUpdated = await ProcessLocalizedDocumentsAsync(aiEnabled);
+        if (!await RunLock.WaitAsync(0))
+        {
+            logger.LogInformation("GenerateSeoMetadataJob: previous run is still active. Skipping.");
+            return;
+        }
 
-        logger.LogInformation(
-            "GenerateSeoMetadataJob: done (aiEnabled={AiEnabled}). Updated {DocCount} source document(s) and {LocalizedCount} localized document(s).",
-            aiEnabled, docsUpdated, localizedUpdated);
+        try
+        {
+            var aiEnabled = await settingsService.IsAiLocalizationEnabledAsync();
+            var docsUpdated = await ProcessSourceDocumentsAsync(aiEnabled);
+            var localizedUpdated = await ProcessLocalizedDocumentsAsync(aiEnabled);
+
+            logger.LogInformation(
+                "GenerateSeoMetadataJob: done (aiEnabled={AiEnabled}). Updated {DocCount} source document(s) and {LocalizedCount} localized document(s).",
+                aiEnabled, docsUpdated, localizedUpdated);
+        }
+        finally
+        {
+            RunLock.Release();
+        }
     }
 
     private async Task<int> ProcessSourceDocumentsAsync(bool aiEnabled)
@@ -145,37 +160,101 @@ public class GenerateSeoMetadataJob(
 
     private async Task<string?> BuildDescriptionAsync(string title, string markdown, string? culture, bool aiEnabled)
     {
-        if (aiEnabled)
+        if (!aiEnabled)
         {
-            var aiResult = await GenerateDescriptionWithAiAsync(title, markdown, culture);
-            if (!string.IsNullOrWhiteSpace(aiResult))
-            {
-                return NormalizeDescription(aiResult);
-            }
+            return ExtractDeterministicDescription(title, markdown);
+        }
 
+        var aiResult = await GenerateDescriptionWithAiAsync(title, markdown, culture);
+        if (string.IsNullOrWhiteSpace(aiResult))
+        {
             return null;
         }
 
+        var cleaned = CleanRawDescription(aiResult);
+
+        // Guard 1: verify target writing system when culture is non-Latin.
+        if (!string.IsNullOrWhiteSpace(culture) &&
+            TranslationScriptValidator.IsTranslationLikelyFailed(cleaned, culture))
+        {
+            logger.LogWarning(
+                "GenerateSeoMetadataJob: AI meta description for '{Title}' ({Culture}) lacks expected script. Retrying once...",
+                title, culture);
+
+            var scriptRetry = await RetryDescriptionWithAiAsync(
+                title, markdown, culture, cleaned,
+                "The previous draft was not written in the target language. Rewrite it strictly in the requested language while keeping product names, brand names, and technical proper nouns verbatim.");
+            if (string.IsNullOrWhiteSpace(scriptRetry))
+            {
+                return null;
+            }
+
+            cleaned = CleanRawDescription(scriptRetry);
+            if (TranslationScriptValidator.IsTranslationLikelyFailed(cleaned, culture))
+            {
+                logger.LogWarning(
+                    "GenerateSeoMetadataJob: AI meta description for '{Title}' ({Culture}) still lacks expected script after retry. Falling back to deterministic extraction.",
+                    title, culture);
+                return ExtractDeterministicDescription(title, markdown);
+            }
+        }
+
+        // Guard 2: retry once if the draft exceeds 160 chars without a complete sentence that fits.
+        if (cleaned.Length > SeoMetadataExtractor.DefaultMaxDescriptionLength &&
+            !SeoMetadataExtractor.TryTrimToLastSentence(cleaned, SeoMetadataExtractor.DefaultMaxDescriptionLength, out _))
+        {
+            logger.LogInformation(
+                "GenerateSeoMetadataJob: AI meta description for '{Title}' ({Culture}) is {Length} chars with no sentence break under {Max}. Retrying with tighter length constraint...",
+                title, culture ?? "source", cleaned.Length, SeoMetadataExtractor.DefaultMaxDescriptionLength);
+
+            var targetRange = GetTargetLengthHint(culture);
+            var shortened = await RetryDescriptionWithAiAsync(
+                title, markdown, culture, cleaned,
+                $"The previous draft was too long ({cleaned.Length} characters) and would be truncated mid-sentence. Rewrite it into ONE shorter complete sentence ({targetRange}) preserving the core technical meaning and all product/brand names verbatim.");
+            if (!string.IsNullOrWhiteSpace(shortened))
+            {
+                var shortenedCleaned = CleanRawDescription(shortened);
+                var scriptOk = string.IsNullOrWhiteSpace(culture) ||
+                               !TranslationScriptValidator.IsTranslationLikelyFailed(shortenedCleaned, culture);
+                if (scriptOk && !string.IsNullOrWhiteSpace(shortenedCleaned))
+                {
+                    cleaned = shortenedCleaned;
+                }
+            }
+        }
+
+        return SeoMetadataExtractor.FitToSeoLimit(cleaned);
+    }
+
+    private static string ExtractDeterministicDescription(string title, string markdown)
+    {
         var extracted = SeoMetadataExtractor.ExtractDescriptionFromMarkdown(markdown);
-        return string.IsNullOrWhiteSpace(extracted) ? SeoMetadataExtractor.TruncateAtWordBoundary(title) : extracted;
+        return string.IsNullOrWhiteSpace(extracted)
+            ? SeoMetadataExtractor.TruncateAtWordBoundary(title)
+            : extracted;
     }
 
     protected virtual async Task<string?> GenerateDescriptionWithAiAsync(string title, string markdown, string? culture)
     {
+        var prompt = BuildGenerationPrompt(title, markdown, culture);
+        return await AskAiModelAsync(prompt, title, culture);
+    }
+
+    protected virtual async Task<string?> RetryDescriptionWithAiAsync(
+        string title,
+        string markdown,
+        string? culture,
+        string previousDraft,
+        string feedback)
+    {
+        var prompt = BuildRetryPrompt(title, markdown, culture, previousDraft, feedback);
+        return await AskAiModelAsync(prompt, title, culture);
+    }
+
+    private async Task<string?> AskAiModelAsync(string prompt, string title, string? culture)
+    {
         try
         {
-            var sample = markdown.Length > ContentSampleLength
-                ? markdown[..ContentSampleLength]
-                : markdown;
-            if (string.IsNullOrWhiteSpace(sample))
-            {
-                sample = title;
-            }
-
-            var languageHint = !string.IsNullOrWhiteSpace(culture)
-                ? LanguageMetadata.SupportedCultures.GetValueOrDefault(culture, culture)
-                : "the same language as the document";
-
             var endpoint = await settingsService.GetSettingValueAsync(SettingsMap.OpenAiInstance);
             var model = await settingsService.GetSettingValueAsync(SettingsMap.OpenAiLocalizationModel);
             var token = await settingsService.GetSettingValueAsync(SettingsMap.OpenAiApiToken);
@@ -191,15 +270,7 @@ public class GenerateSeoMetadataJob(
                         new MessagesItem
                         {
                             Role = "user",
-                            Content =
-                                $"Write ONE concise, search-engine-friendly HTML meta description (between 110 and 155 characters) in {languageHint} for the following documentation page.\n" +
-                                "Rules:\n" +
-                                "- Summarize what the user will learn, configure, or solve.\n" +
-                                "- Do NOT use quotes, markdown formatting, bullet points, or labels like \"Description:\".\n" +
-                                "- Avoid generic boilerplate prefixes.\n" +
-                                "- Reply with ONLY the plain-text meta description.\n\n" +
-                                $"Title: {title}\n\n" +
-                                $"Content:\n{sample}"
+                            Content = prompt
                         }
                     ]
                 }, endpoint, token, CancellationToken.None);
@@ -226,7 +297,70 @@ public class GenerateSeoMetadataJob(
         }
     }
 
-    public static string NormalizeDescription(string raw)
+    public static string BuildGenerationPrompt(string title, string markdown, string? culture)
+    {
+        var sample = markdown.Length > ContentSampleLength
+            ? markdown[..ContentSampleLength]
+            : markdown;
+        if (string.IsNullOrWhiteSpace(sample))
+        {
+            sample = title;
+        }
+
+        var languageHint = GetLanguageHint(culture);
+        var lengthHint = GetTargetLengthHint(culture);
+
+        return
+            $"Write ONE concise, search-engine-friendly HTML meta description ({lengthHint}) in {languageHint} for the following documentation page.\n" +
+            "Rules:\n" +
+            "- Write a single complete sentence ending with proper punctuation; never trail off mid-sentence.\n" +
+            "- Summarize the specific task, configuration, or concept covered on this page.\n" +
+            "- Do NOT start with generic boilerplate prefixes such as \"Learn how to\", \"This guide explains\", \"Discover how to\", or their equivalents in other languages.\n" +
+            "- Preserve brand names, product names, operating system names, software names, CLI commands, and technical proper nouns verbatim as written in the source (never transliterate or invent translated brand names).\n" +
+            "- Do NOT use quotes, markdown formatting, bullet points, or labels like \"Description:\".\n" +
+            "- Reply with ONLY the plain-text meta description.\n\n" +
+            $"Title: {title}\n\n" +
+            $"Content:\n{sample}";
+    }
+
+    public static string BuildRetryPrompt(
+        string title,
+        string markdown,
+        string? culture,
+        string previousDraft,
+        string feedback)
+    {
+        var languageHint = GetLanguageHint(culture);
+        return
+            $"{BuildGenerationPrompt(title, markdown, culture)}\n\n" +
+            $"Previous draft:\n{previousDraft}\n\n" +
+            $"Correction required ({languageHint}): {feedback}\n" +
+            "Reply with ONLY the corrected plain-text meta description.";
+    }
+
+    internal static string GetTargetLengthHint(string? culture) =>
+        IsCjkCulture(culture)
+            ? "between 50 and 90 characters, strictly under 110 characters"
+            : "between 95 and 135 characters, strictly under 150 characters";
+
+    private static string GetLanguageHint(string? culture) =>
+        !string.IsNullOrWhiteSpace(culture)
+            ? LanguageMetadata.SupportedCultures.GetValueOrDefault(culture, culture)
+            : "the same language as the document";
+
+    private static bool IsCjkCulture(string? culture)
+    {
+        if (string.IsNullOrWhiteSpace(culture))
+        {
+            return false;
+        }
+
+        return culture.StartsWith("zh", StringComparison.OrdinalIgnoreCase) ||
+               culture.StartsWith("ja", StringComparison.OrdinalIgnoreCase) ||
+               culture.StartsWith("ko", StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static string CleanRawDescription(string raw)
     {
         var cleaned = raw.Trim().Trim('"', '\'', '`', '“', '”', '「', '」');
         if (cleaned.StartsWith("Meta Description:", StringComparison.OrdinalIgnoreCase))
@@ -238,7 +372,11 @@ public class GenerateSeoMetadataJob(
             cleaned = cleaned["Description:".Length..].Trim();
         }
 
-        cleaned = cleaned.Trim().Trim('"', '\'', '`', '“', '”');
-        return SeoMetadataExtractor.TruncateAtWordBoundary(cleaned);
+        return cleaned.Trim().Trim('"', '\'', '`', '“', '”', '「', '」');
+    }
+
+    public static string NormalizeDescription(string raw)
+    {
+        return SeoMetadataExtractor.FitToSeoLimit(CleanRawDescription(raw));
     }
 }

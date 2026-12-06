@@ -15,7 +15,7 @@ namespace Aiursoft.DocsViewer.Services.BackgroundJobs;
 /// - targetCulture != SourceCulture   → Translate (call AI to translate)
 ///
 /// Staleness is tracked per (document × culture) pair against
-/// <see cref="Document.FileLastModified"/>.
+/// <see cref="Document.FileLastModified"/> and <see cref="LocalizedDocument.IsTitleStale"/>.
 /// </summary>
 public class LocalizeDocumentsJob(
     DocsViewerDbContext dbContext,
@@ -23,6 +23,8 @@ public class LocalizeDocumentsJob(
     IDocumentTranslationService documentTranslationService,
     ILogger<LocalizeDocumentsJob> logger) : IBackgroundJob
 {
+    private static readonly SemaphoreSlim RunLock = new(1, 1);
+
     public string Name => "Localize Documents";
 
     public string Description =>
@@ -31,9 +33,27 @@ public class LocalizeDocumentsJob(
         "When the target language matches the document's SourceCulture, " +
         "the original content is copied through without calling AI. " +
         "When they differ, the content is translated via the configured AI endpoint. " +
-        "Staleness is tracked per (document × culture) pair against Document.FileLastModified.";
+        "When only the title changed, only LocalizedTitle is refreshed while LocalizedContent is preserved.";
 
     public async Task ExecuteAsync()
+    {
+        if (!await RunLock.WaitAsync(0))
+        {
+            logger.LogInformation("LocalizeDocumentsJob: previous run is still active. Skipping.");
+            return;
+        }
+
+        try
+        {
+            await ExecuteCoreAsync();
+        }
+        finally
+        {
+            RunLock.Release();
+        }
+    }
+
+    private async Task ExecuteCoreAsync()
     {
         if (!await globalSettingsService.IsAiLocalizationEnabledAsync())
         {
@@ -56,19 +76,20 @@ public class LocalizeDocumentsJob(
 
         var totalProcessed = 0;
         var lastId = 0;
-        
+
         while (true)
         {
             var currentLastId = lastId;
-            
+
             // Fetch the next batch of documents that might need translation
             var batchDocs = await dbContext.Documents
                 .Where(d => d.SourceCulture != null &&
                             !d.IsDeleted &&
                             d.Id > currentLastId &&
-                            dbContext.LocalizedDocuments.Count(ld => 
-                                ld.DocumentId == d.Id && 
-                                ld.LastLocalizedAt >= d.FileLastModified) < cultures.Length)
+                            dbContext.LocalizedDocuments.Count(ld =>
+                                ld.DocumentId == d.Id &&
+                                ld.LastLocalizedAt >= d.FileLastModified &&
+                                !ld.IsTitleStale) < cultures.Length)
                 .OrderBy(d => d.Id)
                 .Take(20)
                 .ToListAsync();
@@ -84,13 +105,17 @@ public class LocalizeDocumentsJob(
 
                 foreach (var culture in cultures)
                 {
-                    var isUpToDate = existingLocalizations.Any(ld => 
-                        ld.Culture == culture && 
-                        ld.LastLocalizedAt >= document.FileLastModified);
+                    var existing = existingLocalizations.FirstOrDefault(ld => ld.Culture == culture);
+                    var isContentUpToDate = existing != null &&
+                                            existing.LastLocalizedAt >= document.FileLastModified;
+                    var isUpToDate = isContentUpToDate && !existing!.IsTitleStale;
 
                     if (!isUpToDate)
                     {
-                        var success = await LocalizeDocumentAsync(document, culture);
+                        var titleOnly = isContentUpToDate && existing!.IsTitleStale;
+                        var success = titleOnly
+                            ? await LocalizeTitleOnlyAsync(document, existing!, culture)
+                            : await LocalizeDocumentAsync(document, culture);
                         if (success)
                         {
                             totalProcessed++;
@@ -105,6 +130,40 @@ public class LocalizeDocumentsJob(
         }
 
         logger.LogInformation("LocalizeDocumentsJob: done. Processed {Count} pair(s) this run.", totalProcessed);
+    }
+
+    private async Task<bool> LocalizeTitleOnlyAsync(Document document, LocalizedDocument existing, string culture)
+    {
+        try
+        {
+            if (string.Equals(document.SourceCulture, culture, StringComparison.OrdinalIgnoreCase))
+            {
+                logger.LogInformation(
+                    "LocalizeDocumentsJob: title-only pass-through '{Title}' (source={SourceCulture}, target={TargetCulture}).",
+                    document.Title, document.SourceCulture, culture);
+
+                existing.LocalizedTitle = document.Title;
+            }
+            else
+            {
+                logger.LogInformation(
+                    "LocalizeDocumentsJob: title-only translation '{Title}' (source={SourceCulture} → {TargetCulture}).",
+                    document.Title, document.SourceCulture, culture);
+
+                existing.LocalizedTitle = await documentTranslationService.TranslateAsync(document.Title, culture);
+            }
+
+            existing.IsTitleStale = false;
+            existing.LastLocalizedAt = DateTime.UtcNow;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex,
+                "LocalizeDocumentsJob: failed title-only localization for '{Title}' to {Culture}.",
+                document.Title, culture);
+            return false;
+        }
     }
 
     private async Task<bool> LocalizeDocumentAsync(Document document, string culture)
@@ -182,7 +241,8 @@ public class LocalizeDocumentsJob(
                 Culture          = culture,
                 LocalizedTitle   = title,
                 LocalizedContent = content,
-                LastLocalizedAt  = DateTime.UtcNow
+                LastLocalizedAt  = DateTime.UtcNow,
+                IsTitleStale     = false
             });
         }
         else
@@ -190,6 +250,7 @@ public class LocalizeDocumentsJob(
             existing.LocalizedTitle   = title;
             existing.LocalizedContent = content;
             existing.LastLocalizedAt  = DateTime.UtcNow;
+            existing.IsTitleStale     = false;
         }
     }
 }

@@ -33,4 +33,10 @@ public class LocalizedDocument
 
     /// <summary>UTC timestamp of the last successful AI translation.</summary>
     public DateTime LastLocalizedAt { get; set; } = DateTime.UtcNow;
+
+    /// <summary>
+    /// True when the source document's title changed without substantive content changes.
+    /// LocalizeDocumentsJob refreshes only LocalizedTitle while keeping LocalizedContent intact.
+    /// </summary>
+    public bool IsTitleStale { get; set; }
 }
