@@ -39,7 +39,7 @@ public class IndexDocumentsJob(
                 var bugDocs = await db.Documents.IgnoreQueryFilters()
                     .Where(d => d.FilePath == normalizedPath && d.Id != legacyDoc.Id)
                     .ToListAsync();
-                
+
                 db.Documents.RemoveRange(bugDocs);
                 legacyDoc.FilePath = normalizedPath;
                 legacyDoc.IsDeleted = false; // Restore it
@@ -122,8 +122,14 @@ public class IndexDocumentsJob(
                         }
                         else
                         {
-                            db.LocalizedDocuments.RemoveRange(translations);
+                            // Stale-while-revalidate: keep existing translations live for readers while
+                            // marking them stale so LocalizeDocumentsJob refreshes them in place.
+                            foreach (var translation in translations)
+                            {
+                                translation.LastLocalizedAt = DateTime.MinValue;
+                            }
                             existingDoc.SourceCulture = null;
+                            existingDoc.LastSeoGeneratedAt = DateTime.MinValue;
                         }
                     }
 

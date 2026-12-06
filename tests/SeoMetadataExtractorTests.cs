@@ -49,4 +49,56 @@ public class SeoMetadataExtractorTests
         Assert.AreEqual("Skills/Introduction.html",
             SeoMetadataExtractor.GetCanonicalHtmlRelativePath("/Skills/Introduction.MD"));
     }
+
+    [TestMethod]
+    public void FitToSeoLimit_PrefersCompleteSentenceOverEllipsisTruncation()
+    {
+        const string input =
+            "Configure Samba file sharing on Linux with SMB permissions, firewall rules, and user accounts. " +
+            "Additional troubleshooting notes cover Windows discovery, domain policies, and client mount options in detail.";
+
+        var result = SeoMetadataExtractor.FitToSeoLimit(input);
+
+        Assert.AreEqual(
+            "Configure Samba file sharing on Linux with SMB permissions, firewall rules, and user accounts.",
+            result);
+        Assert.IsFalse(result.EndsWith('…'));
+    }
+
+    [TestMethod]
+    public void FitToSeoLimit_DoesNotSplitOnVersionNumbersOrDottedAbbreviations()
+    {
+        const string input =
+            "Upgrade from version 2.0 to 2.1 safely (e.g. via apt) while preserving home directories and system packages. " +
+            "This second sentence pushes the total length far past one hundred sixty characters to verify clean sentence splitting.";
+
+        var result = SeoMetadataExtractor.FitToSeoLimit(input);
+
+        Assert.AreEqual(
+            "Upgrade from version 2.0 to 2.1 safely (e.g. via apt) while preserving home directories and system packages.",
+            result);
+    }
+
+    [TestMethod]
+    public void FitToSeoLimit_TrimsAtCjkSentenceBoundary()
+    {
+        var sentence1 = new string('中', 60) + "。";
+        var sentence2 = new string('文', 120) + "。";
+
+        var result = SeoMetadataExtractor.FitToSeoLimit(sentence1 + sentence2);
+
+        Assert.AreEqual(sentence1, result);
+        Assert.IsFalse(result.EndsWith('…'));
+    }
+
+    [TestMethod]
+    public void FitToSeoLimit_FallsBackToWordBoundaryWhenNoSentenceBoundaryFits()
+    {
+        var longSingleSentence = string.Join(' ', Enumerable.Repeat("configuration", 20)) + ".";
+
+        var result = SeoMetadataExtractor.FitToSeoLimit(longSingleSentence);
+
+        Assert.IsLessThanOrEqualTo(160, result.Length);
+        Assert.IsTrue(result.EndsWith('…'));
+    }
 }

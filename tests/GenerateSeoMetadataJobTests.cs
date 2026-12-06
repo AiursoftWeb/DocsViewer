@@ -25,7 +25,8 @@ public class GenerateSeoMetadataJobTests
     private sealed class StubGenerateSeoMetadataJob(
         DocsViewerDbContext db,
         GlobalSettingsService settingsService,
-        Func<string, string, string?, string?> aiHandler)
+        Func<string, string, string?, Task<string?>> aiHandler,
+        Func<string, string, string?, string, string, Task<string?>>? retryHandler = null)
         : GenerateSeoMetadataJob(
             db,
             settingsService,
@@ -33,12 +34,41 @@ public class GenerateSeoMetadataJobTests
             new ChatClient(SharedHttpClient, NullLogger<ChatClient>.Instance),
             NullLogger<GenerateSeoMetadataJob>.Instance)
     {
+        public StubGenerateSeoMetadataJob(
+            DocsViewerDbContext db,
+            GlobalSettingsService settingsService,
+            Func<string, string, string?, string?> syncAiHandler,
+            Func<string, string, string?, string, string, string?>? syncRetryHandler = null)
+            : this(
+                db,
+                settingsService,
+                (t, m, c) => Task.FromResult(syncAiHandler(t, m, c)),
+                syncRetryHandler != null
+                    ? (t, m, c, d, f) => Task.FromResult(syncRetryHandler(t, m, c, d, f))
+                    : null)
+        {
+        }
+
         public int AiCallCount { get; private set; }
+        public int RetryCallCount { get; private set; }
 
         protected override Task<string?> GenerateDescriptionWithAiAsync(string title, string markdown, string? culture)
         {
             AiCallCount++;
-            return Task.FromResult(aiHandler(title, markdown, culture));
+            return aiHandler(title, markdown, culture);
+        }
+
+        protected override Task<string?> RetryDescriptionWithAiAsync(
+            string title,
+            string markdown,
+            string? culture,
+            string previousDraft,
+            string feedback)
+        {
+            RetryCallCount++;
+            return retryHandler != null
+                ? retryHandler(title, markdown, culture, previousDraft, feedback)
+                : aiHandler(title, markdown, culture);
         }
     }
 
@@ -218,5 +248,178 @@ public class GenerateSeoMetadataJobTests
             Assert.IsNull(ja.LocalizedMetaDescription);
             Assert.AreEqual(DateTime.MinValue, ja.LastSeoGeneratedAt);
         }
+    }
+
+    [TestMethod]
+    public async Task ExecuteAsync_WithAi_RetriesOnWrongScriptAndFallsBackIfStillWrong()
+    {
+        var t1 = new DateTime(2026, 12, 6, 10, 0, 0, DateTimeKind.Utc);
+        await using (var db = new SqliteTestContext(_dbOptions))
+        {
+            db.GlobalSettings.AddRange(
+                new GlobalSetting { Key = SettingsMap.OpenAiInstance, Value = "https://ai.example/v1/chat/completions" },
+                new GlobalSetting { Key = SettingsMap.OpenAiLocalizationModel, Value = "test-model" });
+
+            var doc = new Document
+            {
+                Title = "Nix Store",
+                Category = "Apps",
+                FilePath = "Apps/Nix.md",
+                Content = "# Nix Store\n\nInstall Nix package manager.",
+                SourceCulture = "en-US",
+                FileLastModified = t1,
+                MetaDescription = "Install and configure Nix as a software store.",
+                LastSeoGeneratedAt = t1.AddMinutes(5)
+            };
+            db.Documents.Add(doc);
+            await db.SaveChangesAsync();
+
+            db.LocalizedDocuments.AddRange(
+                new LocalizedDocument
+                {
+                    DocumentId = doc.Id,
+                    Culture = "zh-CN",
+                    LocalizedTitle = "Nix 商店",
+                    LocalizedContent = "# Nix 商店\n\n安装并配置 Nix 软件包管理器。",
+                    LastLocalizedAt = t1
+                },
+                new LocalizedDocument
+                {
+                    DocumentId = doc.Id,
+                    Culture = "ja-JP",
+                    LocalizedTitle = "Nix ストア",
+                    LocalizedContent = "# Nix ストア\n\nNix パッケージマネージャーをインストールして設定します。",
+                    LastLocalizedAt = t1
+                });
+            await db.SaveChangesAsync();
+        }
+
+        await using (var db = new SqliteTestContext(_dbOptions))
+        {
+            var settings = CreateSettingsService(db);
+            var job = new StubGenerateSeoMetadataJob(
+                db,
+                settings,
+                syncAiHandler: (_, _, _) => "Install and configure Nix package manager cleanly on your desktop.",
+                syncRetryHandler: (_, _, culture, _, _) =>
+                    culture == "zh-CN"
+                        ? "在桌面上安装并配置 Nix 作为软件商店，轻松管理跨平台软件包。"
+                        : "Still English even after retry.");
+
+            await job.ExecuteAsync();
+
+            Assert.AreEqual(2, job.AiCallCount);
+            Assert.AreEqual(2, job.RetryCallCount);
+
+            var zh = await db.LocalizedDocuments.FirstAsync(ld => ld.Culture == "zh-CN");
+            var ja = await db.LocalizedDocuments.FirstAsync(ld => ld.Culture == "ja-JP");
+
+            Assert.AreEqual("在桌面上安装并配置 Nix 作为软件商店，轻松管理跨平台软件包。", zh.LocalizedMetaDescription);
+            // ja-JP failed script check twice, so it fell back to deterministic Japanese extraction instead of persisting English.
+            Assert.AreEqual("Nix パッケージマネージャーをインストールして設定します。", ja.LocalizedMetaDescription);
+        }
+    }
+
+    [TestMethod]
+    public async Task ExecuteAsync_WithAi_RetriesOnceWhenOverLengthWithoutSentenceBreak()
+    {
+        var t1 = new DateTime(2026, 12, 6, 10, 0, 0, DateTimeKind.Utc);
+        await using (var db = new SqliteTestContext(_dbOptions))
+        {
+            db.GlobalSettings.AddRange(
+                new GlobalSetting { Key = SettingsMap.OpenAiInstance, Value = "https://ai.example/v1/chat/completions" },
+                new GlobalSetting { Key = SettingsMap.OpenAiLocalizationModel, Value = "test-model" });
+
+            db.Documents.Add(new Document
+            {
+                Title = "Samba Sharing",
+                Category = "Servicing",
+                FilePath = "Servicing/Samba.md",
+                Content = "# Samba\n\nShare files across Windows and Linux.",
+                SourceCulture = "en-US",
+                FileLastModified = t1
+            });
+            await db.SaveChangesAsync();
+        }
+
+        await using (var db = new SqliteTestContext(_dbOptions))
+        {
+            var settings = CreateSettingsService(db);
+            var job = new StubGenerateSeoMetadataJob(
+                db,
+                settings,
+                syncAiHandler: (_, _, _) =>
+                    "Configure Samba file sharing with detailed SMB user authentication, directory permissions, firewall ports, SELinux rules, and cross-platform Windows and macOS discovery settings in your local network.",
+                syncRetryHandler: (_, _, _, _, _) =>
+                    "Configure Samba file sharing on Linux with SMB accounts, directory permissions, and firewall rules for Windows access.");
+
+            await job.ExecuteAsync();
+
+            Assert.AreEqual(1, job.AiCallCount);
+            Assert.AreEqual(1, job.RetryCallCount);
+
+            var doc = await db.Documents.FirstAsync();
+            Assert.AreEqual(
+                "Configure Samba file sharing on Linux with SMB accounts, directory permissions, and firewall rules for Windows access.",
+                doc.MetaDescription);
+            Assert.IsFalse(doc.MetaDescription!.EndsWith('…'));
+        }
+    }
+
+    [TestMethod]
+    public void BuildGenerationPrompt_TailorsLengthTargetsAndProtectsProperNouns()
+    {
+        var enPrompt = GenerateSeoMetadataJob.BuildGenerationPrompt("Samba", "Body", "en-US");
+        var zhPrompt = GenerateSeoMetadataJob.BuildGenerationPrompt("Nix", "正文", "zh-CN");
+
+        Assert.Contains("95 and 135 characters", enPrompt);
+        Assert.Contains("50 and 90 characters", zhPrompt);
+        Assert.Contains("Learn how to", enPrompt);
+        Assert.Contains("never transliterate or invent translated brand names", enPrompt);
+    }
+
+    [TestMethod]
+    public async Task ExecuteAsync_SkipsOverlappingRun_WhenPreviousRunIsActive()
+    {
+        var t1 = new DateTime(2026, 12, 6, 10, 0, 0, DateTimeKind.Utc);
+        await using (var db = new SqliteTestContext(_dbOptions))
+        {
+            db.GlobalSettings.AddRange(
+                new GlobalSetting { Key = SettingsMap.OpenAiInstance, Value = "https://ai.example/v1/chat/completions" },
+                new GlobalSetting { Key = SettingsMap.OpenAiLocalizationModel, Value = "test-model" });
+            db.Documents.Add(new Document
+            {
+                Title = "Concurrent SEO",
+                Category = "Install",
+                FilePath = "Install/Concurrent.md",
+                Content = "# Concurrent\n\nBody.",
+                SourceCulture = "en-US",
+                FileLastModified = t1
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        await using var db1 = new SqliteTestContext(_dbOptions);
+        await using var db2 = new SqliteTestContext(_dbOptions);
+        var job1 = new StubGenerateSeoMetadataJob(db1, CreateSettingsService(db1), async (_, _, _) =>
+        {
+            entered.TrySetResult();
+            await release.Task;
+            return "Complete concise SEO summary for the concurrent documentation page.";
+        });
+        var job2 = new StubGenerateSeoMetadataJob(db2, CreateSettingsService(db2), (_, _, _) => "Should not run");
+
+        var run1 = job1.ExecuteAsync();
+        await entered.Task;
+
+        await job2.ExecuteAsync();
+        Assert.AreEqual(0, job2.AiCallCount);
+
+        release.SetResult();
+        await run1;
+        Assert.AreEqual(1, job1.AiCallCount);
     }
 }

@@ -23,6 +23,8 @@ public class LocalizeDocumentsJob(
     IDocumentTranslationService documentTranslationService,
     ILogger<LocalizeDocumentsJob> logger) : IBackgroundJob
 {
+    private static readonly SemaphoreSlim RunLock = new(1, 1);
+
     public string Name => "Localize Documents";
 
     public string Description =>
@@ -34,6 +36,24 @@ public class LocalizeDocumentsJob(
         "Staleness is tracked per (document × culture) pair against Document.FileLastModified.";
 
     public async Task ExecuteAsync()
+    {
+        if (!await RunLock.WaitAsync(0))
+        {
+            logger.LogInformation("LocalizeDocumentsJob: previous run is still active. Skipping.");
+            return;
+        }
+
+        try
+        {
+            await ExecuteCoreAsync();
+        }
+        finally
+        {
+            RunLock.Release();
+        }
+    }
+
+    private async Task ExecuteCoreAsync()
     {
         if (!await globalSettingsService.IsAiLocalizationEnabledAsync())
         {
@@ -56,18 +76,18 @@ public class LocalizeDocumentsJob(
 
         var totalProcessed = 0;
         var lastId = 0;
-        
+
         while (true)
         {
             var currentLastId = lastId;
-            
+
             // Fetch the next batch of documents that might need translation
             var batchDocs = await dbContext.Documents
                 .Where(d => d.SourceCulture != null &&
                             !d.IsDeleted &&
                             d.Id > currentLastId &&
-                            dbContext.LocalizedDocuments.Count(ld => 
-                                ld.DocumentId == d.Id && 
+                            dbContext.LocalizedDocuments.Count(ld =>
+                                ld.DocumentId == d.Id &&
                                 ld.LastLocalizedAt >= d.FileLastModified) < cultures.Length)
                 .OrderBy(d => d.Id)
                 .Take(20)
@@ -84,8 +104,8 @@ public class LocalizeDocumentsJob(
 
                 foreach (var culture in cultures)
                 {
-                    var isUpToDate = existingLocalizations.Any(ld => 
-                        ld.Culture == culture && 
+                    var isUpToDate = existingLocalizations.Any(ld =>
+                        ld.Culture == culture &&
                         ld.LastLocalizedAt >= document.FileLastModified);
 
                     if (!isUpToDate)

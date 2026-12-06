@@ -6,12 +6,14 @@ namespace Aiursoft.DocsViewer.Services;
 
 public static partial class SeoMetadataExtractor
 {
+    public const int DefaultMaxDescriptionLength = 160;
+
     private static readonly MarkdownPipeline PlainPipeline = new MarkdownPipelineBuilder()
         .UseAdvancedExtensions()
         .DisableHtml()
         .Build();
 
-    public static string ExtractDescriptionFromMarkdown(string? markdown, int maxLength = 160)
+    public static string ExtractDescriptionFromMarkdown(string? markdown, int maxLength = DefaultMaxDescriptionLength)
     {
         if (string.IsNullOrWhiteSpace(markdown) || maxLength <= 0)
         {
@@ -21,6 +23,7 @@ public static partial class SeoMetadataExtractor
         var html = Markdown.ToHtml(markdown, PlainPipeline);
         return ExtractDescriptionFromHtml(html, maxLength);
     }
+
     public static string GetPublicBaseUrl(HttpRequest request)
     {
         var scheme = string.IsNullOrWhiteSpace(request.Scheme) ? "https" : request.Scheme;
@@ -54,7 +57,7 @@ public static partial class SeoMetadataExtractor
                 .Select(Uri.EscapeDataString));
     }
 
-    public static string ExtractDescriptionFromHtml(string? html, int maxLength = 160)
+    public static string ExtractDescriptionFromHtml(string? html, int maxLength = DefaultMaxDescriptionLength)
     {
         if (string.IsNullOrWhiteSpace(html) || maxLength <= 0)
         {
@@ -73,7 +76,79 @@ public static partial class SeoMetadataExtractor
         return TruncateAtWordBoundary(plain, maxLength);
     }
 
-    public static string TruncateAtWordBoundary(string? text, int maxLength = 160)
+    /// <summary>
+    /// Fits a description into <paramref name="maxLength"/> characters, preferring a complete
+    /// sentence boundary before falling back to word-boundary ellipsis truncation.
+    /// </summary>
+    public static string FitToSeoLimit(string? text, int maxLength = DefaultMaxDescriptionLength)
+    {
+        if (string.IsNullOrWhiteSpace(text) || maxLength <= 0)
+        {
+            return string.Empty;
+        }
+
+        var normalized = WhitespaceRegex().Replace(text, " ").Trim();
+        if (normalized.Length <= maxLength)
+        {
+            return normalized;
+        }
+
+        if (TryTrimToLastSentence(normalized, maxLength, out var completeSentence))
+        {
+            return completeSentence;
+        }
+
+        return TruncateAtWordBoundary(normalized, maxLength);
+    }
+
+    public static bool TryTrimToLastSentence(string text, int maxLength, out string sentence)
+    {
+        sentence = string.Empty;
+        if (string.IsNullOrWhiteSpace(text) || maxLength <= 0)
+        {
+            return false;
+        }
+
+        var normalized = WhitespaceRegex().Replace(text, " ").Trim();
+        if (normalized.Length <= maxLength)
+        {
+            sentence = normalized;
+            return true;
+        }
+
+        var minLength = Math.Min(50, Math.Max(1, maxLength / 2));
+        for (var i = Math.Min(maxLength, normalized.Length) - 1; i >= minLength - 1; i--)
+        {
+            var c = normalized[i];
+            if (c is '。' or '！' or '？')
+            {
+                sentence = normalized[..(i + 1)];
+                return true;
+            }
+
+            if (c is '.' or '!' or '?')
+            {
+                var atBoundary = i + 1 == normalized.Length || char.IsWhiteSpace(normalized[i + 1]);
+                if (!atBoundary)
+                {
+                    continue;
+                }
+
+                // Skip dotted abbreviations like "e.g." or "U.S."
+                if (c == '.' && i >= 2 && normalized[i - 2] == '.')
+                {
+                    continue;
+                }
+
+                sentence = normalized[..(i + 1)];
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static string TruncateAtWordBoundary(string? text, int maxLength = DefaultMaxDescriptionLength)
     {
         if (string.IsNullOrWhiteSpace(text) || maxLength <= 0)
         {

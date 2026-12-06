@@ -16,11 +16,17 @@ public class LocalizeDocumentsJobTests
     // Fake translation service: returns predictable translations.
     // ─────────────────────────────────────────────────────────────────────────
 
-    private sealed class FakeTranslationService : IDocumentTranslationService
+    private sealed class FakeTranslationService(
+        Func<string, string, Task<string>>? handler = null) : IDocumentTranslationService
     {
+        public List<(string Text, string TargetLanguage)> Calls { get; } = [];
+
         public Task<string> TranslateAsync(string text, string targetLanguage)
         {
-            return Task.FromResult($"[{targetLanguage}] {text}");
+            Calls.Add((text, targetLanguage));
+            return handler != null
+                ? handler(text, targetLanguage)
+                : Task.FromResult($"[{targetLanguage}] {text}");
         }
     }
 
@@ -68,9 +74,20 @@ public class LocalizeDocumentsJobTests
         string languages = "en-US",
         string openAiInstance = "http://localhost:11434")
     {
-        // Seed settings into a fresh context
-        await using (var seedDb = new SqliteTestContext(_dbOptions))
+        var (job, _) = await CreateJobWithTranslatorAsync(languages, openAiInstance);
+        return job;
+    }
+
+    private async Task<(LocalizeDocumentsJob Job, FakeTranslationService Translator)> CreateJobWithTranslatorAsync(
+        string languages = "en-US",
+        string openAiInstance = "http://localhost:11434",
+        Func<string, string, Task<string>>? handler = null,
+        bool seedSettings = true)
+    {
+        if (seedSettings)
         {
+            // Seed settings into a fresh context
+            await using var seedDb = new SqliteTestContext(_dbOptions);
             seedDb.GlobalSettings.Add(new GlobalSetting
             {
                 Key = SettingsMap.LocalizationLanguages,
@@ -102,13 +119,14 @@ public class LocalizeDocumentsJobTests
             .Build();
 
         var settings = new GlobalSettingsService(db, config, null!, _cache, new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider(), NullLogger<GlobalSettingsService>.Instance);
-        var translator = new FakeTranslationService();
+        var translator = new FakeTranslationService(handler);
 
-        return new LocalizeDocumentsJob(
+        var job = new LocalizeDocumentsJob(
             db,
             settings,
             translator,
             NullLogger<LocalizeDocumentsJob>.Instance);
+        return (job, translator);
     }
 
     private static async Task SeedAsync(DocsViewerDbContext db, params object[] entities)
@@ -449,5 +467,45 @@ public class LocalizeDocumentsJobTests
             "Title must be translated when source culture differs from target.");
         Assert.AreEqual("[en-US] 中文内容", localized.LocalizedContent,
             "Content must be translated.");
+    }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // Test 11: Overlapping run → skipped immediately by RunLock
+    // ═════════════════════════════════════════════════════════════════════════
+
+    [TestMethod]
+    public async Task ExecuteAsync_SkipsOverlappingRun_WhenPreviousRunIsActive()
+    {
+        var sourceUpdateTime = new DateTime(2026, 6, 21, 12, 0, 0, DateTimeKind.Utc);
+        var document = CreateDocument(1, "Concurrent Doc", sourceUpdateTime,
+            content: "Body", sourceCulture: "en-US");
+
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var (job1, _) = await CreateJobWithTranslatorAsync(
+            languages: "de-DE",
+            handler: async (text, culture) =>
+            {
+                entered.TrySetResult();
+                await release.Task;
+                return $"[{culture}] {text}";
+            });
+        var (job2, translator2) = await CreateJobWithTranslatorAsync(
+            languages: "de-DE",
+            seedSettings: false);
+
+        await using var seedDb = new SqliteTestContext(_dbOptions);
+        await SeedAsync(seedDb, document);
+
+        var run1 = job1.ExecuteAsync();
+        await entered.Task;
+
+        // Second overlapping run must return immediately without invoking AI.
+        await job2.ExecuteAsync();
+        Assert.IsEmpty(translator2.Calls);
+
+        release.SetResult();
+        await run1;
     }
 }
