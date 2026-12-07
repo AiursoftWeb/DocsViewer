@@ -6,6 +6,7 @@ using Aiursoft.DocsViewer.Services;
 using Aiursoft.DocsViewer.Services.BackgroundJobs;
 using Aiursoft.DocsViewer.Services.FileStorage;
 using Aiursoft.Dotlang.Shared;
+using Aiursoft.UiStack.Layout;
 using Aiursoft.WebTools.Attributes;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -306,6 +307,55 @@ public class DocumentsController(
         }
 
         var contributors = await documentContributorService.GetContributorsAsync($"{docsRootPrefix}{doc.FilePath.Replace('\\', '/')}");
+        var baseUrl = SeoMetadataExtractor.GetPublicBaseUrl(Request);
+        var canonicalUrl = $"{baseUrl}/{SeoMetadataExtractor.GetEscapedRelativeUrlPath(canonicalRelativePath)}";
+        var metaDescription = ResolveMetaDescription(doc, localized, isSourceCulture, html);
+        var categoryDisplayName = GetDisplayName(doc.Category, null);
+        var requireLoginToRead = await globalSettingsService.GetBoolSettingAsync(SettingsMap.RequireLoginToRead);
+
+        UiStackSeoViewModel? seo = null;
+        if (!requireLoginToRead)
+        {
+            var projectName = await globalSettingsService.GetSettingValueAsync(SettingsMap.ProjectName);
+            var brandName = await globalSettingsService.GetSettingValueAsync(SettingsMap.BrandName);
+            var brandHomeUrl = await globalSettingsService.GetSettingValueAsync(SettingsMap.BrandHomeUrl);
+            var effectiveLanguage = localized != null
+                ? currentCulture
+                : !string.IsNullOrWhiteSpace(doc.SourceCulture)
+                    ? doc.SourceCulture
+                    : currentCulture;
+            var dateModified = localized != null && localized.LastLocalizedAt > doc.FileLastModified
+                ? localized.LastLocalizedAt
+                : doc.FileLastModified;
+
+            seo = new UiStackSeoViewModel
+            {
+                JsonLdScripts =
+                [
+                    DocsStructuredDataBuilder.BuildTechArticleJsonLd(new TechArticleStructuredData
+                    {
+                        Headline = title,
+                        Description = metaDescription,
+                        CanonicalUrl = canonicalUrl,
+                        BaseUrl = baseUrl,
+                        SiteName = projectName,
+                        PublisherName = brandName,
+                        PublisherUrl = brandHomeUrl,
+                        ArticleSection = categoryDisplayName,
+                        InLanguage = effectiveLanguage,
+                        DateModified = dateModified,
+                        Contributors = contributors
+                    }),
+                    DocsStructuredDataBuilder.BuildBreadcrumbListJsonLd(
+                        baseUrl: baseUrl,
+                        siteName: projectName,
+                        category: doc.Category,
+                        categoryDisplayName: categoryDisplayName,
+                        documentTitle: title,
+                        canonicalUrl: canonicalUrl)
+                ]
+            };
+        }
 
         return this.StackView(new DetailViewModel
         {
@@ -319,15 +369,16 @@ public class DocumentsController(
             CommentsEnabled = await globalSettingsService.GetBoolSettingAsync(SettingsMap.EnableComments),
             GitHubEditUrl = gitHubEditUrl,
             GitHubHistoryUrl = gitHubHistoryUrl,
-            CategoryDisplayName = GetDisplayName(doc.Category, null),
+            CategoryDisplayName = categoryDisplayName,
             LocalizedDocument = localized,
             ShowTranslationNotice = showTranslationNotice,
             ShowSourceFallbackNotice = showSourceFallbackNotice,
             SourceLanguageName = sourceLanguageName,
             ShowSimilarDocumentsButton = embeddingCache.Count > 0 && embeddingCache.Count >= await db.Documents.CountAsync(),
             Contributors = contributors,
-            MetaDescription = ResolveMetaDescription(doc, localized, isSourceCulture, html),
-            CanonicalUrl = $"{SeoMetadataExtractor.GetPublicBaseUrl(Request)}/{SeoMetadataExtractor.GetEscapedRelativeUrlPath(canonicalRelativePath)}"
+            MetaDescription = metaDescription,
+            CanonicalUrl = canonicalUrl,
+            Seo = seo
         });
     }
 

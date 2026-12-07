@@ -1,8 +1,10 @@
 using Aiursoft.DocsViewer.Authorization;
+using Aiursoft.DocsViewer.Configuration;
 using Aiursoft.DocsViewer.Entities;
 using Aiursoft.DocsViewer.Models.HomeViewModels;
 using Aiursoft.DocsViewer.Services;
 using Aiursoft.DocsViewer.Services.FileStorage;
+using Aiursoft.UiStack.Layout;
 using Aiursoft.WebTools.Attributes;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +17,7 @@ namespace Aiursoft.DocsViewer.Controllers;
 public class HomeController(
     DocsViewerDbContext db,
     StorageRootPathProvider storageRootPathProvider,
+    GlobalSettingsService globalSettingsService,
     DocumentMarkdownRenderer renderer,
     FeatureFoldersProvider featureFolders,
     NavConfigParser navConfigParser,
@@ -25,6 +28,7 @@ public class HomeController(
     {
         var repoPath = Path.Combine(storageRootPathProvider.GetStorageRootPath(), "repo");
         var navConfig = await navConfigParser.ParseAsync(repoPath);
+        var requireLoginToRead = await globalSettingsService.GetBoolSettingAsync(SettingsMap.RequireLoginToRead);
 
         if (navConfig?.HomePage != null)
         {
@@ -64,15 +68,18 @@ public class HomeController(
 
                 var html = renderer.RenderHtml(content);
                 var baseUrl = SeoMetadataExtractor.GetPublicBaseUrl(Request);
+                var metaDescription = !string.IsNullOrWhiteSpace(storedMetaDescription)
+                    ? storedMetaDescription
+                    : SeoMetadataExtractor.ExtractDescriptionFromHtml(html);
+
                 return this.StackView(new IndexViewModel
                 {
                     HasReadme = true,
                     ReadmeHtml = html,
                     DocumentId = dbDoc?.Id,
-                    MetaDescription = !string.IsNullOrWhiteSpace(storedMetaDescription)
-                        ? storedMetaDescription
-                        : SeoMetadataExtractor.ExtractDescriptionFromHtml(html),
-                    CanonicalUrl = $"{baseUrl}/"
+                    MetaDescription = metaDescription,
+                    CanonicalUrl = $"{baseUrl}/",
+                    Seo = await BuildHomeSeoAsync(requireLoginToRead, baseUrl, metaDescription)
                 });
             }
         }
@@ -82,7 +89,33 @@ public class HomeController(
         {
             HasReadme = false,
             ReadmeHtml = localizer["No properdocs.yml found, or the first document could not be located. Please check your repository configuration."].Value,
-            CanonicalUrl = $"{fallbackBaseUrl}/"
+            CanonicalUrl = $"{fallbackBaseUrl}/",
+            Seo = await BuildHomeSeoAsync(requireLoginToRead, fallbackBaseUrl, description: null)
         });
+    }
+
+    private async Task<UiStackSeoViewModel?> BuildHomeSeoAsync(bool requireLoginToRead, string baseUrl, string? description)
+    {
+        if (requireLoginToRead)
+        {
+            return null;
+        }
+
+        var projectName = await globalSettingsService.GetSettingValueAsync(SettingsMap.ProjectName);
+        var brandName = await globalSettingsService.GetSettingValueAsync(SettingsMap.BrandName);
+        var brandHomeUrl = await globalSettingsService.GetSettingValueAsync(SettingsMap.BrandHomeUrl);
+
+        return new UiStackSeoViewModel
+        {
+            JsonLdScripts =
+            [
+                DocsStructuredDataBuilder.BuildWebSiteJsonLd(
+                    baseUrl: baseUrl,
+                    siteName: projectName,
+                    description: description,
+                    publisherName: brandName,
+                    publisherUrl: brandHomeUrl)
+            ]
+        };
     }
 }
