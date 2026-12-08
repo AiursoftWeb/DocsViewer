@@ -112,6 +112,23 @@ public class NavConfig
     public List<NavEntry> NavItems { get; set; } = [];
     public string? HomePage { get; set; }
     public string? EditUri { get; set; }
+
+    /// <summary>
+    /// Returns the normalized relative path of the configured home page when its source file
+    /// exists on disk (meaning the root route "/" actively serves this document).
+    /// </summary>
+    public string? GetExistingHomePageRelativePath(string repoPath)
+    {
+        if (string.IsNullOrWhiteSpace(HomePage))
+        {
+            return null;
+        }
+
+        var fullPath = Path.Combine(repoPath, DocsDir, HomePage);
+        return File.Exists(fullPath)
+            ? SeoMetadataExtractor.NormalizeRelativePath(HomePage)
+            : null;
+    }
 }
 
 public class NavEntry

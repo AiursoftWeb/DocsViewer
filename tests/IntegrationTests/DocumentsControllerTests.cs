@@ -108,6 +108,7 @@ public class DocumentsControllerTests : TestBase
         StringAssert.Contains(content, "Try again");
         StringAssert.Contains(content, "q=quartz%20%26%20deployment");
         StringAssert.Contains(content, "page=3");
+        StringAssert.Contains(content, "<meta name=\"robots\" content=\"noindex, follow\">");
         Assert.IsFalse(content.Contains("Showing keyword results"));
         Assert.IsFalse(content.Contains("Keyword Search"));
         Assert.IsFalse(content.Contains("Found 0 documents"));
@@ -138,6 +139,7 @@ public class DocumentsControllerTests : TestBase
         StringAssert.Contains(content, "There are no documents on this page.");
         StringAssert.Contains(content, "Back to first page");
         StringAssert.Contains(content, "page=1");
+        StringAssert.Contains(content, "<meta name=\"robots\" content=\"noindex, follow\">");
         Assert.IsFalse(content.Contains("No documents matched your search"));
     }
 
@@ -153,9 +155,9 @@ public class DocumentsControllerTests : TestBase
                 FilePath = $"Install/{slug}.md",
                 Category = "Install",
                 Title = "Canonical SEO Guide",
-                Content = "# Canonical SEO Guide\n\nStep-by-step instructions to install AnduinOS from a USB drive.",
+                Content = "# Canonical SEO Guide\n\nStep-by-step instructions to install AnduinOS from a USB drive.\n\n![USB Screenshot](https://cdn.example.com/usb-install.png)",
                 SourceCulture = "en-US",
-                FileLastModified = DateTime.UtcNow
+                FileLastModified = new DateTime(2026, 12, 6, 10, 30, 0, DateTimeKind.Utc)
             });
             await db.SaveChangesAsync();
         }
@@ -168,11 +170,26 @@ public class DocumentsControllerTests : TestBase
         Assert.AreEqual(HttpStatusCode.MovedPermanently, wrongCaseResponse.StatusCode);
         Assert.AreEqual($"/Install/{slug}.html", wrongCaseResponse.Headers.Location?.OriginalString);
 
+        var extensionlessResponse = await Http.GetAsync($"/Install/{slug}");
+        Assert.AreEqual(HttpStatusCode.MovedPermanently, extensionlessResponse.StatusCode);
+        Assert.AreEqual($"/Install/{slug}.html", extensionlessResponse.Headers.Location?.OriginalString);
+
+        var trailingSlashResponse = await Http.GetAsync($"/Install/{slug}/");
+        Assert.AreEqual(HttpStatusCode.MovedPermanently, trailingSlashResponse.StatusCode);
+        Assert.AreEqual($"/Install/{slug}.html", trailingSlashResponse.Headers.Location?.OriginalString);
+
         var canonicalResponse = await Http.GetAsync($"/Install/{slug}.html");
         Assert.AreEqual(HttpStatusCode.OK, canonicalResponse.StatusCode);
+        Assert.IsNotNull(canonicalResponse.Content.Headers.LastModified, "Public doc should emit Last-Modified header.");
         var html = await canonicalResponse.Content.ReadAsStringAsync();
-        StringAssert.Contains(html, "<meta name=\"description\" content=\"Step-by-step instructions to install AnduinOS from a USB drive.\" />");
-        StringAssert.Contains(html, $"<link rel=\"canonical\" href=\"{Http.BaseAddress}Install/{slug}.html\" />");
+        StringAssert.Contains(html, "<meta name=\"description\" content=\"Step-by-step instructions to install AnduinOS from a USB drive.\">");
+        StringAssert.Contains(html, $"<link rel=\"canonical\" href=\"{Http.BaseAddress}Install/{slug}.html\">");
+        StringAssert.Contains(html, "<meta property=\"og:site_name\"");
+        StringAssert.Contains(html, "<meta property=\"og:image\" content=\"https://cdn.example.com/usb-install.png\" />");
+        StringAssert.Contains(html, "<meta name=\"twitter:card\" content=\"summary_large_image\" />");
+        StringAssert.Contains(html, "<meta name=\"twitter:image\" content=\"https://cdn.example.com/usb-install.png\" />");
+        StringAssert.Contains(html, "loading=\"lazy\"");
+        StringAssert.Contains(html, "decoding=\"async\"");
 
         // Verify stored MetaDescription from GenerateSeoMetadataJob takes precedence over raw HTML extraction
         using (var scope = Server!.Services.CreateScope())
@@ -186,7 +203,35 @@ public class DocumentsControllerTests : TestBase
         var cachedResponse = await Http.GetAsync($"/Install/{slug}.html");
         Assert.AreEqual(HttpStatusCode.OK, cachedResponse.StatusCode);
         var cachedHtml = await cachedResponse.Content.ReadAsStringAsync();
-        StringAssert.Contains(cachedHtml, "<meta name=\"description\" content=\"AI-curated USB installation guide for AnduinOS 2.0 LTS.\" />");
+        StringAssert.Contains(cachedHtml, "<meta name=\"description\" content=\"AI-curated USB installation guide for AnduinOS 2.0 LTS.\">");
+    }
+
+    [TestMethod]
+    public async Task SimilarDocumentsPageEmitsNoIndexAndHeading()
+    {
+        int docId;
+        using (var scope = Server!.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<DocsViewerDbContext>();
+            var doc = new Document
+            {
+                FilePath = $"Install/Similar-Source-{Guid.NewGuid():N}.md",
+                Category = "Install",
+                Title = "Similar Source Doc",
+                Content = "# Similar Source Doc\n\nBody.",
+                SourceCulture = "en-US",
+                FileLastModified = DateTime.UtcNow
+            };
+            db.Documents.Add(doc);
+            await db.SaveChangesAsync();
+            docId = doc.Id;
+        }
+
+        var response = await Http.GetAsync($"/Documents/Similar/{docId}");
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync();
+        StringAssert.Contains(html, "<meta name=\"robots\" content=\"noindex, follow\">");
+        StringAssert.Contains(html, "<h1 class=\"h3 mb-0\">");
     }
 
     [TestMethod]
@@ -196,11 +241,13 @@ public class DocumentsControllerTests : TestBase
         StringAssert.Contains(indexHtml, "<h1 class=\"h3 mb-0\">");
         StringAssert.Contains(indexHtml, "<meta name=\"description\"");
         StringAssert.Contains(indexHtml, "<link rel=\"canonical\"");
+        StringAssert.Contains(indexHtml, "<meta property=\"og:site_name\"");
+        StringAssert.Contains(indexHtml, "<meta name=\"twitter:card\"");
         Assert.IsFalse(indexHtml.Contains("noindex, follow", StringComparison.Ordinal));
 
         var sortedHtml = await Http.GetStringAsync("/Documents/Index?sortBy=likes_desc");
         StringAssert.Contains(sortedHtml, "<h1 class=\"h3 mb-0\">");
-        StringAssert.Contains(sortedHtml, "<meta name=\"robots\" content=\"noindex, follow\" />");
+        StringAssert.Contains(sortedHtml, "<meta name=\"robots\" content=\"noindex, follow\">");
     }
 
     private async Task DisableVectorSearch()

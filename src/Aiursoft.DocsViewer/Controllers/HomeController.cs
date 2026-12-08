@@ -1,6 +1,8 @@
+using System.Globalization;
 using Aiursoft.DocsViewer.Authorization;
 using Aiursoft.DocsViewer.Configuration;
 using Aiursoft.DocsViewer.Entities;
+using Aiursoft.DocsViewer.Models;
 using Aiursoft.DocsViewer.Models.HomeViewModels;
 using Aiursoft.DocsViewer.Services;
 using Aiursoft.DocsViewer.Services.FileStorage;
@@ -17,6 +19,7 @@ namespace Aiursoft.DocsViewer.Controllers;
 public class HomeController(
     DocsViewerDbContext db,
     StorageRootPathProvider storageRootPathProvider,
+    StorageService storageService,
     GlobalSettingsService globalSettingsService,
     DocumentMarkdownRenderer renderer,
     FeatureFoldersProvider featureFolders,
@@ -29,6 +32,8 @@ public class HomeController(
         var repoPath = Path.Combine(storageRootPathProvider.GetStorageRootPath(), "repo");
         var navConfig = await navConfigParser.ParseAsync(repoPath);
         var requireLoginToRead = await globalSettingsService.GetBoolSettingAsync(SettingsMap.RequireLoginToRead);
+        var projectName = await globalSettingsService.GetSettingValueAsync(SettingsMap.ProjectName);
+        var baseUrl = SeoMetadataExtractor.GetPublicBaseUrl(Request);
 
         if (navConfig?.HomePage != null)
         {
@@ -38,6 +43,8 @@ public class HomeController(
             {
                 string content;
                 string? storedMetaDescription = null;
+                string? rawDocTitle = null;
+                DateTime? dateModified = null;
 
                 var relativePath = navConfig.HomePage.Replace('\\', '/').ToLowerInvariant();
                 var dbDoc = await db.Documents
@@ -55,9 +62,13 @@ public class HomeController(
                         : await db.LocalizedDocuments
                             .FirstOrDefaultAsync(ld => ld.DocumentId == dbDoc.Id && ld.Culture == currentCulture);
                     content = localized?.LocalizedContent ?? dbDoc.Content;
+                    rawDocTitle = localized?.LocalizedTitle ?? dbDoc.Title;
                     storedMetaDescription = isSourceCulture
                         ? dbDoc.MetaDescription
                         : localized?.LocalizedMetaDescription ?? (localized == null ? dbDoc.MetaDescription : null);
+                    dateModified = localized != null && localized.LastLocalizedAt > dbDoc.FileLastModified
+                        ? localized.LastLocalizedAt
+                        : dbDoc.FileLastModified;
                 }
                 else
                 {
@@ -67,46 +78,81 @@ public class HomeController(
                 }
 
                 var html = renderer.RenderHtml(content);
-                var baseUrl = SeoMetadataExtractor.GetPublicBaseUrl(Request);
                 var metaDescription = !string.IsNullOrWhiteSpace(storedMetaDescription)
                     ? storedMetaDescription
                     : SeoMetadataExtractor.ExtractDescriptionFromHtml(html);
 
+                if (!requireLoginToRead && dateModified is { } lastMod && lastMod > DateTime.MinValue)
+                {
+                    Response.Headers.LastModified = lastMod.ToUniversalTime().ToString("R", CultureInfo.InvariantCulture);
+                }
+
+                var pageTitle = ResolveHomePageTitle(rawDocTitle, projectName);
+                var (seo, socialMeta) = await BuildHomeSeoAndSocialAsync(
+                    requireLoginToRead, baseUrl, projectName, pageTitle, metaDescription, html);
+
                 return this.StackView(new IndexViewModel
                 {
+                    PageTitle = pageTitle,
                     HasReadme = true,
                     ReadmeHtml = html,
-                    DocumentId = dbDoc?.Id,
-                    MetaDescription = metaDescription,
-                    CanonicalUrl = $"{baseUrl}/",
-                    Seo = await BuildHomeSeoAsync(requireLoginToRead, baseUrl, metaDescription)
+                    Seo = seo,
+                    SocialMeta = socialMeta
                 });
             }
         }
 
-        var fallbackBaseUrl = SeoMetadataExtractor.GetPublicBaseUrl(Request);
+        var fallbackTitle = localizer["Documentation"].Value;
+        var (fallbackSeo, fallbackSocialMeta) = await BuildHomeSeoAndSocialAsync(
+            requireLoginToRead, baseUrl, projectName, fallbackTitle, description: null, renderedHtml: null);
+
         return this.StackView(new IndexViewModel
         {
+            PageTitle = fallbackTitle,
             HasReadme = false,
             ReadmeHtml = localizer["No properdocs.yml found, or the first document could not be located. Please check your repository configuration."].Value,
-            CanonicalUrl = $"{fallbackBaseUrl}/",
-            Seo = await BuildHomeSeoAsync(requireLoginToRead, fallbackBaseUrl, description: null)
+            Seo = fallbackSeo,
+            SocialMeta = fallbackSocialMeta
         });
     }
 
-    private async Task<UiStackSeoViewModel?> BuildHomeSeoAsync(bool requireLoginToRead, string baseUrl, string? description)
+    private string ResolveHomePageTitle(string? rawDocTitle, string? projectName)
+    {
+        if (!string.IsNullOrWhiteSpace(rawDocTitle) &&
+            !string.Equals(rawDocTitle, "Home", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(rawDocTitle, projectName, StringComparison.OrdinalIgnoreCase))
+        {
+            return rawDocTitle;
+        }
+
+        return localizer["Documentation"].Value;
+    }
+
+    private async Task<(UiStackSeoViewModel? Seo, SocialMetaViewModel? SocialMeta)> BuildHomeSeoAndSocialAsync(
+        bool requireLoginToRead,
+        string baseUrl,
+        string? projectName,
+        string pageTitle,
+        string? description,
+        string? renderedHtml)
     {
         if (requireLoginToRead)
         {
-            return null;
+            return (null, null);
         }
 
-        var projectName = await globalSettingsService.GetSettingValueAsync(SettingsMap.ProjectName);
+        var canonicalUrl = $"{baseUrl}/";
         var brandName = await globalSettingsService.GetSettingValueAsync(SettingsMap.BrandName);
         var brandHomeUrl = await globalSettingsService.GetSettingValueAsync(SettingsMap.BrandHomeUrl);
+        var logoPath = await globalSettingsService.GetSettingValueAsync(SettingsMap.ProjectLogo);
+        var logoUrl = !string.IsNullOrWhiteSpace(logoPath)
+            ? storageService.RelativePathToInternetUrl(logoPath, HttpContext)
+            : null;
 
-        return new UiStackSeoViewModel
+        var seo = new UiStackSeoViewModel
         {
+            Description = description,
+            CanonicalUrl = canonicalUrl,
             JsonLdScripts =
             [
                 DocsStructuredDataBuilder.BuildWebSiteJsonLd(
@@ -117,5 +163,18 @@ public class HomeController(
                     publisherUrl: brandHomeUrl)
             ]
         };
+
+        var socialTitle = !string.IsNullOrWhiteSpace(projectName) ? projectName : pageTitle;
+        var socialMeta = SeoMetadataExtractor.BuildSocialMeta(
+            type: "website",
+            title: socialTitle,
+            description: description,
+            url: canonicalUrl,
+            siteName: projectName,
+            renderedHtml: renderedHtml,
+            configuredLogoUrl: logoUrl,
+            baseUrl: baseUrl);
+
+        return (seo, socialMeta);
     }
 }

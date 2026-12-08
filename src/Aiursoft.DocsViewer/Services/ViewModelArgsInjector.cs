@@ -32,6 +32,8 @@ public class ViewModelArgsInjector(
     IAuthorizationService authorizationService,
     IOptions<AppSettings> appSettings,
     GlobalSettingsService globalSettingsService,
+    StorageRootPathProvider storageRootPathProvider,
+    NavConfigParser navConfigParser,
     DocumentTreeService documentTreeService,
     DocumentLocalizationService documentLocalization,
     NavTitleLocalizationService navTitleLocalization,
@@ -208,6 +210,9 @@ public class ViewModelArgsInjector(
 
         if (canReadDocuments)
         {
+            var repoPath = Path.Combine(storageRootPathProvider.GetStorageRootPath(), "repo");
+            var activeHomePagePath = navConfigParser.ParseAsync(repoPath).GetAwaiter().GetResult()
+                ?.GetExistingHomePageRelativePath(repoPath);
             var documentTree = documentTreeService.GetTreeAsync().GetAwaiter().GetResult();
             var allDocsForLocalization = CollectDocumentsFromTree(documentTree);
             var (localizedTitles, _) = documentLocalization.LoadLocalizedStringsAsync(allDocsForLocalization).GetAwaiter().GetResult();
@@ -227,7 +232,7 @@ public class ViewModelArgsInjector(
 
                 foreach (var l2Node in l1Node.Children)
                 {
-                    navGroup.Items.Add(BuildSideBarItem(l2Node, currentViewingController, currentDocId, currentPath, localizedTitles, localizedNavTitles));
+                    navGroup.Items.Add(BuildSideBarItem(l2Node, currentViewingController, currentDocId, currentPath, activeHomePagePath, localizedTitles, localizedNavTitles));
                 }
 
                 if (navGroup.Items.Any())
@@ -244,14 +249,18 @@ public class ViewModelArgsInjector(
                     Name = localizer["Documentation"],
                     Items = rootFiles.Select(n =>
                     {
+                        var isHomePage = activeHomePagePath != null &&
+                                         SeoMetadataExtractor.IsSameRelativePath(n.Document!.FilePath, activeHomePagePath);
                         var htmlPath = n.Document!.FilePath[..^3].Replace('\\', '/') + ".html";
                         return (SideBarItem)new LinkSideBarItem
                         {
                             LucideIcon = "file-text",
                             Text = localizedTitles.GetValueOrDefault(n.Document!.Id, n.Document!.Title),
-                            Href = $"/{htmlPath}",
-                            IsActive = (currentViewingController == "Documents" && currentDocId == n.Document.Id.ToString()) ||
-                                       string.Equals(currentPath, htmlPath, StringComparison.OrdinalIgnoreCase)
+                            Href = isHomePage ? "/" : $"/{htmlPath}",
+                            IsActive = isHomePage
+                                ? string.Equals(currentViewingController, "Home", StringComparison.OrdinalIgnoreCase)
+                                : (currentViewingController == "Documents" && currentDocId == n.Document.Id.ToString()) ||
+                                  string.Equals(currentPath, htmlPath, StringComparison.OrdinalIgnoreCase)
                         };
                     }).ToList()
                 };
@@ -382,18 +391,22 @@ public class ViewModelArgsInjector(
         return storageService.RelativePathToInternetUrl(logoPath, context);
     }
 
-    private SideBarItem BuildSideBarItem(DocumentTreeNode node, string? currentController, string? currentDocId, string? currentPath, Dictionary<int, string> localizedTitles, Dictionary<string, string> localizedNavTitles)
+    private SideBarItem BuildSideBarItem(DocumentTreeNode node, string? currentController, string? currentDocId, string? currentPath, string? activeHomePagePath, Dictionary<int, string> localizedTitles, Dictionary<string, string> localizedNavTitles)
     {
         if (node.Document != null)
         {
+            var isHomePage = activeHomePagePath != null &&
+                             SeoMetadataExtractor.IsSameRelativePath(node.Document.FilePath, activeHomePagePath);
             var htmlPath = node.Document.FilePath[..^3].Replace('\\', '/') + ".html";
             return new LinkSideBarItem
             {
                 LucideIcon = "file-text",
                 Text = localizedTitles.GetValueOrDefault(node.Document.Id, node.Document.Title),
-                Href = $"/{htmlPath}",
-                IsActive = (currentController == "Documents" && currentDocId == node.Document.Id.ToString()) ||
-                           string.Equals(currentPath, htmlPath, StringComparison.OrdinalIgnoreCase)
+                Href = isHomePage ? "/" : $"/{htmlPath}",
+                IsActive = isHomePage
+                    ? string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase)
+                    : (currentController == "Documents" && currentDocId == node.Document.Id.ToString()) ||
+                      string.Equals(currentPath, htmlPath, StringComparison.OrdinalIgnoreCase)
             };
         }
         else if (node.Path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || node.Path.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
@@ -419,7 +432,7 @@ public class ViewModelArgsInjector(
 
             foreach (var child in node.Children)
             {
-                var builtChild = BuildSideBarItem(child, currentController, currentDocId, currentPath, localizedTitles, localizedNavTitles);
+                var builtChild = BuildSideBarItem(child, currentController, currentDocId, currentPath, activeHomePagePath, localizedTitles, localizedNavTitles);
                 if (builtChild.IsActive)
                 {
                     deepItem.IsActive = true;

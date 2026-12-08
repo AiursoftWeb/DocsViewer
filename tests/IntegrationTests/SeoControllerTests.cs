@@ -5,6 +5,7 @@ using System.Xml.Linq;
 using Aiursoft.DocsViewer.Configuration;
 using Aiursoft.DocsViewer.Entities;
 using Aiursoft.DocsViewer.Services;
+using Aiursoft.DocsViewer.Services.FileStorage;
 
 namespace Aiursoft.DocsViewer.Tests.IntegrationTests;
 
@@ -17,56 +18,185 @@ public partial class SeoControllerTests : TestBase
     private static partial Regex JsonLdScriptRegex();
 
     [TestMethod]
-    public async Task PublicModeServesRobotsTxtAndDynamicSitemapXml()
+    public async Task PublicModeServesRobotsTxtSitemapXmlAndLlmsTxt()
     {
+        var activeSlug = $"Download-AnduinOS-{Guid.NewGuid():N}";
+        var deletedSlug = $"Deleted-Doc-{Guid.NewGuid():N}";
+        int activeId;
+        int deletedId;
         using (var scope = Server!.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<DocsViewerDbContext>();
-            db.Documents.AddRange(
-                new Document
-                {
-                    Title = "Download-AnduinOS",
-                    Category = "Install",
-                    FilePath = "Install/Download-AnduinOS.md",
-                    Content = "# Download AnduinOS",
-                    FileLastModified = new DateTime(2026, 12, 5, 12, 0, 0, DateTimeKind.Utc),
-                    IsDeleted = false
-                },
-                new Document
-                {
-                    Title = "Deleted-Doc",
-                    Category = "Install",
-                    FilePath = "Install/Deleted-Doc.md",
-                    Content = "# Deleted",
-                    FileLastModified = new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc),
-                    IsDeleted = true
-                });
+            var active = new Document
+            {
+                Title = "Download AnduinOS",
+                Category = "Install",
+                FilePath = $"Install/{activeSlug}.md",
+                Content = "# Download AnduinOS\n\nOfficial ISO download guide.",
+                MetaDescription = "Official ISO download and verification guide for AnduinOS.",
+                FileLastModified = new DateTime(2026, 12, 5, 12, 0, 0, DateTimeKind.Utc),
+                IsDeleted = false
+            };
+            var deleted = new Document
+            {
+                Title = "Deleted Doc",
+                Category = "Install",
+                FilePath = $"Install/{deletedSlug}.md",
+                Content = "# Deleted",
+                FileLastModified = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc),
+                IsDeleted = true
+            };
+            db.Documents.AddRange(active, deleted);
             await db.SaveChangesAsync();
+            activeId = active.Id;
+            deletedId = deleted.Id;
         }
 
-        var robotsResponse = await Http.GetAsync("/robots.txt");
-        Assert.AreEqual(HttpStatusCode.OK, robotsResponse.StatusCode);
-        Assert.AreEqual("text/plain", robotsResponse.Content.Headers.ContentType?.MediaType);
-        var robotsBody = await robotsResponse.Content.ReadAsStringAsync();
-        Assert.Contains("User-agent: *", robotsBody, StringComparison.Ordinal);
-        Assert.Contains("Allow: /", robotsBody, StringComparison.Ordinal);
-        Assert.Contains("Disallow: /Account/", robotsBody, StringComparison.Ordinal);
-        Assert.Contains("Disallow: /Culture/", robotsBody, StringComparison.Ordinal);
-        Assert.Contains("Sitemap: ", robotsBody, StringComparison.Ordinal);
-        Assert.Contains("/sitemap.xml", robotsBody, StringComparison.Ordinal);
+        try
+        {
+            var robotsResponse = await Http.GetAsync("/robots.txt");
+            Assert.AreEqual(HttpStatusCode.OK, robotsResponse.StatusCode);
+            Assert.AreEqual("text/plain", robotsResponse.Content.Headers.ContentType?.MediaType);
+            var robotsBody = await robotsResponse.Content.ReadAsStringAsync();
+            Assert.Contains("User-agent: *", robotsBody, StringComparison.Ordinal);
+            Assert.Contains("Allow: /", robotsBody, StringComparison.Ordinal);
+            Assert.Contains("Disallow: /Account/", robotsBody, StringComparison.Ordinal);
+            Assert.Contains("Disallow: /Documents/Search", robotsBody, StringComparison.Ordinal);
+            Assert.Contains("Disallow: /Documents/Similar/", robotsBody, StringComparison.Ordinal);
+            Assert.Contains("Disallow: /Documents/Random", robotsBody, StringComparison.Ordinal);
+            Assert.DoesNotContain("Disallow: /Search/", robotsBody, StringComparison.Ordinal);
+            Assert.Contains("Disallow: /Culture/", robotsBody, StringComparison.Ordinal);
+            Assert.Contains("Sitemap: ", robotsBody, StringComparison.Ordinal);
+            Assert.Contains("/sitemap.xml", robotsBody, StringComparison.Ordinal);
 
-        var sitemapResponse = await Http.GetAsync("/sitemap.xml");
-        Assert.AreEqual(HttpStatusCode.OK, sitemapResponse.StatusCode);
-        Assert.AreEqual("application/xml", sitemapResponse.Content.Headers.ContentType?.MediaType);
-        var xml = await sitemapResponse.Content.ReadAsStringAsync();
-        var doc = XDocument.Parse(xml);
-        var locs = doc.Descendants(SitemapNs + "loc").Select(e => e.Value).ToList();
+            var sitemapResponse = await Http.GetAsync("/sitemap.xml");
+            Assert.AreEqual(HttpStatusCode.OK, sitemapResponse.StatusCode);
+            Assert.AreEqual("application/xml", sitemapResponse.Content.Headers.ContentType?.MediaType);
+            var xml = await sitemapResponse.Content.ReadAsStringAsync();
+            var doc = XDocument.Parse(xml);
+            var locs = doc.Descendants(SitemapNs + "loc").Select(e => e.Value).ToList();
 
-        Assert.IsTrue(locs.Any(u => u.EndsWith("/", StringComparison.Ordinal)), "Root URL missing from sitemap.");
-        Assert.IsTrue(locs.Any(u => u.EndsWith("/Documents/Index", StringComparison.Ordinal)), "/Documents/Index missing from sitemap.");
-        Assert.IsTrue(locs.Any(u => u.EndsWith("/Install/Download-AnduinOS.html", StringComparison.Ordinal)), "Active document missing from sitemap.");
-        Assert.IsFalse(locs.Any(u => u.Contains("Deleted-Doc", StringComparison.Ordinal)), "Soft-deleted document must not appear in sitemap.");
-        Assert.Contains("<lastmod>2026-12-05</lastmod>", xml, StringComparison.Ordinal);
+            Assert.IsTrue(locs.Any(u => u.EndsWith("/", StringComparison.Ordinal)), "Root URL missing from sitemap.");
+            Assert.IsTrue(locs.Any(u => u.EndsWith("/Documents/Index", StringComparison.Ordinal)), "/Documents/Index missing from sitemap.");
+            Assert.IsTrue(locs.Any(u => u.EndsWith($"/Install/{activeSlug}.html", StringComparison.Ordinal)), "Active document missing from sitemap.");
+            Assert.IsFalse(locs.Any(u => u.Contains(deletedSlug, StringComparison.Ordinal)), "Soft-deleted document must not appear in sitemap.");
+            Assert.Contains("<lastmod>2026-12-05</lastmod>", xml, StringComparison.Ordinal);
+
+            var llmsResponse = await Http.GetAsync("/llms.txt");
+            Assert.AreEqual(HttpStatusCode.OK, llmsResponse.StatusCode);
+            Assert.AreEqual("text/plain", llmsResponse.Content.Headers.ContentType?.MediaType);
+            var llmsBody = await llmsResponse.Content.ReadAsStringAsync();
+            Assert.Contains("## Install", llmsBody, StringComparison.Ordinal);
+            Assert.Contains($"[Download AnduinOS]({Http.BaseAddress}Install/{activeSlug}.html): Official ISO download and verification guide for AnduinOS.", llmsBody, StringComparison.Ordinal);
+            Assert.DoesNotContain(deletedSlug, llmsBody, StringComparison.Ordinal);
+        }
+        finally
+        {
+            using var scope = Server!.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<DocsViewerDbContext>();
+            var toRemove = db.Documents.Where(d => d.Id == activeId || d.Id == deletedId).ToList();
+            db.Documents.RemoveRange(toRemove);
+            await db.SaveChangesAsync();
+        }
+    }
+
+    [TestMethod]
+    public async Task ActiveHomePageDocumentRedirectsToRootAndIsDeduplicatedInSitemapAndLlmsTxt()
+    {
+        var repoPath = Path.Combine(GetService<StorageRootPathProvider>().GetStorageRootPath(), "repo");
+        var docsDir = Path.Combine(repoPath, "Docs");
+        Directory.CreateDirectory(docsDir);
+        var ymlPath = Path.Combine(repoPath, "properdocs.yml");
+        var readmePath = Path.Combine(docsDir, "README.md");
+        var hadYml = File.Exists(ymlPath);
+        var prevYml = hadYml ? await File.ReadAllTextAsync(ymlPath) : null;
+        var hadReadme = File.Exists(readmePath);
+        var prevReadme = hadReadme ? await File.ReadAllTextAsync(readmePath) : null;
+
+        await File.WriteAllTextAsync(ymlPath, "docs_dir: Docs\nnav:\n  - Documentation: README.md\n");
+        await File.WriteAllTextAsync(readmePath, "# Welcome\n\nOfficial project documentation portal.");
+
+        int seededHomeId;
+        using (var scope = Server!.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<DocsViewerDbContext>();
+            var existing = db.Documents.FirstOrDefault(d => d.FilePath.ToLower() == "readme.md");
+            if (existing != null)
+            {
+                db.Documents.Remove(existing);
+                await db.SaveChangesAsync();
+            }
+
+            var homeDoc = new Document
+            {
+                Title = "Documentation",
+                Category = "root",
+                FilePath = "README.md",
+                Content = "# Welcome\n\nOfficial project documentation portal.",
+                MetaDescription = "Official project documentation portal for users and developers.",
+                SourceCulture = "en-US",
+                FileLastModified = new DateTime(2026, 12, 7, 10, 0, 0, DateTimeKind.Utc),
+                IsDeleted = false
+            };
+            db.Documents.Add(homeDoc);
+            await db.SaveChangesAsync();
+            seededHomeId = homeDoc.Id;
+        }
+
+        try
+        {
+            var readmeHtmlResponse = await Http.GetAsync("/README.html");
+            Assert.AreEqual(HttpStatusCode.MovedPermanently, readmeHtmlResponse.StatusCode);
+            Assert.AreEqual("/", readmeHtmlResponse.Headers.Location?.OriginalString);
+
+            var readmeMdResponse = await Http.GetAsync("/README.md");
+            Assert.AreEqual(HttpStatusCode.MovedPermanently, readmeMdResponse.StatusCode);
+            Assert.AreEqual("/", readmeMdResponse.Headers.Location?.OriginalString);
+
+            var indexHtmlResponse = await Http.GetAsync("/index.html");
+            Assert.AreEqual(HttpStatusCode.MovedPermanently, indexHtmlResponse.StatusCode);
+            Assert.AreEqual("/", indexHtmlResponse.Headers.Location?.OriginalString);
+
+            var homeResponse = await Http.GetAsync("/");
+            Assert.AreEqual(HttpStatusCode.OK, homeResponse.StatusCode);
+            Assert.IsNotNull(homeResponse.Content.Headers.LastModified, "Public homepage should emit Last-Modified header.");
+            var homeHtml = await homeResponse.Content.ReadAsStringAsync();
+            Assert.Contains("<title>Documentation | ", homeHtml, StringComparison.Ordinal);
+            Assert.DoesNotContain("<title>Home | ", homeHtml, StringComparison.Ordinal);
+            Assert.Contains("property=\"og:site_name\"", homeHtml, StringComparison.Ordinal);
+            Assert.Contains("property=\"og:image\"", homeHtml, StringComparison.Ordinal);
+            Assert.Contains("name=\"twitter:card\"", homeHtml, StringComparison.Ordinal);
+
+            var sitemapXml = await Http.GetStringAsync("/sitemap.xml");
+            var sitemapDoc = XDocument.Parse(sitemapXml);
+            var urlElements = sitemapDoc.Descendants(SitemapNs + "url").ToList();
+            var rootUrl = urlElements.Single(u => u.Element(SitemapNs + "loc")!.Value == $"{Http.BaseAddress}");
+            Assert.AreEqual("2026-12-07", rootUrl.Element(SitemapNs + "lastmod")?.Value);
+            Assert.IsFalse(
+                urlElements.Any(u => u.Element(SitemapNs + "loc")!.Value.EndsWith("/README.html", StringComparison.OrdinalIgnoreCase)),
+                "Active home page document should not be duplicated as /README.html in sitemap.xml.");
+
+            var llmsBody = await Http.GetStringAsync("/llms.txt");
+            Assert.Contains("> Official project documentation portal for users and developers.", llmsBody, StringComparison.Ordinal);
+            Assert.DoesNotContain("/README.html", llmsBody, StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            if (hadYml) await File.WriteAllTextAsync(ymlPath, prevYml!);
+            else if (File.Exists(ymlPath)) File.Delete(ymlPath);
+
+            if (hadReadme) await File.WriteAllTextAsync(readmePath, prevReadme!);
+            else if (File.Exists(readmePath)) File.Delete(readmePath);
+
+            using var scope = Server!.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<DocsViewerDbContext>();
+            var doc = await db.Documents.FindAsync(seededHomeId);
+            if (doc != null)
+            {
+                db.Documents.Remove(doc);
+                await db.SaveChangesAsync();
+            }
+        }
     }
 
     [TestMethod]
@@ -153,7 +283,7 @@ public partial class SeoControllerTests : TestBase
     }
 
     [TestMethod]
-    public async Task RequireLoginToReadModeDisallowsRobotsHidesSitemapAndOmitsJsonLd()
+    public async Task RequireLoginToReadModeDisallowsRobotsHidesSitemapAndLlmsTxtAndOmitsJsonLd()
     {
         var slug = $"private-doc-{Guid.NewGuid():N}";
         int seededDocId;
@@ -189,18 +319,23 @@ public partial class SeoControllerTests : TestBase
             var sitemapResponse = await Http.GetAsync("/sitemap.xml");
             Assert.AreEqual(HttpStatusCode.NotFound, sitemapResponse.StatusCode);
 
-            // Even after signing in, private DocsViewer sites must not emit search-engine JSON-LD
+            var llmsResponse = await Http.GetAsync("/llms.txt");
+            Assert.AreEqual(HttpStatusCode.NotFound, llmsResponse.StatusCode);
+
+            // Even after signing in, private DocsViewer sites must not emit search-engine JSON-LD or social meta
             await RegisterAndLoginAsync();
 
             var detailResponse = await Http.GetAsync($"/Internal/{slug}.html");
             Assert.AreEqual(HttpStatusCode.OK, detailResponse.StatusCode);
             var detailHtml = await detailResponse.Content.ReadAsStringAsync();
             Assert.DoesNotContain("application/ld+json", detailHtml, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("property=\"og:title\"", detailHtml, StringComparison.OrdinalIgnoreCase);
 
             var homeResponse = await Http.GetAsync("/");
             Assert.AreEqual(HttpStatusCode.OK, homeResponse.StatusCode);
             var homeHtml = await homeResponse.Content.ReadAsStringAsync();
             Assert.DoesNotContain("application/ld+json", homeHtml, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("property=\"og:title\"", homeHtml, StringComparison.OrdinalIgnoreCase);
         }
         finally
         {
