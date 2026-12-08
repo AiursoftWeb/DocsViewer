@@ -26,8 +26,8 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Aiursoft.Canon.ScheduledTasks" Version="10.0.19" />
-    <PackageReference Include="Aiursoft.Dotlang.AspNetTranslate" Version="10.0.106" />
-    <PackageReference Include="Aiursoft.GitRunner" Version="10.0.47" />
+    <PackageReference Include="Aiursoft.Dotlang.AspNetTranslate" Version="10.0.107" />
+    <PackageReference Include="Aiursoft.GitRunner" Version="10.0.48" />
     <PackageReference Include="HtmlSanitizer" Version="11.0.26" />
     <PackageReference Include="Markdig" Version="1.6.0" />
     <PackageReference Include="YamlDotNet" Version="18.1.1" />
