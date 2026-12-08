@@ -18,7 +18,10 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="No properdocs.yml found, or the first document could not be located. Please check your repository configuration." xml:space="preserve">
+      <data name="Documentation" xml:space="preserve">
+    <value>Documentação</value>
+  </data>
+  <data name="No properdocs.yml found, or the first document could not be located. Please check your repository configuration." xml:space="preserve">
     <value>Nenhum properdocs.yml encontrado, ou o primeiro documento não pôde ser localizado. Por favor, verifique a configuração do seu repositório.</value>
   </data>
 
