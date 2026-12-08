@@ -101,4 +101,48 @@ public class SeoMetadataExtractorTests
         Assert.IsLessThanOrEqualTo(160, result.Length);
         Assert.IsTrue(result.EndsWith('…'));
     }
+
+    [TestMethod]
+    public void ExtractFirstImageUrlFromHtml_SkipsSvgAndDataUriAndResolvesRelativeRasterImage()
+    {
+        const string html = """
+                            <p><img src="data:image/png;base64,AAAA" alt="inline" /></p>
+                            <p><img src="/download/doc-images/logo.svg?v=1" alt="vector" /></p>
+                            <p><img class="img-fluid" src="/download/doc-images/screenshot.png" alt="screenshot" /></p>
+                            """;
+
+        var image = SeoMetadataExtractor.ExtractFirstImageUrlFromHtml(html, "https://docs.anduinos.com");
+
+        Assert.AreEqual("https://docs.anduinos.com/download/doc-images/screenshot.png", image);
+    }
+
+    [TestMethod]
+    public void BuildSocialMeta_UsesLargeImageForDocScreenshotAndSummaryForLogoFallback()
+    {
+        var withScreenshot = SeoMetadataExtractor.BuildSocialMeta(
+            type: "article",
+            title: "Install Guide",
+            description: "Guide description",
+            url: "https://docs.anduinos.com/Install/Guide.html",
+            siteName: "AnduinOS Docs",
+            renderedHtml: "<p><img src=\"/download/doc-images/step1.png\" /></p>",
+            configuredLogoUrl: "/download/project-logo/logo.png",
+            baseUrl: "https://docs.anduinos.com");
+
+        Assert.AreEqual("summary_large_image", withScreenshot.TwitterCard);
+        Assert.AreEqual("https://docs.anduinos.com/download/doc-images/step1.png", withScreenshot.ImageUrl);
+
+        var svgLogoFallback = SeoMetadataExtractor.BuildSocialMeta(
+            type: "website",
+            title: "AnduinOS Docs",
+            description: "Docs home",
+            url: "https://docs.anduinos.com/",
+            siteName: "AnduinOS Docs",
+            renderedHtml: "<p>Text only</p>",
+            configuredLogoUrl: "/logo.svg",
+            baseUrl: "https://docs.anduinos.com");
+
+        Assert.AreEqual("summary", svgLogoFallback.TwitterCard);
+        Assert.AreEqual("https://docs.anduinos.com/apple-touch-icon.png", svgLogoFallback.ImageUrl);
+    }
 }

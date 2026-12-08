@@ -1,6 +1,7 @@
 using System.Net;
-using Markdig;
 using System.Text.RegularExpressions;
+using Aiursoft.DocsViewer.Models;
+using Markdig;
 
 namespace Aiursoft.DocsViewer.Services;
 
@@ -31,6 +32,29 @@ public static partial class SeoMetadataExtractor
         return string.IsNullOrWhiteSpace(host) ? "https://localhost" : $"{scheme}://{host}";
     }
 
+    public static string NormalizeRelativePath(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return string.Empty;
+        }
+
+        return path.Replace('\\', '/').Trim('/');
+    }
+
+    public static bool IsSameRelativePath(string? left, string? right)
+    {
+        if (string.IsNullOrWhiteSpace(left) || string.IsNullOrWhiteSpace(right))
+        {
+            return false;
+        }
+
+        return string.Equals(
+            NormalizeRelativePath(left),
+            NormalizeRelativePath(right),
+            StringComparison.OrdinalIgnoreCase);
+    }
+
     public static string GetCanonicalHtmlRelativePath(string filePath)
     {
         var normalized = filePath.Replace('\\', '/').TrimStart('/');
@@ -55,6 +79,131 @@ public static partial class SeoMetadataExtractor
                 .Replace('\\', '/')
                 .Split('/', StringSplitOptions.RemoveEmptyEntries)
                 .Select(Uri.EscapeDataString));
+    }
+
+    /// <summary>
+    /// Extracts the first raster image URL from rendered HTML suitable for OpenGraph/Twitter cards
+    /// (skips inline data URIs and SVG files, which social crawlers generally ignore).
+    /// </summary>
+    public static string? ExtractFirstImageUrlFromHtml(string? html, string baseUrl)
+    {
+        if (string.IsNullOrWhiteSpace(html))
+        {
+            return null;
+        }
+
+        foreach (Match match in ImgSrcRegex().Matches(html))
+        {
+            var rawSrc = WebUtility.HtmlDecode(match.Groups[1].Value).Trim();
+            if (!IsRasterImageUrl(rawSrc))
+            {
+                continue;
+            }
+
+            var resolved = ResolveAbsoluteUrl(rawSrc, baseUrl);
+            if (!string.IsNullOrWhiteSpace(resolved))
+            {
+                return resolved;
+            }
+        }
+
+        return null;
+    }
+
+    public static bool IsRasterImageUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return false;
+        }
+
+        var trimmed = url.Trim();
+        if (trimmed.StartsWith("data:", StringComparison.OrdinalIgnoreCase) ||
+            trimmed.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        var pathPart = trimmed;
+        var queryIndex = pathPart.IndexOfAny(['?', '#']);
+        if (queryIndex >= 0)
+        {
+            pathPart = pathPart[..queryIndex];
+        }
+
+        return !pathPart.EndsWith(".svg", StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static string? ResolveAbsoluteUrl(string? url, string baseUrl)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return null;
+        }
+
+        var trimmed = url.Trim();
+        if (trimmed.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            trimmed.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            return trimmed;
+        }
+
+        var normalizedBase = baseUrl.TrimEnd('/');
+        if (trimmed.StartsWith("//", StringComparison.Ordinal))
+        {
+            var schemePrefix = normalizedBase.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                ? "http:"
+                : "https:";
+            return schemePrefix + trimmed;
+        }
+
+        if (trimmed.StartsWith('/'))
+        {
+            return normalizedBase + trimmed;
+        }
+
+        return $"{normalizedBase}/{trimmed}";
+    }
+
+    public static SocialMetaViewModel BuildSocialMeta(
+        string type,
+        string title,
+        string? description,
+        string url,
+        string? siteName,
+        string? renderedHtml,
+        string? configuredLogoUrl,
+        string baseUrl)
+    {
+        var contentImage = ExtractFirstImageUrlFromHtml(renderedHtml, baseUrl);
+        if (!string.IsNullOrWhiteSpace(contentImage))
+        {
+            return new SocialMetaViewModel
+            {
+                Type = type,
+                Title = title,
+                Description = description,
+                Url = url,
+                SiteName = siteName,
+                ImageUrl = contentImage,
+                TwitterCard = "summary_large_image"
+            };
+        }
+
+        var fallbackImage = IsRasterImageUrl(configuredLogoUrl)
+            ? ResolveAbsoluteUrl(configuredLogoUrl, baseUrl)
+            : $"{baseUrl.TrimEnd('/')}/apple-touch-icon.png";
+
+        return new SocialMetaViewModel
+        {
+            Type = type,
+            Title = title,
+            Description = description,
+            Url = url,
+            SiteName = siteName,
+            ImageUrl = fallbackImage,
+            TwitterCard = "summary"
+        };
     }
 
     public static string ExtractDescriptionFromHtml(string? html, int maxLength = DefaultMaxDescriptionLength)
@@ -179,6 +328,9 @@ public static partial class SeoMetadataExtractor
         var decoded = WebUtility.HtmlDecode(stripped);
         return WhitespaceRegex().Replace(decoded, " ").Trim();
     }
+
+    [GeneratedRegex(@"<img\b[^>]*?\bsrc\s*=\s*[""']([^""']+)[""']", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex ImgSrcRegex();
 
     [GeneratedRegex(@"<(script|style|pre|h1)\b[^>]*>.*?</\1>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
     private static partial Regex ScriptStylePreH1Regex();

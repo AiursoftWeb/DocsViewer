@@ -1,19 +1,8 @@
 @model Aiursoft.DocsViewer.Models.DocumentsViewModels.IndexViewModel
 
 @* ReSharper disable once Razor.SectionNotResolved *@
-@section styles {
-    @if (Model.NoIndex)
-    {
-        <meta name="robots" content="noindex, follow" />
-    }
-    @if (!string.IsNullOrWhiteSpace(Model.MetaDescription))
-    {
-        <meta name="description" content="@Model.MetaDescription" />
-    }
-    @if (!string.IsNullOrWhiteSpace(Model.CanonicalUrl))
-    {
-        <link rel="canonical" href="@Model.CanonicalUrl" />
-    }
+@section head {
+    <partial name="_SocialMeta" model="Model.SocialMeta" />
 }
 
 <div class="container-fluid mt-3">

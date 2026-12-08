@@ -1,18 +1,10 @@
 @model Aiursoft.DocsViewer.Models.HomeViewModels.IndexViewModel
 @* ReSharper disable once Razor.SectionNotResolved *@
+@section head {
+    <partial name="_SocialMeta" model="Model.SocialMeta" />
+}
+@* ReSharper disable once Razor.SectionNotResolved *@
 @section styles {
-    @if (!string.IsNullOrWhiteSpace(Model.MetaDescription))
-    {
-        <meta name="description" content="@Model.MetaDescription" />
-        <meta property="og:description" content="@Model.MetaDescription" />
-    }
-    @if (!string.IsNullOrWhiteSpace(Model.CanonicalUrl))
-    {
-        <link rel="canonical" href="@Model.CanonicalUrl" />
-        <meta property="og:url" content="@Model.CanonicalUrl" />
-    }
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="@Model.PageTitle" />
     <link rel="stylesheet" href="~/styles/markdown-reader.css" asp-append-version="true" />
 }
 
@@ -31,14 +23,6 @@
                             <div class="card-body markdown-content">
                                 @Html.Raw(Model.ReadmeHtml)
                             </div>
-                            @if (Model.DocumentId.HasValue)
-                            {
-                                <div class="card-footer text-end">
-                                    <a href="/Documents/DetailById/@Model.DocumentId.Value" class="btn btn-outline-primary btn-sm">
-                                        <i class="lucide lucide-book-open"></i> Read full document
-                                    </a>
-                                </div>
-                            }
                         </div>
                     </div>
 

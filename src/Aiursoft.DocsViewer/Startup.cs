@@ -135,6 +135,8 @@ public class Startup : IWebStartup
             var sanitizer = new HtmlSanitizer();
             sanitizer.AllowedTags.Add("br");
             sanitizer.AllowedAttributes.Add("class");
+            sanitizer.AllowedAttributes.Add("loading");
+            sanitizer.AllowedAttributes.Add("decoding");
             return sanitizer;
         });
 

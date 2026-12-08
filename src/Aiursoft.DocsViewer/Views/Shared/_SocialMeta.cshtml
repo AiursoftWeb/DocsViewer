@@ -1,0 +1,32 @@
+@model Aiursoft.DocsViewer.Models.SocialMetaViewModel?
+@if (Model != null)
+{
+    <meta property="og:type" content="@Model.Type" />
+    <meta property="og:title" content="@Model.Title" />
+    @if (!string.IsNullOrWhiteSpace(Model.SiteName))
+    {
+        <meta property="og:site_name" content="@Model.SiteName" />
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <meta property="og:description" content="@Model.Description" />
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.Url))
+    {
+        <meta property="og:url" content="@Model.Url" />
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        <meta property="og:image" content="@Model.ImageUrl" />
+    }
+    <meta name="twitter:card" content="@Model.TwitterCard" />
+    <meta name="twitter:title" content="@Model.Title" />
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <meta name="twitter:description" content="@Model.Description" />
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+    {
+        <meta name="twitter:image" content="@Model.ImageUrl" />
+    }
+}

@@ -1,6 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Aiursoft.DocsViewer.Authorization;
 using Aiursoft.DocsViewer.Configuration;
 using Aiursoft.DocsViewer.Entities;
+using Aiursoft.DocsViewer.Models;
 using Aiursoft.DocsViewer.Models.DocumentsViewModels;
 using Aiursoft.DocsViewer.Services;
 using Aiursoft.DocsViewer.Services.BackgroundJobs;
@@ -11,7 +14,6 @@ using Aiursoft.WebTools.Attributes;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.Localization;
 
 namespace Aiursoft.DocsViewer.Controllers;
@@ -22,6 +24,7 @@ public class DocumentsController(
     DocsViewerDbContext db,
     UserManager<User> userManager,
     StorageRootPathProvider storageRootPathProvider,
+    StorageService storageService,
     GlobalSettingsService globalSettingsService,
     DocumentLocalizationService documentLocalization,
     DocumentEmbeddingCache embeddingCache,
@@ -68,6 +71,42 @@ public class DocumentsController(
             ? $"{displayName}: {string.Join(", ", sampleTitles)}"
             : displayName;
         var metaDescription = SeoMetadataExtractor.TruncateAtWordBoundary(rawDescription);
+        var requireLoginToRead = await globalSettingsService.GetBoolSettingAsync(SettingsMap.RequireLoginToRead);
+        var noIndex = !string.IsNullOrEmpty(sortBy);
+
+        UiStackSeoViewModel? seo = null;
+        SocialMetaViewModel? socialMeta = null;
+        if (!requireLoginToRead)
+        {
+            var projectName = await globalSettingsService.GetSettingValueAsync(SettingsMap.ProjectName);
+            var logoPath = await globalSettingsService.GetSettingValueAsync(SettingsMap.ProjectLogo);
+            var logoUrl = !string.IsNullOrWhiteSpace(logoPath)
+                ? storageService.RelativePathToInternetUrl(logoPath, HttpContext)
+                : null;
+
+            seo = new UiStackSeoViewModel
+            {
+                Description = metaDescription,
+                CanonicalUrl = canonicalUrl,
+                Robots = noIndex ? "noindex, follow" : null
+            };
+            socialMeta = SeoMetadataExtractor.BuildSocialMeta(
+                type: "website",
+                title: displayName,
+                description: metaDescription,
+                url: canonicalUrl,
+                siteName: projectName,
+                renderedHtml: null,
+                configuredLogoUrl: logoUrl,
+                baseUrl: baseUrl);
+        }
+        else if (noIndex)
+        {
+            seo = new UiStackSeoViewModel
+            {
+                Robots = "noindex, follow"
+            };
+        }
 
         return this.StackView(new IndexViewModel
         {
@@ -81,9 +120,8 @@ public class DocumentsController(
             LikeCounts = await LoadLikeCountsAsync(documents),
             LocalizedTitles = localizedTitles,
             LocalizedContents = localizedContents,
-            MetaDescription = metaDescription,
-            CanonicalUrl = canonicalUrl,
-            NoIndex = !string.IsNullOrEmpty(sortBy)
+            Seo = seo,
+            SocialMeta = socialMeta
         });
     }
 
@@ -191,6 +229,14 @@ public class DocumentsController(
         if (doc == null)
             return NotFound();
 
+        var repoPath = Path.Combine(storageRootPathProvider.GetStorageRootPath(), "repo");
+        var navConfig = await navConfigParser.ParseAsync(repoPath);
+        var activeHomePagePath = navConfig?.GetExistingHomePageRelativePath(repoPath);
+        if (activeHomePagePath != null && SeoMetadataExtractor.IsSameRelativePath(doc.FilePath, activeHomePagePath))
+        {
+            return Redirect("/");
+        }
+
         var canonicalPath = SeoMetadataExtractor.GetCanonicalHtmlRelativePath(doc.FilePath);
         return Redirect($"/{SeoMetadataExtractor.GetEscapedRelativeUrlPath(canonicalPath)}");
     }
@@ -200,26 +246,48 @@ public class DocumentsController(
         if (string.IsNullOrWhiteSpace(path))
             return NotFound();
 
-        // Support both .md (MkDocs-style) and .html links
+        var trimmedPath = SeoMetadataExtractor.NormalizeRelativePath(path);
+        if (string.IsNullOrWhiteSpace(trimmedPath))
+            return NotFound();
+
+        // Support .md (MkDocs-style), .html, and extensionless document paths (redirecting non-canonical forms to .html)
         string mdPath;
-        if (path.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
+        if (trimmedPath.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
         {
-            mdPath = path;
+            mdPath = trimmedPath;
         }
-        else if (path.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
+        else if (trimmedPath.EndsWith(".html", StringComparison.OrdinalIgnoreCase))
         {
-            mdPath = path[..^5] + ".md";
+            mdPath = trimmedPath[..^5] + ".md";
+        }
+        else if (!Path.HasExtension(trimmedPath))
+        {
+            mdPath = trimmedPath + ".md";
         }
         else
         {
             return NotFound();
         }
-        var searchPath = mdPath.Replace('\\', '/').ToLowerInvariant();
+
+        var searchPath = mdPath.ToLowerInvariant();
         var doc = await db.Documents.FirstOrDefaultAsync(d => d.FilePath.ToLower() == searchPath);
-        
+
         if (doc == null)
         {
+            if (string.Equals(trimmedPath, "index.html", StringComparison.OrdinalIgnoreCase))
+            {
+                return RedirectPermanent("/");
+            }
+
             return NotFound();
+        }
+
+        var repoPath = Path.Combine(storageRootPathProvider.GetStorageRootPath(), "repo");
+        var navConfig = await navConfigParser.ParseAsync(repoPath);
+        var activeHomePagePath = navConfig?.GetExistingHomePageRelativePath(repoPath);
+        if (activeHomePagePath != null && SeoMetadataExtractor.IsSameRelativePath(doc.FilePath, activeHomePagePath))
+        {
+            return RedirectPermanent("/");
         }
 
         var canonicalRelativePath = SeoMetadataExtractor.GetCanonicalHtmlRelativePath(doc.FilePath);
@@ -267,7 +335,7 @@ public class DocumentsController(
 
         var markdown = localized?.LocalizedContent ?? doc.Content;
         var title = localized?.LocalizedTitle ?? doc.Title;
-        
+
         var html = renderer.RenderHtml(markdown);
 
         var repoUrl = SyncDocsRepoJob.RedactUrlCredentials(
@@ -275,12 +343,10 @@ public class DocumentsController(
         var repoWebUrl = repoUrl.EndsWith(".git", StringComparison.OrdinalIgnoreCase)
             ? repoUrl[..^4]
             : repoUrl;
-        
-        var repoPath = Path.Combine(storageRootPathProvider.GetStorageRootPath(), "repo");
-        var navConfig = await navConfigParser.ParseAsync(repoPath);
+
         var docsDir = navConfig?.DocsDir ?? "Docs";
         var docsRootPrefix = $"{docsDir}/";
-        
+
         string? gitHubEditUrl = null;
         string? gitHubHistoryUrl = null;
         if (!string.IsNullOrWhiteSpace(repoUrl))
@@ -314,11 +380,16 @@ public class DocumentsController(
         var requireLoginToRead = await globalSettingsService.GetBoolSettingAsync(SettingsMap.RequireLoginToRead);
 
         UiStackSeoViewModel? seo = null;
+        SocialMetaViewModel? socialMeta = null;
         if (!requireLoginToRead)
         {
             var projectName = await globalSettingsService.GetSettingValueAsync(SettingsMap.ProjectName);
             var brandName = await globalSettingsService.GetSettingValueAsync(SettingsMap.BrandName);
             var brandHomeUrl = await globalSettingsService.GetSettingValueAsync(SettingsMap.BrandHomeUrl);
+            var logoPath = await globalSettingsService.GetSettingValueAsync(SettingsMap.ProjectLogo);
+            var logoUrl = !string.IsNullOrWhiteSpace(logoPath)
+                ? storageService.RelativePathToInternetUrl(logoPath, HttpContext)
+                : null;
             var effectiveLanguage = localized != null
                 ? currentCulture
                 : !string.IsNullOrWhiteSpace(doc.SourceCulture)
@@ -328,8 +399,15 @@ public class DocumentsController(
                 ? localized.LastLocalizedAt
                 : doc.FileLastModified;
 
+            if (dateModified > DateTime.MinValue)
+            {
+                Response.Headers.LastModified = dateModified.ToUniversalTime().ToString("R", CultureInfo.InvariantCulture);
+            }
+
             seo = new UiStackSeoViewModel
             {
+                Description = metaDescription,
+                CanonicalUrl = canonicalUrl,
                 JsonLdScripts =
                 [
                     DocsStructuredDataBuilder.BuildTechArticleJsonLd(new TechArticleStructuredData
@@ -355,6 +433,16 @@ public class DocumentsController(
                         canonicalUrl: canonicalUrl)
                 ]
             };
+
+            socialMeta = SeoMetadataExtractor.BuildSocialMeta(
+                type: "article",
+                title: title,
+                description: metaDescription,
+                url: canonicalUrl,
+                siteName: projectName,
+                renderedHtml: html,
+                configuredLogoUrl: logoUrl,
+                baseUrl: baseUrl);
         }
 
         return this.StackView(new DetailViewModel
@@ -376,9 +464,8 @@ public class DocumentsController(
             SourceLanguageName = sourceLanguageName,
             ShowSimilarDocumentsButton = embeddingCache.Count > 0 && embeddingCache.Count >= await db.Documents.CountAsync(),
             Contributors = contributors,
-            MetaDescription = metaDescription,
-            CanonicalUrl = canonicalUrl,
-            Seo = seo
+            Seo = seo,
+            SocialMeta = socialMeta
         });
     }
 
@@ -412,7 +499,11 @@ public class DocumentsController(
             SimilarDocuments = documents,
             LikeCounts = await LoadLikeCountsAsync(documents),
             LocalizedTitles = localizedTitles,
-            LocalizedContents = localizedContents
+            LocalizedContents = localizedContents,
+            Seo = new UiStackSeoViewModel
+            {
+                Robots = "noindex, follow"
+            }
         });
     }
 
@@ -437,7 +528,11 @@ public class DocumentsController(
                 TotalCount = 0,
                 LikeCounts = [],
                 LocalizedTitles = [],
-                LocalizedContents = []
+                LocalizedContents = [],
+                Seo = new UiStackSeoViewModel
+                {
+                    Robots = "noindex, follow"
+                }
             });
         }
 
@@ -464,7 +559,11 @@ public class DocumentsController(
             UsedAi = usedAi,
             LikeCounts = await LoadLikeCountsAsync(results),
             LocalizedTitles = localizedTitles,
-            LocalizedContents = localizedContents
+            LocalizedContents = localizedContents,
+            Seo = new UiStackSeoViewModel
+            {
+                Robots = "noindex, follow"
+            }
         });
     }
 }
