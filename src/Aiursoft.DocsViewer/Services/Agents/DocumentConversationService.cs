@@ -314,7 +314,7 @@ public sealed class DocumentConversationService : IDisposable
         }
 
         var singleLine = Regex.Replace(firstUserMessage.Trim(), @"\s+", " ", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
-        return singleLine.Length <= 48 ? singleLine : $"{singleLine[..47].TrimEnd()}…";
+        return singleLine.Length <= 48 ? singleLine : $"{singleLine[..47].TrimEnd()}\u2026";
     }
 
     private async Task ExecuteAsync(Conversation conversation, long generation, TurnRequest request, Run run)
@@ -337,10 +337,11 @@ public sealed class DocumentConversationService : IDisposable
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(conversation.Culture);
 
                 CurrentDocumentContext? currentDocument = null;
-                if (!string.IsNullOrEmpty(request.CurrentDocumentPath))
+                string? docsRepositoryUrl = null;
+                var contextProvider = scope.ServiceProvider.GetService<CurrentDocumentContextProvider>();
+                if (contextProvider is not null)
                 {
-                    var contextProvider = scope.ServiceProvider.GetService<CurrentDocumentContextProvider>();
-                    if (contextProvider is not null)
+                    if (!string.IsNullOrEmpty(request.CurrentDocumentPath))
                     {
                         currentDocument = await contextProvider.BuildContextAsync(
                             request.CurrentDocumentPath,
@@ -349,12 +350,16 @@ public sealed class DocumentConversationService : IDisposable
                             request.PreviousDocumentPath,
                             run.Cancellation.Token);
                     }
+
+                    docsRepositoryUrl = currentDocument?.DocsRepositoryUrl
+                        ?? (await contextProvider.ResolveRepositoryLinksAsync(null, run.Cancellation.Token)).RepositoryWebUrl;
                 }
 
                 var turnContext = new DocumentTurnContext(
                     request.PriorCitations,
                     currentDocument,
-                    request.SwitchedPage);
+                    request.SwitchedPage,
+                    docsRepositoryUrl);
 
                 var turn = await scope.ServiceProvider.GetRequiredService<IDocumentTurnExecutor>().ExecuteTurnAsync(
                     request.Message,

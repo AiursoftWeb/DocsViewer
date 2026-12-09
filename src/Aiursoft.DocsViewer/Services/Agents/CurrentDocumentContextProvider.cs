@@ -1,5 +1,7 @@
 using System.Text;
+using Aiursoft.DocsViewer.Configuration;
 using Aiursoft.DocsViewer.Entities;
+using Aiursoft.DocsViewer.Services.FileStorage;
 using Aiursoft.Scanner.Abstractions;
 using Markdig;
 using Markdig.Syntax;
@@ -15,14 +17,17 @@ public sealed record CurrentDocumentContext(
     IReadOnlyList<string> OutlineHeadings,
     string Excerpt,
     bool SwitchedFromPreviousPage = false,
-    string? PreviousPagePath = null);
+    string? PreviousPagePath = null,
+    string? DocsRepositoryUrl = null,
+    string? EditUrl = null);
 
 public sealed record DocumentTurnContext(
     IReadOnlyList<DocumentCitation>? PriorCitations = null,
     CurrentDocumentContext? CurrentDocument = null,
-    bool SwitchedDocumentPage = false);
+    bool SwitchedDocumentPage = false,
+    string? DocsRepositoryUrl = null);
 
-public sealed class CurrentDocumentContextProvider(DocsViewerDbContext db) : IScopedDependency
+public sealed class CurrentDocumentContextProvider : IScopedDependency
 {
     public const int MaxTotalPromptCharacters = 1200;
     public const int MaxHeadingCount = 16;
@@ -33,6 +38,29 @@ public sealed class CurrentDocumentContextProvider(DocsViewerDbContext db) : ISc
         .UseAdvancedExtensions()
         .DisableHtml()
         .Build();
+
+    private readonly DocsViewerDbContext db;
+    private readonly GlobalSettingsService? globalSettingsService;
+    private readonly StorageRootPathProvider? storageRootPathProvider;
+    private readonly NavConfigParser? navConfigParser;
+
+    public CurrentDocumentContextProvider(DocsViewerDbContext db)
+        : this(db, null, null, null)
+    {
+    }
+
+    [ActivatorUtilitiesConstructor]
+    public CurrentDocumentContextProvider(
+        DocsViewerDbContext db,
+        GlobalSettingsService? globalSettingsService,
+        StorageRootPathProvider? storageRootPathProvider,
+        NavConfigParser? navConfigParser)
+    {
+        this.db = db;
+        this.globalSettingsService = globalSettingsService;
+        this.storageRootPathProvider = storageRootPathProvider;
+        this.navConfigParser = navConfigParser;
+    }
 
     public static string? NormalizeDocumentPath(string? rawPath)
     {
@@ -50,6 +78,32 @@ public sealed class CurrentDocumentContextProvider(DocsViewerDbContext db) : ISc
         }
 
         return rejoined;
+    }
+
+    public async Task<DocumentRepositoryLinks> ResolveRepositoryLinksAsync(
+        string? documentFilePath = null,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var configuredRepoUrl = globalSettingsService is null
+            ? null
+            : await globalSettingsService.GetSettingValueAsync(SettingsMap.DocsRepoUrl);
+
+        NavConfig? navConfig = null;
+        if (storageRootPathProvider is not null && navConfigParser is not null)
+        {
+            var storageRoot = storageRootPathProvider.GetStorageRootPath();
+            if (!string.IsNullOrWhiteSpace(storageRoot))
+            {
+                var repoPath = Path.Combine(storageRoot, "repo");
+                if (Directory.Exists(repoPath))
+                {
+                    navConfig = await navConfigParser.ParseAsync(repoPath);
+                }
+            }
+        }
+
+        return NavConfig.ResolveRepositoryLinks(configuredRepoUrl, navConfig, documentFilePath);
     }
 
     public async Task<CurrentDocumentContext?> BuildContextAsync(
@@ -86,6 +140,9 @@ public sealed class CurrentDocumentContextProvider(DocsViewerDbContext db) : ISc
         var excerpt = SanitizeMultiline(
             SeoMetadataExtractor.ExtractDescriptionFromMarkdown(content, MaxExcerptLength),
             MaxExcerptLength);
+        var repoLinks = await ResolveRepositoryLinksAsync(doc.FilePath, cancellationToken);
+        var docsRepositoryUrl = SanitizeHttpUrl(repoLinks.RepositoryWebUrl, 240);
+        var editUrl = SanitizeHttpUrl(repoLinks.EditUrl, 320);
 
         return new CurrentDocumentContext(
             title,
@@ -94,7 +151,9 @@ public sealed class CurrentDocumentContextProvider(DocsViewerDbContext db) : ISc
             headings,
             excerpt,
             switchedFromPreviousPage,
-            SanitizeInline(previousPagePath, 200));
+            SanitizeInline(previousPagePath, 200),
+            docsRepositoryUrl,
+            editUrl);
     }
 
     public static string FormatBoundedPromptBlock(CurrentDocumentContext context)
@@ -119,10 +178,22 @@ public sealed class CurrentDocumentContextProvider(DocsViewerDbContext db) : ISc
             builder.Append("Category: ").AppendLine(context.Category);
         }
 
+        var safeRepoUrl = SanitizeHttpUrl(context.DocsRepositoryUrl, 240);
+        if (!string.IsNullOrWhiteSpace(safeRepoUrl))
+        {
+            builder.Append("Docs repository URL: ").AppendLine(safeRepoUrl);
+        }
+
+        var safeEditUrl = SanitizeHttpUrl(context.EditUrl, 320);
+        if (!string.IsNullOrWhiteSpace(safeEditUrl))
+        {
+            builder.Append("Edit on GitHub URL: ").AppendLine(safeEditUrl);
+        }
+
         if (context.OutlineHeadings.Count > 0)
         {
             builder.AppendLine("Outline (H2/H3):");
-            var outlineBudget = 480;
+            var outlineBudget = Math.Min(480, Math.Max(160, MaxTotalPromptCharacters - builder.Length - 200));
             foreach (var heading in context.OutlineHeadings)
             {
                 if (outlineBudget - heading.Length - 3 < 0) break;
@@ -138,7 +209,7 @@ public sealed class CurrentDocumentContextProvider(DocsViewerDbContext db) : ISc
             {
                 var clippedExcerpt = context.Excerpt.Length <= remaining
                     ? context.Excerpt
-                    : context.Excerpt[..(remaining - 1)].TrimEnd() + "…";
+                    : context.Excerpt[..(remaining - 1)].TrimEnd() + "\u2026";
                 builder.Append("Lead excerpt: ").AppendLine(clippedExcerpt);
             }
         }
@@ -146,7 +217,25 @@ public sealed class CurrentDocumentContextProvider(DocsViewerDbContext db) : ISc
         var formatted = builder.ToString().TrimEnd();
         return formatted.Length <= MaxTotalPromptCharacters
             ? formatted
-            : formatted[..(MaxTotalPromptCharacters - 1)].TrimEnd() + "…";
+            : formatted[..(MaxTotalPromptCharacters - 1)].TrimEnd() + "\u2026";
+    }
+
+    internal static string? SanitizeHttpUrl(string? value, int maxLength)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var trimmed = value.Trim();
+        if (trimmed.Length > maxLength ||
+            trimmed.Contains('\r') ||
+            trimmed.Contains('\n') ||
+            trimmed.Contains("---", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        return Uri.TryCreate(trimmed, UriKind.Absolute, out var uri) &&
+               uri.Scheme is "http" or "https"
+            ? trimmed
+            : null;
     }
 
     private static IReadOnlyList<string> ExtractOutlineHeadings(string? markdown)
@@ -196,17 +285,17 @@ public sealed class CurrentDocumentContextProvider(DocsViewerDbContext db) : ISc
         var flattened = value
             .Replace('\r', ' ')
             .Replace('\n', ' ')
-            .Replace("---", "—", StringComparison.Ordinal)
+            .Replace("---", "\u2014", StringComparison.Ordinal)
             .Trim();
-        return flattened.Length <= maxLength ? flattened : flattened[..(maxLength - 1)].TrimEnd() + "…";
+        return flattened.Length <= maxLength ? flattened : flattened[..(maxLength - 1)].TrimEnd() + "\u2026";
     }
 
     private static string SanitizeMultiline(string? value, int maxLength)
     {
         if (string.IsNullOrWhiteSpace(value)) return string.Empty;
         var cleaned = value
-            .Replace("---", "—", StringComparison.Ordinal)
+            .Replace("---", "\u2014", StringComparison.Ordinal)
             .Trim();
-        return cleaned.Length <= maxLength ? cleaned : cleaned[..(maxLength - 1)].TrimEnd() + "…";
+        return cleaned.Length <= maxLength ? cleaned : cleaned[..(maxLength - 1)].TrimEnd() + "\u2026";
     }
 }
