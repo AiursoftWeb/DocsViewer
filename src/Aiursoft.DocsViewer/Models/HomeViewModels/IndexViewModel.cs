@@ -11,5 +11,6 @@ public class IndexViewModel : UiStackLayoutViewModel
 
     public bool HasReadme { get; set; }
     public string ReadmeHtml { get; set; } = string.Empty;
+    public string? ReadmeFilePath { get; set; }
     public SocialMetaViewModel? SocialMeta { get; set; }
 }

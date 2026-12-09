@@ -96,6 +96,7 @@ public class HomeController(
                     PageTitle = pageTitle,
                     HasReadme = true,
                     ReadmeHtml = html,
+                    ReadmeFilePath = dbDoc?.FilePath ?? navConfig.HomePage.Replace('\\', '/'),
                     Seo = seo,
                     SocialMeta = socialMeta
                 });

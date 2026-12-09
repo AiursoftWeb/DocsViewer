@@ -46,7 +46,8 @@ public sealed record DocumentTurnResult(
     IReadOnlyList<TranscriptMessage> Transcript,
     int NextLabel,
     IReadOnlyList<DocumentProcessEvent>? ProcessEvents = null,
-    AgentRunResult? Run = null);
+    AgentRunResult? Run = null,
+    IReadOnlyList<DocumentCitation>? TurnCitations = null);
 
 // ReSharper disable NotAccessedPositionalProperty.Global
 public sealed record ConversationCitation(string Label, string Title, string Url);
@@ -75,6 +76,7 @@ public sealed record ConversationAdmission(Guid? ConversationId, string? Error);
 public sealed class DocumentConversationService : IDisposable
 {
     private const int MaxHistoryCharacters = 100_000;
+    private const int MaxSessionCitations = 100;
     private readonly object sync = new();
     private readonly Dictionary<Guid, Conversation> conversations = [];
     private readonly IDocumentConversationQueue queue;
@@ -108,7 +110,8 @@ public sealed class DocumentConversationService : IDisposable
         Guid? id,
         string culture,
         string pathBase,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? currentDocumentPath = null)
     {
         if (string.IsNullOrWhiteSpace(owner) || string.IsNullOrWhiteSpace(message) || message.Length > 2000)
             return new(null, "InvalidMessage");
@@ -148,6 +151,13 @@ public sealed class DocumentConversationService : IDisposable
             if (conversation.Turns >= 20 || HistorySize(conversation.History) >= MaxHistoryCharacters)
             { lease.Dispose(); return new(null, "Capacity"); }
 
+            var normalizedDocPath = CurrentDocumentContextProvider.NormalizeDocumentPath(currentDocumentPath);
+            var previousDocPath = conversation.LastDocumentPath;
+            var switchedPage = conversation.Turns > 0 &&
+                !string.IsNullOrEmpty(normalizedDocPath) &&
+                !string.Equals(previousDocPath, normalizedDocPath, StringComparison.OrdinalIgnoreCase);
+            var priorCitations = conversation.VerifiedCitations.ToArray();
+
             conversation.Active = true;
             conversation.State = "Thinking";
             conversation.Error = null;
@@ -159,10 +169,16 @@ public sealed class DocumentConversationService : IDisposable
             run.Cancellation.CancelAfter(TimeSpan.FromMinutes(5));
             conversation.Messages.Add(new ConversationMessage("user", message.Trim(), []));
             var generation = conversation.Generation;
+            var turnRequest = new TurnRequest(
+                message.Trim(),
+                normalizedDocPath,
+                previousDocPath,
+                switchedPage,
+                priorCitations);
             try
             {
                 queue.Enqueue((lane++ & int.MaxValue) % 4, $"AgentTurn-{conversation.Id}-{generation}",
-                    () => ExecuteAsync(conversation, generation, message.Trim(), run));
+                    () => ExecuteAsync(conversation, generation, turnRequest, run));
             }
             catch
             {
@@ -213,7 +229,7 @@ public sealed class DocumentConversationService : IDisposable
         }
     }
 
-    private async Task ExecuteAsync(Conversation conversation, long generation, string message, Run run)
+    private async Task ExecuteAsync(Conversation conversation, long generation, TurnRequest request, Run run)
     {
         lock (sync)
         {
@@ -231,15 +247,37 @@ public sealed class DocumentConversationService : IDisposable
             {
                 CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(conversation.Culture);
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(conversation.Culture);
+
+                CurrentDocumentContext? currentDocument = null;
+                if (!string.IsNullOrEmpty(request.CurrentDocumentPath))
+                {
+                    var contextProvider = scope.ServiceProvider.GetService<CurrentDocumentContextProvider>();
+                    if (contextProvider is not null)
+                    {
+                        currentDocument = await contextProvider.BuildContextAsync(
+                            request.CurrentDocumentPath,
+                            conversation.Culture,
+                            request.SwitchedPage,
+                            request.PreviousDocumentPath,
+                            run.Cancellation.Token);
+                    }
+                }
+
+                var turnContext = new DocumentTurnContext(
+                    request.PriorCitations,
+                    currentDocument,
+                    request.SwitchedPage);
+
                 var turn = await scope.ServiceProvider.GetRequiredService<IDocumentTurnExecutor>().ExecuteTurnAsync(
-                    message,
+                    request.Message,
                     conversation.History,
                     conversation.NextLabel,
                     conversation.Culture,
                     conversation.PathBase,
                     (agentEvent, token) => PublishProgressAsync(conversation, generation, run, agentEvent, token),
                     (processEvent, token) => PublishProcessAsync(conversation, generation, run, processEvent, token),
-                    run.Cancellation.Token);
+                    run.Cancellation.Token,
+                    turnContext);
                 lock (sync)
                 {
                     if (generation != conversation.Generation || run.Cancellation.IsCancellationRequested) return;
@@ -262,6 +300,18 @@ public sealed class DocumentConversationService : IDisposable
                         }
                         else
                         {
+                            if (!string.IsNullOrEmpty(request.CurrentDocumentPath))
+                            {
+                                conversation.LastDocumentPath = request.CurrentDocumentPath;
+                            }
+
+                            if (turn.Answer.Status == DocumentAnswerStatus.Completed)
+                            {
+                                AppendVerifiedCitations(
+                                    conversation,
+                                    turn.TurnCitations ?? turn.Answer.Citations);
+                            }
+
                             foreach (var processEvent in turn.ProcessEvents ?? [])
                             {
                                 if (conversation.ActiveProcessEvents.Count >= 20 || !IsPublicSearchSummary(processEvent))
@@ -310,6 +360,23 @@ public sealed class DocumentConversationService : IDisposable
         finally
         {
             lock (sync) Finish(conversation, generation, run);
+        }
+    }
+
+    private static void AppendVerifiedCitations(Conversation conversation, IReadOnlyList<DocumentCitation> added)
+    {
+        if (added.Count == 0) return;
+        var existingLabels = conversation.VerifiedCitations
+            .Select(citation => citation.Label)
+            .ToHashSet(StringComparer.Ordinal);
+
+        foreach (var citation in added)
+        {
+            if (conversation.VerifiedCitations.Count >= MaxSessionCitations) break;
+            if (existingLabels.Add(citation.Label))
+            {
+                conversation.VerifiedCitations.Add(citation);
+            }
         }
     }
 
@@ -518,6 +585,13 @@ public sealed class DocumentConversationService : IDisposable
 
     private static string Limit(string value, int maximum) => value.Length > maximum ? value[..maximum] : value;
 
+    private sealed record TurnRequest(
+        string Message,
+        string? CurrentDocumentPath,
+        string? PreviousDocumentPath,
+        bool SwitchedPage,
+        IReadOnlyList<DocumentCitation> PriorCitations);
+
     private sealed class Run(IDisposable lease)
     {
         public IDisposable Lease { get; } = lease;
@@ -535,6 +609,8 @@ public sealed class DocumentConversationService : IDisposable
         public List<ConversationMessage> Messages { get; } = [];
         public List<DocumentProcessEvent> ActiveProcessEvents { get; } = [];
         public List<AgentDiagnosticEvent> DiagnosticEvents { get; } = [];
+        public List<DocumentCitation> VerifiedCitations { get; } = [];
+        public string? LastDocumentPath { get; set; }
         public IReadOnlyList<TranscriptMessage> History { get; set; } = [];
         public int NextLabel { get; set; }
         public long NextProcessSequence { get; set; }

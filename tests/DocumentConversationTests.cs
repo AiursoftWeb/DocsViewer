@@ -215,6 +215,48 @@ public sealed class DocumentConversationTests
         test.Service.Cancel("owner", id);
     }
 
+    [TestMethod]
+    public async Task SessionCitationsAccumulateAcrossCompletedTurnsAndTrackPageSwitches()
+    {
+        using var test = new Fixture();
+        var citation1 = new DocumentCitation("[D1]", "Doc A", "guides/doc-a.md", "excerpt a", "/Documents/Detail?path=guides%2Fdoc-a.md");
+        var citation2 = new DocumentCitation("[D2]", "Doc B", "guides/doc-b.md", "excerpt b", "/Documents/Detail?path=guides%2Fdoc-b.md");
+
+        test.Executor.Results.Enqueue(new DocumentTurnResult(
+            new GroundedDocumentAnswer("Answer A [D1]", [citation1], true),
+            [TranscriptMessage.User("q1"), TranscriptMessage.Assistant([new TextBlock("Answer A [D1]")])],
+            1,
+            TurnCitations: [citation1]));
+        test.Executor.Results.Enqueue(new DocumentTurnResult(
+            new GroundedDocumentAnswer("Follow-up A [D1]", [citation1], true),
+            [TranscriptMessage.User("q1"), TranscriptMessage.Assistant([new TextBlock("Answer A [D1]")]),
+                TranscriptMessage.User("q2"), TranscriptMessage.Assistant([new TextBlock("Follow-up A [D1]")])],
+            1));
+        test.Executor.Results.Enqueue(new DocumentTurnResult(
+            new GroundedDocumentAnswer("Answer B [D2]", [citation2], true),
+            [TranscriptMessage.User("q3"), TranscriptMessage.Assistant([new TextBlock("Answer B [D2]")])],
+            2,
+            TurnCitations: [citation2]));
+
+        var id = (await test.Service.SendAsync("owner", "q1", null, "en-US", "", currentDocumentPath: "guides/doc-a.md")).ConversationId!.Value;
+        await test.Queue.RunNext();
+
+        await test.Service.SendAsync("owner", "q2", id, "en-US", "", currentDocumentPath: "guides/doc-a.html");
+        await test.Queue.RunNext();
+
+        await test.Service.SendAsync("owner", "q3", id, "en-US", "", currentDocumentPath: "guides/doc-b.md");
+        await test.Queue.RunNext();
+
+        Assert.AreEqual(0, test.Executor.Contexts[0]?.PriorCitations?.Count ?? 0);
+        Assert.IsFalse(test.Executor.Contexts[0]?.SwitchedDocumentPage ?? false);
+
+        Assert.AreEqual("[D1]", test.Executor.Contexts[1]!.PriorCitations!.Single().Label);
+        Assert.IsFalse(test.Executor.Contexts[1]!.SwitchedDocumentPage);
+
+        Assert.AreEqual("[D1]", test.Executor.Contexts[2]!.PriorCitations!.Single().Label);
+        Assert.IsTrue(test.Executor.Contexts[2]!.SwitchedDocumentPage);
+    }
+
     private sealed class Clock : TimeProvider
     {
         public DateTimeOffset Now = DateTimeOffset.UtcNow;
@@ -254,6 +296,7 @@ public sealed class DocumentConversationTests
         public Queue<DocumentTurnResult> Results { get; } = new();
         public List<IReadOnlyList<TranscriptMessage>> Histories { get; } = [];
         public List<int> Labels { get; } = [];
+        public List<DocumentTurnContext?> Contexts { get; } = [];
         public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public async Task<DocumentTurnResult> ExecuteTurnAsync(
@@ -264,11 +307,13 @@ public sealed class DocumentConversationTests
             string? pathBase,
             Func<AgentRunEvent, CancellationToken, ValueTask>? onProgress,
             Func<DocumentProcessEvent, CancellationToken, ValueTask>? onProcess,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            DocumentTurnContext? turnContext = null)
         {
             Calls++;
             Histories.Add(history.Select(message => message.DeepCopy()).ToArray());
             Labels.Add(nextLabel);
+            Contexts.Add(turnContext);
             Started.TrySetResult();
             if (Block) await Release.Task; // Deliberately ignore cancellation to test lease ownership.
             if (onProgress is not null)
