@@ -1,0 +1,66 @@
+@using Aiursoft.DocsViewer.Configuration
+@using Aiursoft.DocsViewer.Controllers
+@using Aiursoft.DocsViewer.Models.DocumentsViewModels
+@using Aiursoft.DocsViewer.Services
+@inject GlobalSettingsService GlobalSettings
+@{
+    // ReSharper disable once Razor.LayoutNotResolved
+    Layout = "~/Layout/UiStackLayout.cshtml";
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var isStandaloneAgentPage = string.Equals(currentController, "Agent", StringComparison.OrdinalIgnoreCase);
+    var showFloatingAssistant = false;
+
+    if (!isStandaloneAgentPage && User.Identity?.IsAuthenticated == true)
+    {
+        var agentEndpoint = await GlobalSettings.GetSettingValueAsync(SettingsMap.OpenAiAgentInstance);
+        var agentModel = await GlobalSettings.GetSettingValueAsync(SettingsMap.OpenAiAgentModel);
+        showFloatingAssistant = AgentController.IsAgentConfigured(agentEndpoint, agentModel);
+    }
+
+    string? currentDocumentPath = null;
+    string? currentDocumentTitle = null;
+    if (showFloatingAssistant)
+    {
+        switch (ViewContext.ViewData.Model)
+        {
+            case DetailViewModel detailModel:
+                currentDocumentPath = detailModel.Document.FilePath;
+                currentDocumentTitle = detailModel.PageTitle;
+                break;
+            case Aiursoft.DocsViewer.Models.HomeViewModels.IndexViewModel { HasReadme: true } homeModel
+                when !string.IsNullOrWhiteSpace(homeModel.ReadmeFilePath):
+                currentDocumentPath = homeModel.ReadmeFilePath;
+                currentDocumentTitle = homeModel.PageTitle;
+                break;
+        }
+    }
+}
+@* ReSharper disable once Razor.SectionNotResolved *@
+@section head {
+    @await RenderSectionAsync("head", required: false)
+}
+@* ReSharper disable once Razor.SectionNotResolved *@
+@section styles {
+    @await RenderSectionAsync("styles", required: false)
+    @if (showFloatingAssistant)
+    {
+        <link rel="stylesheet" href="~/styles/agent-widget.css" asp-append-version="true" />
+    }
+}
+@RenderBody()
+@if (showFloatingAssistant)
+{
+    ViewData["AssistantCurrentDocPath"] = currentDocumentPath;
+    ViewData["AssistantCurrentDocTitle"] = currentDocumentTitle;
+    <partial name="_DocumentAssistantWidget" />
+}
+@* ReSharper disable once Razor.SectionNotResolved *@
+@section scripts {
+    @if (showFloatingAssistant)
+    {
+        <script src="~/node_modules/@@aiursoft/uistack-markdown-ui/dist/index.global.js" asp-append-version="true" defer></script>
+        <script src="~/scripts/agent-chat.js" asp-append-version="true" defer></script>
+    }
+    @await RenderSectionAsync("scripts", required: false)
+}

@@ -1,0 +1,223 @@
+using System.Collections.Concurrent;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Aiursoft.DocsViewer.Configuration;
+using Aiursoft.DocsViewer.Entities;
+using Aiursoft.DocsViewer.Services;
+using Microsoft.Playwright;
+using static Microsoft.Playwright.Assertions;
+
+namespace Aiursoft.DocsViewer.Tests.BrowserTests;
+
+[TestClass]
+public class FloatingAssistantBrowserTests : BrowserTestBase
+{
+    [TestMethod]
+    public async Task FloatingAssistantExpandsShowsLiveRagDocsResumesAcrossNavigationAndAdaptsToMobileDvh()
+    {
+        var docKey = $"AnduinBoot{Guid.NewGuid():N}";
+        var synthesisEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseSynthesis = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var callCounter = 0;
+        var requests = new ConcurrentQueue<JsonElement>();
+        var screenshotDir = Environment.GetEnvironmentVariable("CAPTURE_ASSISTANT_SCREENSHOTS_DIR");
+        if (!string.IsNullOrWhiteSpace(screenshotDir))
+        {
+            Directory.CreateDirectory(screenshotDir);
+        }
+
+        async Task MaybeScreenshotAsync(string fileName)
+        {
+            if (!string.IsNullOrWhiteSpace(screenshotDir))
+            {
+                await Page.ScreenshotAsync(new PageScreenshotOptions
+                {
+                    Path = Path.Combine(screenshotDir, fileName)
+                });
+            }
+        }
+
+        var providerBuilder = WebApplication.CreateSlimBuilder();
+        providerBuilder.WebHost.UseUrls("http://127.0.0.1:0");
+        await using var provider = providerBuilder.Build();
+        provider.MapPost("/v1/chat/completions", async (HttpRequest request) =>
+        {
+            using var body = await JsonDocument.ParseAsync(request.Body);
+            requests.Enqueue(body.RootElement.Clone());
+            var step = Interlocked.Increment(ref callCounter);
+            if (step == 1)
+            {
+                return Results.Json(new
+                {
+                    choices = new[]
+                    {
+                        new
+                        {
+                            finish_reason = "tool_calls",
+                            message = new
+                            {
+                                role = "assistant",
+                                tool_calls = new[]
+                                {
+                                    new
+                                    {
+                                        id = "rag-1",
+                                        type = "function",
+                                        function = new
+                                        {
+                                            name = "search_documents",
+                                            arguments = JsonSerializer.Serialize(new { query = $"{docKey} UEFI" })
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Hold synthesis so the browser observes live RAG "Reading matched documents" state
+            // AND navigates to another page mid-generation!
+            synthesisEntered.TrySetResult();
+            await releaseSynthesis.Task.WaitAsync(TimeSpan.FromSeconds(20));
+
+            return Results.Json(new
+            {
+                choices = new[]
+                {
+                    new
+                    {
+                        finish_reason = "stop",
+                        message = new
+                        {
+                            role = "assistant",
+                            content = "Enable **UEFI boot** and disable Legacy CSM before installing [D1]."
+                        }
+                    }
+                }
+            });
+        });
+        await provider.StartAsync();
+
+        try
+        {
+            using (var scope = Server!.Services.CreateScope())
+            {
+                var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentInstance, $"{provider.Urls.Single()}/v1/chat/completions");
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentModel, "browser-test-model");
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentApiToken, "");
+                await settings.UpdateSettingAsync(SettingsMap.EnableEmbeddingBasedSearch, "False");
+
+                var db = scope.ServiceProvider.GetRequiredService<DocsViewerDbContext>();
+                db.Documents.AddRange(
+                    new Document
+                    {
+                        FilePath = $"guides/{docKey}-install.md",
+                        Title = $"{docKey} Installation Guide",
+                        Content = $"Overview of {docKey}.\n\n## BIOS Preparation\n\nEnable UEFI boot and disable Legacy CSM.",
+                        Category = "guides",
+                        SourceCulture = "en-US",
+                        FileLastModified = DateTime.UtcNow
+                    },
+                    new Document
+                    {
+                        FilePath = $"guides/{docKey}-encrypt.md",
+                        Title = $"{docKey} Encryption Guide",
+                        Content = "Disk encryption with LUKS2.\n\n## Recovery Key\n\nStore your recovery passphrase safely.",
+                        Category = "guides",
+                        SourceCulture = "en-US",
+                        FileLastModified = DateTime.UtcNow
+                    });
+                await db.SaveChangesAsync();
+            }
+
+            // 1. Anonymous visitor sees NO floating assistant
+            await Page.SetViewportSizeAsync(1280, 820);
+            var anonResp = await Page.GotoAsync($"/guides/{docKey}-install.html");
+            Assert.IsNotNull(anonResp);
+            Assert.IsTrue(anonResp.Ok);
+            await Expect(Page.Locator("#doc-assistant-widget")).ToHaveCountAsync(0);
+
+            // 2. Sign in through browser
+            await Page.GotoAsync("/Manage/Index");
+            var loginForm = Page.Locator("form").Filter(new() { Has = Page.Locator("#EmailOrUserName") });
+            await loginForm.Locator("#EmailOrUserName").FillAsync("admin@default.com");
+            await loginForm.Locator("#Password").FillAsync("Admin@123456!");
+            await loginForm.Locator("button[type=submit]").ClickAsync();
+            await Expect(Page).ToHaveURLAsync(new Regex("/Manage/Index(?:\\?.*)?$", RegexOptions.IgnoreCase));
+
+            // 3. Visit Document A: verify bottom-right floating circular trigger button
+            await Page.GotoAsync($"/guides/{docKey}-install.html");
+            var fab = Page.Locator("#doc-assistant-toggle");
+            await Expect(fab).ToBeVisibleAsync();
+            var fabBox = await fab.BoundingBoxAsync();
+            Assert.IsNotNull(fabBox);
+            Assert.IsGreaterThan(1150, fabBox.X, "FAB must be anchored in the bottom-right corner.");
+            Assert.IsGreaterThan(700, fabBox.Y, "FAB must be anchored in the bottom-right corner.");
+            await MaybeScreenshotAsync("01-desktop-fab-closed.png");
+
+            // 4. Click FAB to unfold chat panel and verify current page context header
+            await fab.ClickAsync();
+            await Expect(Page.Locator("#doc-assistant-widget")).ToHaveClassAsync(new Regex("\\bis-open\\b"));
+            await Expect(Page.Locator(".doc-assistant-context-label")).ToHaveTextAsync($"{docKey} Installation Guide");
+            await Expect(Page.Locator("#doc-assistant-welcome")).ToBeVisibleAsync();
+            await MaybeScreenshotAsync("02-desktop-panel-welcome.png");
+
+            // 5. Submit question and verify live RAG "Reading matched documents" stage with sliding bookmark card
+            await Page.Locator("#doc-assistant-input").FillAsync("How should I configure BIOS on this page?");
+            await Page.Locator("#doc-assistant-send").ClickAsync();
+
+            // Optimistic user bubble appears immediately
+            await Expect(Page.Locator(".doc-msg-user")).ToContainTextAsync("How should I configure BIOS on this page?");
+            await synthesisEntered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+            // Live RAG stage displays query pill and matched document bookmark card [D1]
+            var liveStage = Page.Locator("#doc-assistant-live");
+            await Expect(liveStage).ToBeVisibleAsync();
+            await Expect(liveStage.Locator(".doc-live-query-pill")).ToContainTextAsync($"{docKey} UEFI");
+            await Expect(liveStage.Locator(".doc-live-doc-card").First).ToContainTextAsync($"{docKey} Installation Guide");
+            await MaybeScreenshotAsync("03-desktop-live-rag-reading.png");
+
+            // 6. Navigate to Document B MID-GENERATION (while synthesis is still in-flight!)
+            await Page.GotoAsync($"/guides/{docKey}-encrypt.html");
+            await Expect(Page.Locator("#doc-assistant-widget")).ToHaveClassAsync(new Regex("\\bis-open\\b"));
+            await Expect(Page.Locator(".doc-assistant-context-label")).ToHaveTextAsync($"{docKey} Encryption Guide");
+
+            // Verify new page automatically resumed polling the in-flight turn
+            await Expect(Page.Locator("#doc-assistant-live")).ToBeVisibleAsync();
+
+            // Release synthesis and verify final grounded Markdown answer + inline [D1] badge + collapsible trail
+            releaseSynthesis.TrySetResult();
+            var assistantMsg = Page.Locator(".doc-msg-assistant");
+            await Expect(assistantMsg).ToBeVisibleAsync(new() { Timeout = 10_000 });
+            await Expect(assistantMsg.Locator("strong")).ToHaveTextAsync("UEFI boot");
+            await Expect(assistantMsg.Locator(".doc-inline-citation")).ToHaveTextAsync("D1");
+            await Expect(assistantMsg.Locator(".doc-trail-summary")).ToContainTextAsync("Reviewed documents");
+            await Expect(assistantMsg.Locator(".doc-assistant-sources .doc-source-chip")).ToContainTextAsync($"{docKey} Installation Guide");
+            await MaybeScreenshotAsync("04-desktop-grounded-answer.png");
+
+            // Verify browser passed CurrentDocumentPath into system prompt
+            var recorded = requests.ToArray();
+            Assert.IsGreaterThanOrEqualTo(2, recorded.Length);
+            var systemPrompt = recorded[0].GetProperty("messages")[0].GetProperty("content").GetString()!;
+            StringAssert.Contains(systemPrompt, $"Title: {docKey} Installation Guide");
+            StringAssert.Contains(systemPrompt, "## BIOS Preparation");
+
+            // 7. Mobile viewport (390x844): verify 75dvh Bottom Sheet geometry & zero horizontal overflow
+            await Page.SetViewportSizeAsync(390, 844);
+            var panelBox = await Page.Locator("#doc-assistant-panel").BoundingBoxAsync();
+            Assert.IsNotNull(panelBox);
+            Assert.IsTrue(panelBox.Width is >= 360 and <= 390, $"Expected mobile bottom sheet width within viewport, got {panelBox.Width}");
+            Assert.IsTrue(panelBox.Height is >= 580 and <= 670, $"Expected ~75dvh (~633px) mobile bottom sheet height, got {panelBox.Height}");
+            var hasHorizontalOverflow = await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > window.innerWidth");
+            Assert.IsFalse(hasHorizontalOverflow, "Mobile bottom sheet must not cause horizontal page overflow.");
+            await MaybeScreenshotAsync("05-mobile-bottom-sheet.png");
+        }
+        finally
+        {
+            releaseSynthesis.TrySetResult();
+            await provider.StopAsync();
+        }
+    }
+}

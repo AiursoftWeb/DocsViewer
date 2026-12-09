@@ -3,7 +3,6 @@ using Aiursoft.DocsViewer.Configuration;
 using Aiursoft.DocsViewer.Models.AgentViewModels;
 using Aiursoft.DocsViewer.Services;
 using Aiursoft.DocsViewer.Services.Agents;
-using Aiursoft.UiStack.Navigation;
 using Aiursoft.WebTools.Attributes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,10 +18,12 @@ public sealed class AgentController(
     DocumentConversationService conversations,
     IStringLocalizer<AgentController> localizer) : Controller
 {
+    public static bool IsAgentConfigured(string? endpoint, string? agentModel) =>
+        Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) &&
+        uri.Scheme is "https" or "http" &&
+        !string.IsNullOrWhiteSpace(agentModel);
+
     [HttpGet]
-    [RenderInNavBar(NavGroupName = "Documentation", NavGroupOrder = 1,
-        CascadedLinksGroupName = "Explore", CascadedLinksIcon = "book-open", CascadedLinksOrder = 1,
-        LinkText = "Document Assistant", LinkOrder = 1)]
     public async Task<IActionResult> Index() => this.StackView(await CreateModelAsync());
 
     [HttpPost]
@@ -67,7 +68,7 @@ public sealed class AgentController(
         return this.StackView(model);
     }
 
-    public sealed record SendMessageRequest(string Message, Guid? ConversationId);
+    public sealed record SendMessageRequest(string Message, Guid? ConversationId, string? CurrentDocumentPath = null);
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -79,8 +80,14 @@ public sealed class AgentController(
             return ConversationJson(new { ErrorMessage = localizer["The assistant is not configured."].Value }, 400);
         var owner = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(owner)) return Challenge();
-        var result = await conversations.SendAsync(owner, input.Message, input.ConversationId,
-            System.Globalization.CultureInfo.CurrentCulture.Name, Request.PathBase.Value ?? string.Empty, cancellationToken);
+        var result = await conversations.SendAsync(
+            owner,
+            input.Message,
+            input.ConversationId,
+            System.Globalization.CultureInfo.CurrentCulture.Name,
+            Request.PathBase.Value ?? string.Empty,
+            cancellationToken,
+            input.CurrentDocumentPath);
         if (result.Error == "NotFound") return NotFound();
         if (result.Error is not null)
             return ConversationJson(
@@ -122,8 +129,7 @@ public sealed class AgentController(
         return new IndexViewModel
         {
             PageTitle = localizer["Document Assistant"],
-            Configured = Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) &&
-                uri.Scheme is "https" or "http" && !string.IsNullOrWhiteSpace(agentModel)
+            Configured = IsAgentConfigured(endpoint, agentModel)
         };
     }
 }
