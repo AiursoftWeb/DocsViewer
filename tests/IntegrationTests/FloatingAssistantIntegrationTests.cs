@@ -11,70 +11,99 @@ namespace Aiursoft.DocsViewer.Tests.IntegrationTests;
 public sealed class FloatingAssistantIntegrationTests : TestBase
 {
     [TestMethod]
-    public async Task FloatingAssistantFollowsOption2VisibilityAndRemovesSidebarMenu()
+    public async Task FloatingAssistantFollowsVisibilityRulesAndRemovesSidebarMenu()
     {
         var docSlug = $"getting-started-{Guid.NewGuid():N}";
         var docFilePath = $"guides/{docSlug}.md";
         var docUrl = $"/guides/{docSlug}.html";
 
-        using (var scope = Server!.Services.CreateScope())
+        try
         {
-            var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
-            await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentInstance, "https://agent.example/v1/chat/completions");
-            await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentModel, "test-model");
-
-            var db = scope.ServiceProvider.GetRequiredService<DocsViewerDbContext>();
-            db.Documents.Add(new Document
+            using (var scope = Server!.Services.CreateScope())
             {
-                FilePath = docFilePath,
-                Title = "Getting Started Guide",
-                Content = "Welcome to DocsViewer.\n\n## Installation\n\nRun the installer.",
-                Category = "guides",
-                SourceCulture = "en-US",
-                FileLastModified = DateTime.UtcNow
-            });
-            await db.SaveChangesAsync();
+                var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentInstance, "https://agent.example/v1/chat/completions");
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentModel, "test-model");
+                await settings.UpdateSettingAsync(SettingsMap.RequireLoginToRead, "False");
+                await settings.UpdateSettingAsync(SettingsMap.AllowAnonymousAgent, "True");
+
+                var db = scope.ServiceProvider.GetRequiredService<DocsViewerDbContext>();
+                db.Documents.Add(new Document
+                {
+                    FilePath = docFilePath,
+                    Title = "Getting Started Guide",
+                    Content = "Welcome to DocsViewer.\n\n## Installation\n\nRun the installer.",
+                    Category = "guides",
+                    SourceCulture = "en-US",
+                    FileLastModified = DateTime.UtcNow
+                });
+                await db.SaveChangesAsync();
+            }
+
+            // 1a. Anonymous visitor on public site with AllowAnonymousAgent=True: floating widget IS rendered with guest note
+            var anonDoc = await Http.GetAsync(docUrl);
+            Assert.AreEqual(HttpStatusCode.OK, anonDoc.StatusCode);
+            var anonHtml = await anonDoc.Content.ReadAsStringAsync();
+            Assert.Contains("id=\"doc-assistant-widget\"", anonHtml);
+            Assert.Contains("styles/agent-widget.css", anonHtml);
+            Assert.Contains("Guest mode: up to 4 questions every 15 minutes.", anonHtml);
+            Assert.DoesNotContain("href=\"/Agent\"", anonHtml);
+
+            // 1b. Anonymous visitor when AllowAnonymousAgent=False: widget is hidden
+            using (var scope = Server!.Services.CreateScope())
+            {
+                var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+                await settings.UpdateSettingAsync(SettingsMap.AllowAnonymousAgent, "False");
+            }
+            var anonDisabledDoc = await Http.GetAsync(docUrl);
+            Assert.AreEqual(HttpStatusCode.OK, anonDisabledDoc.StatusCode);
+            var anonDisabledHtml = await anonDisabledDoc.Content.ReadAsStringAsync();
+            Assert.DoesNotContain("id=\"doc-assistant-widget\"", anonDisabledHtml);
+            Assert.DoesNotContain("styles/agent-widget.css", anonDisabledHtml);
+            Assert.DoesNotContain("href=\"/Agent\"", anonDisabledHtml);
+
+            // 2. Signed-in user when Agent IS configured: floating widget IS rendered with current doc metadata
+            await LoginAsAdmin();
+            var configuredDoc = await Http.GetAsync(docUrl);
+            Assert.AreEqual(HttpStatusCode.OK, configuredDoc.StatusCode);
+            var configuredHtml = await configuredDoc.Content.ReadAsStringAsync();
+            Assert.Contains("id=\"doc-assistant-widget\"", configuredHtml);
+            Assert.Contains("styles/agent-widget.css", configuredHtml);
+            Assert.Contains($"data-current-doc-path=\"{docFilePath}\"", configuredHtml);
+            Assert.Contains("data-current-doc-title=\"Getting Started Guide\"", configuredHtml);
+            Assert.DoesNotContain("Guest mode: up to 4 questions every 15 minutes.", configuredHtml);
+            Assert.DoesNotContain("href=\"/Agent\"", configuredHtml);
+
+            // 3. Legacy /Agent fallback page does not duplicate the floating widget
+            var fallbackPage = await Http.GetAsync("/Agent");
+            Assert.AreEqual(HttpStatusCode.OK, fallbackPage.StatusCode);
+            var fallbackHtml = await fallbackPage.Content.ReadAsStringAsync();
+            Assert.Contains("id=\"agent-form\"", fallbackHtml);
+            Assert.DoesNotContain("id=\"doc-assistant-widget\"", fallbackHtml);
+
+            // 4. Signed-in user when Agent is NOT configured: no floating widget and no sidebar nav item
+            using (var scope = Server.Services.CreateScope())
+            {
+                var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentInstance, string.Empty);
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentModel, string.Empty);
+            }
+
+            var unconfiguredDoc = await Http.GetAsync(docUrl);
+            Assert.AreEqual(HttpStatusCode.OK, unconfiguredDoc.StatusCode);
+            var unconfiguredHtml = await unconfiguredDoc.Content.ReadAsStringAsync();
+            Assert.DoesNotContain("id=\"doc-assistant-widget\"", unconfiguredHtml);
+            Assert.DoesNotContain("href=\"/Agent\"", unconfiguredHtml);
         }
-
-        // 1. Anonymous visitor when Agent IS configured: hidden (Option 2)
-        var anonDoc = await Http.GetAsync(docUrl);
-        Assert.AreEqual(HttpStatusCode.OK, anonDoc.StatusCode);
-        var anonHtml = await anonDoc.Content.ReadAsStringAsync();
-        Assert.DoesNotContain("id=\"doc-assistant-widget\"", anonHtml);
-        Assert.DoesNotContain("styles/agent-widget.css", anonHtml);
-        Assert.DoesNotContain("href=\"/Agent\"", anonHtml);
-
-        // 2. Signed-in user when Agent IS configured: floating widget IS rendered with current doc metadata
-        await LoginAsAdmin();
-        var configuredDoc = await Http.GetAsync(docUrl);
-        Assert.AreEqual(HttpStatusCode.OK, configuredDoc.StatusCode);
-        var configuredHtml = await configuredDoc.Content.ReadAsStringAsync();
-        Assert.Contains("id=\"doc-assistant-widget\"", configuredHtml);
-        Assert.Contains("styles/agent-widget.css", configuredHtml);
-        Assert.Contains($"data-current-doc-path=\"{docFilePath}\"", configuredHtml);
-        Assert.Contains("data-current-doc-title=\"Getting Started Guide\"", configuredHtml);
-        Assert.DoesNotContain("href=\"/Agent\"", configuredHtml);
-
-        // 3. Legacy /Agent fallback page does not duplicate the floating widget
-        var fallbackPage = await Http.GetAsync("/Agent");
-        Assert.AreEqual(HttpStatusCode.OK, fallbackPage.StatusCode);
-        var fallbackHtml = await fallbackPage.Content.ReadAsStringAsync();
-        Assert.Contains("id=\"agent-form\"", fallbackHtml);
-        Assert.DoesNotContain("id=\"doc-assistant-widget\"", fallbackHtml);
-
-        // 4. Signed-in user when Agent is NOT configured: no floating widget and no sidebar nav item
-        using (var scope = Server.Services.CreateScope())
+        finally
         {
+            using var scope = Server!.Services.CreateScope();
             var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
             await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentInstance, string.Empty);
             await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentModel, string.Empty);
+            await settings.UpdateSettingAsync(SettingsMap.RequireLoginToRead, "False");
+            await settings.UpdateSettingAsync(SettingsMap.AllowAnonymousAgent, "True");
         }
-
-        var unconfiguredDoc = await Http.GetAsync(docUrl);
-        Assert.AreEqual(HttpStatusCode.OK, unconfiguredDoc.StatusCode);
-        var unconfiguredHtml = await unconfiguredDoc.Content.ReadAsStringAsync();
-        Assert.DoesNotContain("id=\"doc-assistant-widget\"", unconfiguredHtml);
-        Assert.DoesNotContain("href=\"/Agent\"", unconfiguredHtml);
     }
 
     [TestMethod]
@@ -261,6 +290,10 @@ public sealed class FloatingAssistantIntegrationTests : TestBase
         }
         finally
         {
+            using var scope = Server!.Services.CreateScope();
+            var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+            await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentInstance, string.Empty);
+            await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentModel, string.Empty);
             await provider.StopAsync();
         }
     }

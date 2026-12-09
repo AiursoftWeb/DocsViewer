@@ -1,4 +1,9 @@
 @model Aiursoft.DocsViewer.Models.AgentViewModels.IndexViewModel
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var loginUrl = Url.Action("Login", "Account", new { returnUrl });
+}
 <link rel="stylesheet" href="~/styles/markdown-reader.css" asp-append-version="true" />
 <script src="~/node_modules/@@aiursoft/uistack-markdown-ui/dist/index.global.js" asp-append-version="true" defer></script>
 <script src="~/scripts/agent-chat.js" asp-append-version="true" defer></script>
@@ -6,6 +11,18 @@
 <div class="container py-4">
     <h1>@Localizer["Document Assistant"]</h1>
     <p class="text-muted">@Localizer["Ask a question about the indexed documentation. Answers include document references; verify important details in the sources."]</p>
+    @if (!isAuthenticated)
+    {
+        <div class="alert alert-secondary" role="status">
+            <div class="alert-message">
+                @Localizer["Guest mode: up to 4 questions every 15 minutes."]
+                @if (!string.IsNullOrEmpty(loginUrl))
+                {
+                    <a href="@loginUrl" class="alert-link ms-1">@Localizer["Sign in"]</a>
+                }
+            </div>
+        </div>
+    }
     @if (!Model.Configured)
     {
         <div class="alert alert-info" role="status"><div class="alert-message">@Localizer["The assistant is not configured. An administrator must configure the chat endpoint and Document Agent Model."]</div></div>
@@ -14,7 +31,10 @@
     <p id="agent-status" role="status"></p>
     <form id="agent-form" asp-controller="Agent" asp-action="Index" method="post"
           data-send="@Url.Action("SendMessage", "Agent")" data-status="@Url.Action("Status", "Agent")"
-          data-cancel="@Url.Action("Cancel", "Agent")" data-thinking="@Localizer["Searching documentation and preparing an answer…"]"
+          data-cancel="@Url.Action("Cancel", "Agent")"
+          data-login-url="@(isAuthenticated ? string.Empty : loginUrl ?? string.Empty)"
+          data-sign-in-label="@Localizer["Sign in"]"
+          data-thinking="@Localizer["Searching documentation and preparing an answer…"]"
           data-cancelling="@Localizer["Stopping the current turn…"]" data-cancelled="@Localizer["The turn was cancelled."]"
           data-completed="@Localizer["Ready for a follow-up question."]" data-error="@Localizer["The request failed. Please try again."]"
           data-lost="@Localizer["The conversation expired or is no longer accessible. Start a new conversation."]"
