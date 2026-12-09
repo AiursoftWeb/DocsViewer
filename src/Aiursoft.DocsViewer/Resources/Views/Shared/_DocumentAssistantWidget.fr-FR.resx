@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+      <data name="Analyzing your question…" xml:space="preserve">
+    <value>Analyse de votre question…</value>
+  </data>
+  <data name="Ask Docs Assistant" xml:space="preserve">
+    <value>Demander à l&apos;assistant Docs</value>
+  </data>
+  <data name="Ask a question about the documentation" xml:space="preserve">
+    <value>Poser une question sur la documentation</value>
+  </data>
+  <data name="Ask a question about the documentation…" xml:space="preserve">
+    <value>Poser une question sur la documentation…</value>
+  </data>
+  <data name="Ask about this page or any document…" xml:space="preserve">
+    <value>Posez une question sur cette page ou tout document…</value>
+  </data>
+  <data name="Broadening search across documentation…" xml:space="preserve">
+    <value>Élargissement de la recherche dans la documentation…</value>
+  </data>
+  <data name="Connection interrupted. Reconnecting…" xml:space="preserve">
+    <value>Connexion interrompue. Reconnexion…</value>
+  </data>
+  <data name="Current" xml:space="preserve">
+    <value>Actuel</value>
+  </data>
+  <data name="Docs Assistant" xml:space="preserve">
+    <value>Assistant de documentation</value>
+  </data>
+  <data name="Find related documents on this topic" xml:space="preserve">
+    <value>Trouver des documents liés à ce sujet</value>
+  </data>
+  <data name="Generating…" xml:space="preserve">
+    <value>Génération…</value>
+  </data>
+  <data name="Hi! Ask me anything while you read." xml:space="preserve">
+    <value>Bonjour ! Posez-moi toutes vos questions pendant que vous lisez.</value>
+  </data>
+  <data name="How is this documentation organized?" xml:space="preserve">
+    <value>Comment cette documentation est-elle organisée ?</value>
+  </data>
+  <data name="I know which page you are viewing and can look up exact sections across the documentation with verified citations." xml:space="preserve">
+    <value>Je sais quelle page vous consultez et je peux retrouver les sections exactes dans toute la documentation avec des citations vérifiées.</value>
+  </data>
+  <data name="I search across the indexed documentation and attach clickable source references to every answer." xml:space="preserve">
+    <value>Je recherche dans la documentation indexée et j&apos;ajoute des références sources cliquables à chaque réponse.</value>
+  </data>
+  <data name="Indexed documentation companion" xml:space="preserve">
+    <value>Assistant de documentation indexée</value>
+  </data>
+  <data name="Minimize assistant" xml:space="preserve">
+    <value>Réduire l&apos;assistant</value>
+  </data>
+  <data name="New conversation" xml:space="preserve">
+    <value>Nouvelle conversation</value>
+  </data>
+  <data name="No direct match for this query" xml:space="preserve">
+    <value>Aucune correspondance directe pour cette requête</value>
+  </data>
+  <data name="No recent conversations yet." xml:space="preserve">
+    <value>Aucune conversation récente pour le moment.</value>
+  </data>
+  <data name="Reading matched documents and drafting answer…" xml:space="preserve">
+    <value>Lecture des documents correspondants et rédaction de la réponse…</value>
+  </data>
+  <data name="Recent conversations" xml:space="preserve">
+    <value>Conversations récentes</value>
+  </data>
+  <data name="Remove conversation" xml:space="preserve">
+    <value>Supprimer la conversation</value>
+  </data>
+  <data name="Reviewed documents" xml:space="preserve">
+    <value>Documents examinés</value>
+  </data>
+  <data name="Search query" xml:space="preserve">
+    <value>Requête de recherche</value>
+  </data>
+  <data name="Searched documentation" xml:space="preserve">
+    <value>Documentation consultée</value>
+  </data>
+  <data name="Searching documentation…" xml:space="preserve">
+    <value>Recherche dans la documentation…</value>
+  </data>
+  <data name="Send question" xml:space="preserve">
+    <value>Envoyer la question</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="Stop generating" xml:space="preserve">
+    <value>Arrêter la génération</value>
+  </data>
+  <data name="Stopped generating." xml:space="preserve">
+    <value>Génération arrêtée.</value>
+  </data>
+  <data name="Stopping the current turn…" xml:space="preserve">
+    <value>Arrêt du tour en cours…</value>
+  </data>
+  <data name="Summarize the key takeaways of this page" xml:space="preserve">
+    <value>Résumez les points clés de cette page</value>
+  </data>
+  <data name="The request could not be completed. Please try again." xml:space="preserve">
+    <value>La requête n&apos;a pas pu être terminée. Veuillez réessayer.</value>
+  </data>
+  <data name="This conversation expired. Start a new conversation to continue." xml:space="preserve">
+    <value>Cette conversation a expiré. Commencez une nouvelle conversation pour continuer.</value>
+  </data>
+  <data name="Understanding your question with this page…" xml:space="preserve">
+    <value>Analyse de votre question à partir de cette page…</value>
+  </data>
+  <data name="Up to 5 recent chats" xml:space="preserve">
+    <value>Jusqu&apos;à 5 discussions récentes</value>
+  </data>
+  <data name="What are the key steps or settings on this page?" xml:space="preserve">
+    <value>Quelles sont les étapes ou les paramètres clés de cette page ?</value>
+  </data>
+  <data name="What getting-started guides are available here?" xml:space="preserve">
+    <value>Quels guides de démarrage sont disponibles ici ?</value>
+  </data>
+  <data name="turns" xml:space="preserve">
+    <value>tours</value>
+  </data>
+
+</root>

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+      <data name="Analyzing your question…" xml:space="preserve">
+    <value>질문을 분석하는 중…</value>
+  </data>
+  <data name="Ask Docs Assistant" xml:space="preserve">
+    <value>문서 어시스턴트에 질문하기</value>
+  </data>
+  <data name="Ask a question about the documentation" xml:space="preserve">
+    <value>문서에 대해 질문을 입력하세요</value>
+  </data>
+  <data name="Ask a question about the documentation…" xml:space="preserve">
+    <value>문서에 대한 질문을 입력하세요…</value>
+  </data>
+  <data name="Ask about this page or any document…" xml:space="preserve">
+    <value>이 페이지 또는 다른 문서에 대해 질문하기…</value>
+  </data>
+  <data name="Broadening search across documentation…" xml:space="preserve">
+    <value>문서 전체로 검색 범위를 넓히는 중…</value>
+  </data>
+  <data name="Connection interrupted. Reconnecting…" xml:space="preserve">
+    <value>연결이 끊겼습니다. 다시 연결 중…</value>
+  </data>
+  <data name="Current" xml:space="preserve">
+    <value>현재</value>
+  </data>
+  <data name="Docs Assistant" xml:space="preserve">
+    <value>문서 어시스턴트</value>
+  </data>
+  <data name="Find related documents on this topic" xml:space="preserve">
+    <value>이 주제와 관련된 문서 찾기</value>
+  </data>
+  <data name="Generating…" xml:space="preserve">
+    <value>생성 중…</value>
+  </data>
+  <data name="Hi! Ask me anything while you read." xml:space="preserve">
+    <value>안녕하세요! 읽으시는 동안 무엇이든 물어보세요.</value>
+  </data>
+  <data name="How is this documentation organized?" xml:space="preserve">
+    <value>이 문서가 어떻게 구성되어 있나요?</value>
+  </data>
+  <data name="I know which page you are viewing and can look up exact sections across the documentation with verified citations." xml:space="preserve">
+    <value>현재 보고 계신 페이지를 파악하여, 검증된 인용을 포함해 문서 전체의 정확한 섹션을 찾아드릴 수 있습니다.</value>
+  </data>
+  <data name="I search across the indexed documentation and attach clickable source references to every answer." xml:space="preserve">
+    <value>인덱싱된 문서 전체를 검색하여 모든 답변에 클릭 가능한 출처 참조를 첨부합니다.</value>
+  </data>
+  <data name="Indexed documentation companion" xml:space="preserve">
+    <value>인덱싱된 문서 어시스턴트</value>
+  </data>
+  <data name="Minimize assistant" xml:space="preserve">
+    <value>어시스턴트 최소화</value>
+  </data>
+  <data name="New conversation" xml:space="preserve">
+    <value>새 대화</value>
+  </data>
+  <data name="No direct match for this query" xml:space="preserve">
+    <value>이 쿼리에 대한 직접적인 매칭 항목이 없습니다</value>
+  </data>
+  <data name="No recent conversations yet." xml:space="preserve">
+    <value>최근 대화 내역이 없습니다.</value>
+  </data>
+  <data name="Reading matched documents and drafting answer…" xml:space="preserve">
+    <value>일치한 문서 읽기 및 답변 작성 중…</value>
+  </data>
+  <data name="Recent conversations" xml:space="preserve">
+    <value>최근 대화</value>
+  </data>
+  <data name="Remove conversation" xml:space="preserve">
+    <value>대화 삭제</value>
+  </data>
+  <data name="Reviewed documents" xml:space="preserve">
+    <value>검토된 문서</value>
+  </data>
+  <data name="Search query" xml:space="preserve">
+    <value>검색 쿼리</value>
+  </data>
+  <data name="Searched documentation" xml:space="preserve">
+    <value>문서 검색됨</value>
+  </data>
+  <data name="Searching documentation…" xml:space="preserve">
+    <value>문서 검색 중…</value>
+  </data>
+  <data name="Send question" xml:space="preserve">
+    <value>질문 전송</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>출처</value>
+  </data>
+  <data name="Stop generating" xml:space="preserve">
+    <value>생성 중지</value>
+  </data>
+  <data name="Stopped generating." xml:space="preserve">
+    <value>생성 중지됨.</value>
+  </data>
+  <data name="Stopping the current turn…" xml:space="preserve">
+    <value>현재 턴을 중지하는 중…</value>
+  </data>
+  <data name="Summarize the key takeaways of this page" xml:space="preserve">
+    <value>이 페이지의 핵심 내용을 요약해 주세요</value>
+  </data>
+  <data name="The request could not be completed. Please try again." xml:space="preserve">
+    <value>요청을 완료할 수 없습니다. 다시 시도해 주세요.</value>
+  </data>
+  <data name="This conversation expired. Start a new conversation to continue." xml:space="preserve">
+    <value>이 대화가 만료되었습니다. 계속하려면 새 대화를 시작하세요.</value>
+  </data>
+  <data name="Understanding your question with this page…" xml:space="preserve">
+    <value>이 페이지를 기반으로 질문을 이해하는 중…</value>
+  </data>
+  <data name="Up to 5 recent chats" xml:space="preserve">
+    <value>최근 5개까지의 채팅</value>
+  </data>
+  <data name="What are the key steps or settings on this page?" xml:space="preserve">
+    <value>이 페이지의 주요 단계나 설정은 무엇인가요?</value>
+  </data>
+  <data name="What getting-started guides are available here?" xml:space="preserve">
+    <value>여기서 사용할 수 있는 시작 가이드가有哪些?</value>
+  </data>
+  <data name="turns" xml:space="preserve">
+    <value>턴</value>
+  </data>
+
+</root>
