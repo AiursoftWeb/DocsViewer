@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Aiursoft.AgentKit;
 using Aiursoft.AgentKit.Messages;
 using Newtonsoft.Json.Linq;
@@ -68,6 +69,14 @@ public sealed record ConversationSnapshot(
     long Version,
     IReadOnlyList<DocumentProcessEvent>? ActiveProcessEvents = null,
     IReadOnlyList<AgentDiagnosticEvent>? MetaEvents = null);
+
+public sealed record ConversationSummary(
+    Guid ConversationId,
+    string Title,
+    string State,
+    DateTimeOffset UpdatedAt,
+    int TurnCount,
+    bool Active);
 // ReSharper restore NotAccessedPositionalProperty.Global
 
 public sealed record ConversationAdmission(Guid? ConversationId, string? Error);
@@ -75,6 +84,8 @@ public sealed record ConversationAdmission(Guid? ConversationId, string? Error);
 /// <summary>Process-local, owned conversations. Queue and worker lifetime are independent of HTTP requests.</summary>
 public sealed class DocumentConversationService : IDisposable
 {
+    private const int MaxGlobalConversations = 200;
+    private const int MaxConversationsPerOwner = 5;
     private const int MaxHistoryCharacters = 100_000;
     private const int MaxSessionCitations = 100;
     private readonly object sync = new();
@@ -142,7 +153,32 @@ public sealed class DocumentConversationService : IDisposable
             }
             else
             {
-                if (conversations.Count >= 200 || conversations.Values.Count(x => x.Owner == owner) >= 5)
+                if (conversations.Values.Count(x => x.Owner == owner) >= MaxConversationsPerOwner)
+                {
+                    var oldestOwnerIdle = conversations.Values
+                        .Where(x => x.Owner == owner && !x.Active)
+                        .OrderBy(x => x.Updated)
+                        .FirstOrDefault();
+                    if (oldestOwnerIdle is not null)
+                    {
+                        conversations.Remove(oldestOwnerIdle.Id);
+                    }
+                }
+
+                if (conversations.Count >= MaxGlobalConversations)
+                {
+                    var oldestGlobalIdle = conversations.Values
+                        .Where(x => !x.Active)
+                        .OrderBy(x => x.Updated)
+                        .FirstOrDefault();
+                    if (oldestGlobalIdle is not null)
+                    {
+                        conversations.Remove(oldestGlobalIdle.Id);
+                    }
+                }
+
+                if (conversations.Count >= MaxGlobalConversations ||
+                    conversations.Values.Count(x => x.Owner == owner) >= MaxConversationsPerOwner)
                 { lease.Dispose(); return new(null, "Capacity"); }
                 conversation = new Conversation(owner, culture, pathBase, clock.GetUtcNow());
                 conversations.Add(conversation.Id, conversation);
@@ -195,6 +231,46 @@ public sealed class DocumentConversationService : IDisposable
         }
     }
 
+    public IReadOnlyList<ConversationSummary> ListConversations(string owner)
+    {
+        if (string.IsNullOrWhiteSpace(owner)) return [];
+        lock (sync)
+        {
+            Cleanup();
+            return conversations.Values
+                .Where(x => x.Owner == owner)
+                .OrderByDescending(x => x.Updated)
+                .Select(x => new ConversationSummary(
+                    x.Id,
+                    SummarizeTitle(x),
+                    x.State,
+                    x.Updated,
+                    Math.Max(x.Turns, x.Messages.Count(m => m.Role == "user")),
+                    x.Active))
+                .ToArray();
+        }
+    }
+
+    public bool Delete(string owner, Guid id)
+    {
+        if (string.IsNullOrWhiteSpace(owner)) return false;
+        lock (sync)
+        {
+            Cleanup();
+            if (!conversations.TryGetValue(id, out var conversation) || conversation.Owner != owner)
+                return false;
+            if (conversation.Active && conversation.Run is { } run)
+            {
+                conversation.State = "Cancelling";
+                conversation.Version++;
+                run.Cancellation.Cancel();
+                if (!run.Started) Finish(conversation, conversation.Generation, run);
+            }
+            conversations.Remove(id);
+            return true;
+        }
+    }
+
     public ConversationSnapshot? Status(string owner, Guid id)
     {
         lock (sync)
@@ -229,6 +305,18 @@ public sealed class DocumentConversationService : IDisposable
         }
     }
 
+    private static string SummarizeTitle(Conversation conversation)
+    {
+        var firstUserMessage = conversation.Messages.FirstOrDefault(m => m.Role == "user")?.Content;
+        if (string.IsNullOrWhiteSpace(firstUserMessage))
+        {
+            return "Conversation";
+        }
+
+        var singleLine = Regex.Replace(firstUserMessage.Trim(), @"\s+", " ", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
+        return singleLine.Length <= 48 ? singleLine : $"{singleLine[..47].TrimEnd()}\u2026";
+    }
+
     private async Task ExecuteAsync(Conversation conversation, long generation, TurnRequest request, Run run)
     {
         lock (sync)
@@ -249,10 +337,11 @@ public sealed class DocumentConversationService : IDisposable
                 CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(conversation.Culture);
 
                 CurrentDocumentContext? currentDocument = null;
-                if (!string.IsNullOrEmpty(request.CurrentDocumentPath))
+                string? docsRepositoryUrl = null;
+                var contextProvider = scope.ServiceProvider.GetService<CurrentDocumentContextProvider>();
+                if (contextProvider is not null)
                 {
-                    var contextProvider = scope.ServiceProvider.GetService<CurrentDocumentContextProvider>();
-                    if (contextProvider is not null)
+                    if (!string.IsNullOrEmpty(request.CurrentDocumentPath))
                     {
                         currentDocument = await contextProvider.BuildContextAsync(
                             request.CurrentDocumentPath,
@@ -261,12 +350,16 @@ public sealed class DocumentConversationService : IDisposable
                             request.PreviousDocumentPath,
                             run.Cancellation.Token);
                     }
+
+                    docsRepositoryUrl = currentDocument?.DocsRepositoryUrl
+                        ?? (await contextProvider.ResolveRepositoryLinksAsync(null, run.Cancellation.Token)).RepositoryWebUrl;
                 }
 
                 var turnContext = new DocumentTurnContext(
                     request.PriorCitations,
                     currentDocument,
-                    request.SwitchedPage);
+                    request.SwitchedPage,
+                    docsRepositoryUrl);
 
                 var turn = await scope.ServiceProvider.GetRequiredService<IDocumentTurnExecutor>().ExecuteTurnAsync(
                     request.Message,

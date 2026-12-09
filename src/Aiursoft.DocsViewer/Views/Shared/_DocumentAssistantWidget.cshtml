@@ -55,6 +55,20 @@
             </div>
 
             <div class="doc-assistant-actions">
+                <button id="doc-assistant-history-btn"
+                        type="button"
+                        class="doc-assistant-icon-btn doc-assistant-history-btn"
+                        title="@Localizer["Recent conversations"]"
+                        aria-label="@Localizer["Recent conversations"]"
+                        aria-expanded="false"
+                        aria-controls="doc-assistant-history-popover">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M3.6 10A6.4 6.4 0 1 0 5.5 5.4L3.7 7.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M3.6 3.8V7.2H7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M10 6.7V10.2L12.4 11.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span id="doc-assistant-history-badge" class="doc-assistant-history-badge" hidden></span>
+                </button>
                 <button id="doc-assistant-new"
                         type="button"
                         class="doc-assistant-icon-btn"
@@ -75,6 +89,21 @@
                 </button>
             </div>
         </header>
+
+        <div id="doc-assistant-history-popover"
+             class="doc-assistant-history-popover"
+             role="region"
+             aria-label="@Localizer["Recent conversations"]"
+             hidden>
+            <div class="doc-assistant-history-head">
+                <span>@Localizer["Recent conversations"]</span>
+                <span class="doc-assistant-history-hint">@Localizer["Up to 5 recent chats"]</span>
+            </div>
+            <div id="doc-assistant-history-list" class="doc-assistant-history-list"></div>
+            <div id="doc-assistant-history-empty" class="doc-assistant-history-empty">
+                @Localizer["No recent conversations yet."]
+            </div>
+        </div>
 
         <div id="doc-assistant-viewport" class="doc-assistant-viewport">
             <div id="doc-assistant-welcome" class="doc-assistant-welcome">
@@ -134,6 +163,12 @@
               data-send="@Url.Action("SendMessage", "Agent")"
               data-status="@Url.Action("Status", "Agent")"
               data-cancel="@Url.Action("Cancel", "Agent")"
+              data-conversations="@Url.Action("Conversations", "Agent")"
+              data-delete="@Url.Action("Delete", "Agent")"
+              data-history-current="@Localizer["Current"]"
+              data-history-thinking="@Localizer["Generating…"]"
+              data-history-delete="@Localizer["Remove conversation"]"
+              data-turns-label="@Localizer["turns"]"
               data-thinking-context="@Localizer["Understanding your question with this page…"]"
               data-thinking-general="@Localizer["Analyzing your question…"]"
               data-searching="@Localizer["Searching documentation…"]"

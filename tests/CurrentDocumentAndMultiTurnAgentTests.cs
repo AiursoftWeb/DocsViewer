@@ -8,6 +8,7 @@ using Aiursoft.DocsViewer.Entities;
 using Aiursoft.DocsViewer.InMemory;
 using Aiursoft.DocsViewer.Services;
 using Aiursoft.DocsViewer.Services.Agents;
+using Aiursoft.DocsViewer.Services.FileStorage;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -127,8 +128,8 @@ public sealed class CurrentDocumentAndMultiTurnAgentTests
         doc.LocalizedDocuments.Add(new LocalizedDocument
         {
             Culture = "zh-CN",
-            LocalizedTitle = "AnduinOS 安装指南",
-            LocalizedContent = "这是一段中文导读摘要。\n\n## 准备工作\n\n### 制作启动盘\n\n" + new string('字', 5000)
+            LocalizedTitle = "AnduinOS \u5b89\u88c5\u6307\u5357",
+            LocalizedContent = "\u8fd9\u662f\u4e00\u6bb5\u4e2d\u6587\u5bfc\u8bfb\u6458\u8981\u3002\n\n## \u51c6\u5907\u5de5\u4f5c\n\n### \u5236\u4f5c\u542f\u52a8\u76d8\n\n" + new string('\u5b57', 5000)
         });
         env.Db.Documents.Add(doc);
         env.Db.Documents.Add(new Document
@@ -162,8 +163,8 @@ public sealed class CurrentDocumentAndMultiTurnAgentTests
 
         var zhContext = await provider.BuildContextAsync("guides/install.md", "zh-CN");
         Assert.IsNotNull(zhContext);
-        Assert.AreEqual("AnduinOS 安装指南", zhContext.Title);
-        CollectionAssert.AreEqual(new[] { "## 准备工作", "### 制作启动盘" }, zhContext.OutlineHeadings.ToArray());
+        Assert.AreEqual("AnduinOS \u5b89\u88c5\u6307\u5357", zhContext.Title);
+        CollectionAssert.AreEqual(new[] { "## \u51c6\u5907\u5de5\u4f5c", "### \u5236\u4f5c\u542f\u52a8\u76d8" }, zhContext.OutlineHeadings.ToArray());
     }
 
     [TestMethod]
@@ -335,5 +336,229 @@ public sealed class CurrentDocumentAndMultiTurnAgentTests
 
         Assert.AreEqual(DocumentAnswerStatus.Completed, groundedTurn.Answer.Status);
         CollectionAssert.AreEqual(new[] { "[D2]", "[D1]" }, groundedTurn.Answer.Citations.Select(c => c.Label).ToArray());
+    }
+
+    [TestMethod]
+    public async Task MultiWordSearchExtractsBestMatchingWindowForCommunityFeedbackChannelsAndDirectsBugReports()
+    {
+        using var env = new TestEnv();
+        var longReadme = new StringBuilder();
+        longReadme.AppendLine("# Welcome to AnduinOS Documentation");
+        longReadme.AppendLine("AnduinOS is a custom Ubuntu-based Linux distribution designed for everyday productivity.");
+        longReadme.AppendLine(new string('A', 1700));
+        longReadme.AppendLine("## Discuss with other AnduinOS users");
+        longReadme.AppendLine("- AnduinOS Discord: https://discord.gg/YGBzvmyBrR");
+        longReadme.AppendLine("- GitHub Issues & Community Repository: https://github.com/Anduin2017/AnduinOS-2/issues");
+
+        env.Db.Documents.Add(new Document
+        {
+            Category = "root",
+            FilePath = "README.md",
+            Title = "Welcome to AnduinOS Documentation",
+            Content = longReadme.ToString(),
+            SourceCulture = "en-US"
+        });
+        await env.Db.SaveChangesAsync();
+
+        var tool = env.CreateSearchTool();
+        var model = new RecordingModel((call, _) =>
+        {
+            if (call == 0)
+            {
+                return new AgentModelResponse([
+                    new ToolCallBlock(new ToolCall("c-feedback", DocumentSearchAgentTool.Name,
+                        JToken.FromObject(new { query = "Discord GitHub Issues" })))
+                ], AgentFinishReason.ToolCalls);
+            }
+
+            return new AgentModelResponse([
+                new TextBlock("Messages here are not recorded as tickets; please post on AnduinOS Discord or GitHub Issues [D1].")
+            ]);
+        });
+
+        var service = new GroundedDocumentAnswerService(
+            new BoundedAgentRunner(model),
+            new TestCatalog(tool),
+            tool,
+            new AgentRequestLimiter(),
+            env.Settings);
+
+        var turn = await service.ExecuteTurnAsync(
+            "I found a bug and have a feature suggestion\u2014please record it for the team!",
+            [],
+            0,
+            "en-US",
+            "",
+            null,
+            null,
+            CancellationToken.None);
+
+        Assert.AreEqual(DocumentAnswerStatus.Completed, turn.Answer.Status);
+        var observedToolExcerpt = turn.Answer.Citations.Single().Excerpt;
+        StringAssert.Contains(observedToolExcerpt, "https://discord.gg/YGBzvmyBrR");
+        StringAssert.Contains(observedToolExcerpt, "https://github.com/Anduin2017/AnduinOS-2/issues");
+
+        var systemPrompt = string.Concat(model.Requests[0].Transcript
+            .Single(m => m.Role == TranscriptRole.System)
+            .Content.OfType<TextBlock>()
+            .Select(b => b.Text));
+        StringAssert.Contains(systemPrompt, "messages in this chat are not recorded as tickets");
+        StringAssert.Contains(systemPrompt, "Discord, GitHub, or issue-tracker channels");
+    }
+
+    [TestMethod]
+    public async Task CurrentDocumentContextResolvesRedactedGitHubEditUrlWithProperdocsFallbackAndGuidesDocEdits()
+    {
+        using var env = new TestEnv();
+        var tempStorageRoot = Path.Combine(Path.GetTempPath(), $"docsviewer-editurl-{Guid.NewGuid():N}");
+        var repoDir = Path.Combine(tempStorageRoot, "repo");
+        Directory.CreateDirectory(repoDir);
+
+        try
+        {
+            await File.WriteAllTextAsync(
+                Path.Combine(repoDir, "properdocs.yml"),
+                """
+                site_name: AnduinOS Documentation
+                repo_url: https://oauth2:secret-token-xyz@github.com/AiursoftWeb/AnduinOS-Docs.git
+                edit_uri: "edit/master/Docs/"
+                docs_dir: Docs
+                nav:
+                  - Home: README.md
+                  - Package Development:
+                      - Develop Packages: Apkg/Develop-AnduinOS-Packages.md
+                """);
+
+            // Local mirror file:// URL in settings should fall back to properdocs.yml's HTTP(S) repo_url
+            await env.Settings.UpdateSettingAsync(SettingsMap.DocsRepoUrl, "file:///data/anduinos-docs.git");
+
+            env.Db.Documents.Add(new Document
+            {
+                Category = "Apkg",
+                FilePath = "Apkg/Develop-AnduinOS-Packages.md",
+                Title = "Develop AnduinOS Packages",
+                Content = "# Develop AnduinOS Packages\n\nUse `apkg` to package applications for AnduinOS.\n\n## Build Workflow\n\nRun `apkg build`.",
+                SourceCulture = "en-US"
+            });
+            await env.Db.SaveChangesAsync();
+
+            var storageProvider = new StorageRootPathProvider(
+                new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["Storage:Path"] = tempStorageRoot
+                }).Build());
+            var navParser = new NavConfigParser(NullLogger<NavConfigParser>.Instance);
+            var contextProvider = new CurrentDocumentContextProvider(
+                env.Db,
+                env.Settings,
+                storageProvider,
+                navParser);
+
+            var docContext = await contextProvider.BuildContextAsync(
+                "/Apkg/Develop-AnduinOS-Packages.html",
+                "en-US");
+            Assert.IsNotNull(docContext);
+            Assert.AreEqual("https://github.com/AiursoftWeb/AnduinOS-Docs", docContext.DocsRepositoryUrl);
+            Assert.AreEqual(
+                "https://github.com/AiursoftWeb/AnduinOS-Docs/edit/master/Docs/Apkg/Develop-AnduinOS-Packages.md",
+                docContext.EditUrl);
+            Assert.IsFalse(docContext.EditUrl!.Contains("secret-token-xyz", StringComparison.Ordinal));
+
+            var formattedBlock = CurrentDocumentContextProvider.FormatBoundedPromptBlock(docContext);
+            Assert.IsTrue(formattedBlock.Length <= CurrentDocumentContextProvider.MaxTotalPromptCharacters);
+            StringAssert.Contains(formattedBlock, "Docs repository URL: https://github.com/AiursoftWeb/AnduinOS-Docs");
+            StringAssert.Contains(
+                formattedBlock,
+                "Edit on GitHub URL: https://github.com/AiursoftWeb/AnduinOS-Docs/edit/master/Docs/Apkg/Develop-AnduinOS-Packages.md");
+
+            // Explicit empty edit_uri: "" disables per-page EditUrl while retaining RepositoryWebUrl
+            var disabledEditLinks = NavConfig.ResolveRepositoryLinks(
+                null,
+                new NavConfig
+                {
+                    RepoUrl = "https://github.com/AiursoftWeb/AnduinOS-Docs",
+                    EditUri = ""
+                },
+                "Apkg/Develop-AnduinOS-Packages.md");
+            Assert.AreEqual("https://github.com/AiursoftWeb/AnduinOS-Docs", disabledEditLinks.RepositoryWebUrl);
+            Assert.IsNull(disabledEditLinks.EditUrl);
+
+            // End-to-end GroundedDocumentAnswerService turn when user asks how to fix a typo in the current doc
+            var tool = env.CreateSearchTool();
+            var model = new RecordingModel((call, _) => call switch
+            {
+                0 => new AgentModelResponse([
+                    new ToolCallBlock(new ToolCall("c-edit", DocumentSearchAgentTool.Name,
+                        JToken.FromObject(new { query = "Develop AnduinOS Packages" })))
+                ], AgentFinishReason.ToolCalls),
+                _ => new AgentModelResponse([
+                    new TextBlock(
+                        "I am a read-only assistant and cannot modify documentation directly [D1]. " +
+                        "You can edit this file and submit a Pull Request on GitHub at " +
+                        "https://github.com/AiursoftWeb/AnduinOS-Docs/edit/master/Docs/Apkg/Develop-AnduinOS-Packages.md " +
+                        "(or click the 'Edit on GitHub' button on this page).")
+                ])
+            });
+
+            var service = new GroundedDocumentAnswerService(
+                new BoundedAgentRunner(model),
+                new TestCatalog(tool),
+                tool,
+                new AgentRequestLimiter(),
+                env.Settings);
+
+            var turn = await service.ExecuteTurnAsync(
+                "This document has a typo, how can I edit it on GitHub?",
+                [],
+                0,
+                "en-US",
+                "",
+                null,
+                null,
+                CancellationToken.None,
+                new DocumentTurnContext(CurrentDocument: docContext));
+
+            Assert.AreEqual(DocumentAnswerStatus.Completed, turn.Answer.Status);
+            StringAssert.Contains(
+                turn.Answer.Answer,
+                "https://github.com/AiursoftWeb/AnduinOS-Docs/edit/master/Docs/Apkg/Develop-AnduinOS-Packages.md");
+
+            var systemPrompt = string.Concat(model.Requests[0].Transcript
+                .Single(m => m.Role == TranscriptRole.System)
+                .Content.OfType<TextBlock>()
+                .Select(b => b.Text));
+            StringAssert.Contains(
+                systemPrompt,
+                "Edit on GitHub URL: https://github.com/AiursoftWeb/AnduinOS-Docs/edit/master/Docs/Apkg/Develop-AnduinOS-Packages.md");
+            StringAssert.Contains(systemPrompt, "submit a Pull Request on GitHub");
+
+            // Non-document page fallback still exposes Docs repository URL
+            var nonDocTurn = await service.ExecuteTurnAsync(
+                "Where is the documentation repository?",
+                [],
+                0,
+                "en-US",
+                "",
+                null,
+                null,
+                CancellationToken.None,
+                new DocumentTurnContext(
+                    PriorCitations: turn.TurnCitations,
+                    CurrentDocument: null,
+                    DocsRepositoryUrl: "https://github.com/AiursoftWeb/AnduinOS-Docs"));
+            Assert.AreEqual(DocumentAnswerStatus.Completed, nonDocTurn.Answer.Status);
+            var nonDocPrompt = string.Concat(model.Requests.Last().Transcript
+                .Single(m => m.Role == TranscriptRole.System)
+                .Content.OfType<TextBlock>()
+                .Select(b => b.Text));
+            StringAssert.Contains(nonDocPrompt, "Docs repository URL: https://github.com/AiursoftWeb/AnduinOS-Docs");
+        }
+        finally
+        {
+            if (Directory.Exists(tempStorageRoot))
+            {
+                Directory.Delete(tempStorageRoot, recursive: true);
+            }
+        }
     }
 }

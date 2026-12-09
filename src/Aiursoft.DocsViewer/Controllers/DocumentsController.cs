@@ -6,7 +6,6 @@ using Aiursoft.DocsViewer.Entities;
 using Aiursoft.DocsViewer.Models;
 using Aiursoft.DocsViewer.Models.DocumentsViewModels;
 using Aiursoft.DocsViewer.Services;
-using Aiursoft.DocsViewer.Services.BackgroundJobs;
 using Aiursoft.DocsViewer.Services.FileStorage;
 using Aiursoft.Dotlang.Shared;
 using Aiursoft.UiStack.Layout;
@@ -338,39 +337,13 @@ public class DocumentsController(
 
         var html = renderer.RenderHtml(markdown);
 
-        var repoUrl = SyncDocsRepoJob.RedactUrlCredentials(
-            await globalSettingsService.GetSettingValueAsync(SettingsMap.DocsRepoUrl));
-        var repoWebUrl = repoUrl.EndsWith(".git", StringComparison.OrdinalIgnoreCase)
-            ? repoUrl[..^4]
-            : repoUrl;
+        var configuredRepoUrl = await globalSettingsService.GetSettingValueAsync(SettingsMap.DocsRepoUrl);
+        var repoLinks = NavConfig.ResolveRepositoryLinks(configuredRepoUrl, navConfig, doc.FilePath);
+        var gitHubEditUrl = repoLinks.EditUrl;
+        var gitHubHistoryUrl = repoLinks.HistoryUrl;
 
         var docsDir = navConfig?.DocsDir ?? "Docs";
         var docsRootPrefix = $"{docsDir}/";
-
-        string? gitHubEditUrl = null;
-        string? gitHubHistoryUrl = null;
-        if (!string.IsNullOrWhiteSpace(repoUrl))
-        {
-            if (navConfig?.EditUri != null)
-            {
-                if (!string.IsNullOrWhiteSpace(navConfig.EditUri))
-                {
-                    var editUri = navConfig.EditUri.TrimStart('/');
-                    gitHubEditUrl = $"{repoWebUrl}/{editUri}{doc.FilePath.Replace('\\', '/')}";
-
-                    // Derive history URL from the same EditUri: replace edit/ with commits/
-                    var historyUri = editUri.StartsWith("edit/", StringComparison.OrdinalIgnoreCase)
-                        ? "commits/" + editUri[5..]
-                        : editUri;
-                    gitHubHistoryUrl = $"{repoWebUrl}/{historyUri}{doc.FilePath.Replace('\\', '/')}";
-                }
-            }
-            else
-            {
-                gitHubEditUrl = $"{repoWebUrl}/edit/main/{docsRootPrefix}{doc.FilePath.Replace('\\', '/')}";
-                gitHubHistoryUrl = $"{repoWebUrl}/commits/main/{docsRootPrefix}{doc.FilePath.Replace('\\', '/')}";
-            }
-        }
 
         var contributors = await documentContributorService.GetContributorsAsync($"{docsRootPrefix}{doc.FilePath.Replace('\\', '/')}");
         var baseUrl = SeoMetadataExtractor.GetPublicBaseUrl(Request);

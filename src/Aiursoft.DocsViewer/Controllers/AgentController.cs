@@ -98,6 +98,15 @@ public sealed class AgentController(
 
     [HttpGet]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public IActionResult Conversations()
+    {
+        var owner = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(owner)) return Challenge();
+        return ConversationJson(new { Conversations = conversations.ListConversations(owner) });
+    }
+
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public IActionResult Status(Guid conversationId)
     {
         var result = conversations.Status(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty, conversationId);
@@ -115,6 +124,16 @@ public sealed class AgentController(
     public IActionResult Cancel(Guid conversationId) =>
         conversations.Cancel(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty, conversationId)
             ? ConversationJson(new { success = true }) : NotFound();
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Delete(Guid conversationId)
+    {
+        var owner = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(owner)) return Challenge();
+        var deleted = conversations.Delete(owner, conversationId);
+        return ConversationJson(new { Deleted = deleted });
+    }
 
     private static JsonResult ConversationJson(object value, int statusCode = 200) => new(value,
         new Newtonsoft.Json.JsonSerializerSettings

@@ -196,23 +196,47 @@ public sealed class DocumentConversationTests
     }
 
     [TestMethod]
-    public async Task IdleExpiryAndPerUserCapacityDoNotEvictActiveWork()
+    public async Task IdleExpiryEvictsOldestIdleOnNewConversationSupportsListDeleteAndPreservesActiveWork()
     {
         using var test = new Fixture();
-        Guid id = default;
+        var ids = new List<Guid>();
         for (var i = 0; i < 5; i++)
         {
-            id = (await test.Send()).ConversationId!.Value;
+            var created = (await test.Send("owner", null, $"Topic {i + 1} question")).ConversationId!.Value;
+            ids.Add(created);
             await test.Queue.RunNext();
             test.Clock.Now += TimeSpan.FromMinutes(2);
         }
-        Assert.AreEqual("Capacity", (await test.Send()).Error);
+
+        // Starting a 6th conversation automatically evicts the oldest idle conversation (ids[0]) instead of failing with Capacity.
+        var sixthAdmission = await test.Send("owner", null, "Topic 6 question");
+        Assert.IsNull(sixthAdmission.Error);
+        var sixthId = sixthAdmission.ConversationId!.Value;
+        await test.Queue.RunNext();
+
+        Assert.IsNull(test.Service.Status("owner", ids[0]));
+        Assert.IsNotNull(test.Service.Status("owner", ids[1]));
+
+        var listed = test.Service.ListConversations("owner");
+        Assert.AreEqual(5, listed.Count);
+        Assert.AreEqual(sixthId, listed[0].ConversationId);
+        Assert.AreEqual("Topic 6 question", listed[0].Title);
+        Assert.AreEqual(ids[1], listed[4].ConversationId);
+
+        // Owner isolation on Delete & ListConversations
+        Assert.AreEqual(0, test.Service.ListConversations("other").Count);
+        Assert.IsFalse(test.Service.Delete("other", sixthId));
+        Assert.IsTrue(test.Service.Delete("owner", sixthId));
+        Assert.IsNull(test.Service.Status("owner", sixthId));
+        Assert.AreEqual(4, test.Service.ListConversations("owner").Count);
+
+        // 31-minute idle expiry removes idle conversations, while active work is never evicted by idle cleanup.
         test.Clock.Now += TimeSpan.FromMinutes(31);
-        Assert.IsNull(test.Service.Status("owner", id));
-        id = (await test.Send()).ConversationId!.Value;
+        Assert.IsNull(test.Service.Status("owner", ids[4]));
+        var activeId = (await test.Send()).ConversationId!.Value;
         test.Clock.Now += TimeSpan.FromMinutes(31);
-        Assert.IsNotNull(test.Service.Status("owner", id));
-        test.Service.Cancel("owner", id);
+        Assert.IsNotNull(test.Service.Status("owner", activeId));
+        test.Service.Cancel("owner", activeId);
     }
 
     [TestMethod]

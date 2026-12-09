@@ -1,3 +1,4 @@
+using Aiursoft.DocsViewer.Services.BackgroundJobs;
 using Aiursoft.Scanner.Abstractions;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
@@ -9,6 +10,7 @@ namespace Aiursoft.DocsViewer.Services;
 /// - docs_dir: where .md files live (e.g. "Docs")
 /// - nav: ordered sidebar tree with display names and file paths
 /// - homePage: the first document in the nav tree (for the / route)
+/// - repo_url / edit_uri: optional web repository and edit path overrides
 /// </summary>
 public class NavConfigParser(ILogger<NavConfigParser> logger) : IScopedDependency
 {
@@ -46,7 +48,8 @@ public class NavConfigParser(ILogger<NavConfigParser> logger) : IScopedDependenc
                 DocsDir = docsDir,
                 NavItems = navItems,
                 HomePage = homePage,
-                EditUri = config.EditUri
+                EditUri = config.EditUri,
+                RepoUrl = config.RepoUrl
             };
         }
         catch (Exception ex)
@@ -106,12 +109,18 @@ public class NavConfigParser(ILogger<NavConfigParser> logger) : IScopedDependenc
         path.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
 }
 
+public sealed record DocumentRepositoryLinks(
+    string? RepositoryWebUrl,
+    string? EditUrl,
+    string? HistoryUrl);
+
 public class NavConfig
 {
     public string DocsDir { get; set; } = ".";
     public List<NavEntry> NavItems { get; set; } = [];
     public string? HomePage { get; set; }
     public string? EditUri { get; set; }
+    public string? RepoUrl { get; set; }
 
     /// <summary>
     /// Returns the normalized relative path of the configured home page when its source file
@@ -128,6 +137,86 @@ public class NavConfig
         return File.Exists(fullPath)
             ? SeoMetadataExtractor.NormalizeRelativePath(HomePage)
             : null;
+    }
+
+    public static string? NormalizeHttpRepositoryWebUrl(string? rawUrl)
+    {
+        if (string.IsNullOrWhiteSpace(rawUrl))
+        {
+            return null;
+        }
+
+        var redacted = SyncDocsRepoJob.RedactUrlCredentials(rawUrl.Trim()).TrimEnd('/');
+        if (!Uri.TryCreate(redacted, UriKind.Absolute, out var uri) ||
+            uri.Scheme is not ("http" or "https"))
+        {
+            return null;
+        }
+
+        var webUrl = redacted.EndsWith(".git", StringComparison.OrdinalIgnoreCase)
+            ? redacted[..^4].TrimEnd('/')
+            : redacted;
+
+        return Uri.TryCreate(webUrl, UriKind.Absolute, out var webUri) &&
+               webUri.Scheme is "http" or "https"
+            ? webUrl
+            : null;
+    }
+
+    public static DocumentRepositoryLinks ResolveRepositoryLinks(
+        string? configuredRepoUrl,
+        NavConfig? navConfig,
+        string? documentFilePath)
+    {
+        var repoWebUrl = NormalizeHttpRepositoryWebUrl(configuredRepoUrl)
+            ?? NormalizeHttpRepositoryWebUrl(navConfig?.RepoUrl);
+        if (string.IsNullOrWhiteSpace(repoWebUrl))
+        {
+            return new DocumentRepositoryLinks(null, null, null);
+        }
+
+        if (string.IsNullOrWhiteSpace(documentFilePath))
+        {
+            return new DocumentRepositoryLinks(repoWebUrl, null, null);
+        }
+
+        var escapedDocPath = SeoMetadataExtractor.GetEscapedRelativeUrlPath(documentFilePath);
+        if (string.IsNullOrWhiteSpace(escapedDocPath))
+        {
+            return new DocumentRepositoryLinks(repoWebUrl, null, null);
+        }
+
+        if (navConfig?.EditUri != null)
+        {
+            // In MkDocs / ProperDocs, explicit empty edit_uri: "" disables per-page edit links.
+            if (string.IsNullOrWhiteSpace(navConfig.EditUri))
+            {
+                return new DocumentRepositoryLinks(repoWebUrl, null, null);
+            }
+
+            var editUri = navConfig.EditUri.TrimStart('/');
+            if (!editUri.EndsWith('/') && !editUri.EndsWith('?') && !editUri.EndsWith('='))
+            {
+                editUri += "/";
+            }
+
+            var editUrl = $"{repoWebUrl}/{editUri}{escapedDocPath}";
+            var historyUri = editUri.StartsWith("edit/", StringComparison.OrdinalIgnoreCase)
+                ? "commits/" + editUri[5..]
+                : editUri;
+            var historyUrl = $"{repoWebUrl}/{historyUri}{escapedDocPath}";
+            return new DocumentRepositoryLinks(repoWebUrl, editUrl, historyUrl);
+        }
+
+        var docsDir = navConfig?.DocsDir ?? "Docs";
+        var docsRootPrefix = string.IsNullOrWhiteSpace(docsDir) || docsDir == "."
+            ? string.Empty
+            : $"{docsDir.Trim('/')}/";
+
+        return new DocumentRepositoryLinks(
+            repoWebUrl,
+            $"{repoWebUrl}/edit/main/{docsRootPrefix}{escapedDocPath}",
+            $"{repoWebUrl}/commits/main/{docsRootPrefix}{escapedDocPath}");
     }
 }
 
@@ -149,4 +238,7 @@ public class MkDocsConfig
 
     [YamlMember(Alias = "edit_uri")]
     public string? EditUri { get; set; }
+
+    [YamlMember(Alias = "repo_url")]
+    public string? RepoUrl { get; set; }
 }
