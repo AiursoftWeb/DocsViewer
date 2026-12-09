@@ -51,6 +51,9 @@
   <data name="Generating…" xml:space="preserve">
     <value>Genererar…</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>Gästläge: upp till 4 frågor var 15:e minut.</value>
+  </data>
   <data name="Hi! Ask me anything while you read." xml:space="preserve">
     <value>Hej! Fråga mig vad som helst medan du läser.</value>
   </data>
@@ -102,6 +105,9 @@
   <data name="Send question" xml:space="preserve">
     <value>Skicka fråga</value>
   </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>Logga in</value>
+  </data>
   <data name="Sources" xml:space="preserve">
     <value>Källor</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Understanding your question with this page…" xml:space="preserve">
     <value>Förstår din fråga med hjälp av den här sidan…</value>
+  </data>
+  <data name="Up to 2 recent chats" xml:space="preserve">
+    <value>Upp till 2 tidigare chattar</value>
   </data>
   <data name="Up to 5 recent chats" xml:space="preserve">
     <value>Upp till 5 senaste chattar</value>

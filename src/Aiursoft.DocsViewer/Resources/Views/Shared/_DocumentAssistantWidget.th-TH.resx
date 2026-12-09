@@ -51,6 +51,9 @@
   <data name="Generating…" xml:space="preserve">
     <value>กำลังสร้าง…</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>โหมดแขก: ถามได้สูงสุด 4 คำถามทุก 15 นาที</value>
+  </data>
   <data name="Hi! Ask me anything while you read." xml:space="preserve">
     <value>สวัสดี! ถามอะไรก็ได้ในระหว่างที่อ่าน</value>
   </data>
@@ -102,6 +105,9 @@
   <data name="Send question" xml:space="preserve">
     <value>ส่งคำถาม</value>
   </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>เข้าสู่ระบบ</value>
+  </data>
   <data name="Sources" xml:space="preserve">
     <value>แหล่งข้อมูล</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Understanding your question with this page…" xml:space="preserve">
     <value>กำลังทำความเข้าใจคำถามของคุณจากหน้านี้…</value>
+  </data>
+  <data name="Up to 2 recent chats" xml:space="preserve">
+    <value>แชทล่าสุดสูงสุด 2 รายการ</value>
   </data>
   <data name="Up to 5 recent chats" xml:space="preserve">
     <value>บทสนทนาล่าสุดสูงสุด 5 รายการ</value>

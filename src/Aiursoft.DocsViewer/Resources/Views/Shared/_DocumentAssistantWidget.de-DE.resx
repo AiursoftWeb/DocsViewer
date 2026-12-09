@@ -51,6 +51,9 @@
   <data name="Generating…" xml:space="preserve">
     <value>Wird generiert…</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>Gastmodus: maximal 4 Fragen alle 15 Minuten.</value>
+  </data>
   <data name="Hi! Ask me anything while you read." xml:space="preserve">
     <value>Hallo! Frag mich während des Lesens alles, was du möchtest.</value>
   </data>
@@ -102,6 +105,9 @@
   <data name="Send question" xml:space="preserve">
     <value>Frage senden</value>
   </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>Anmelden</value>
+  </data>
   <data name="Sources" xml:space="preserve">
     <value>Quellen</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Understanding your question with this page…" xml:space="preserve">
     <value>Ihre Frage wird im Zusammenhang mit dieser Seite verstanden…</value>
+  </data>
+  <data name="Up to 2 recent chats" xml:space="preserve">
+    <value>Bis zu 2 kürzliche Chats</value>
   </data>
   <data name="Up to 5 recent chats" xml:space="preserve">
     <value>Bis zu 5 aktuelle Chats</value>

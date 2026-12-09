@@ -51,6 +51,9 @@
   <data name="Generating…" xml:space="preserve">
     <value>생성 중…</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>게스트 모드: 15분당 최대 4개의 질문 가능.</value>
+  </data>
   <data name="Hi! Ask me anything while you read." xml:space="preserve">
     <value>안녕하세요! 읽으시는 동안 무엇이든 물어보세요.</value>
   </data>
@@ -102,6 +105,9 @@
   <data name="Send question" xml:space="preserve">
     <value>질문 전송</value>
   </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>로그인</value>
+  </data>
   <data name="Sources" xml:space="preserve">
     <value>출처</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Understanding your question with this page…" xml:space="preserve">
     <value>이 페이지를 기반으로 질문을 이해하는 중…</value>
+  </data>
+  <data name="Up to 2 recent chats" xml:space="preserve">
+    <value>최근 채팅 2건까지</value>
   </data>
   <data name="Up to 5 recent chats" xml:space="preserve">
     <value>최근 5개까지의 채팅</value>

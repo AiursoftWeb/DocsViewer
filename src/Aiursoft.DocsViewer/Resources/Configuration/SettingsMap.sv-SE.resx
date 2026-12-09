@@ -39,6 +39,9 @@
   <data name="Agent Model" xml:space="preserve">
     <value>Agentmodell</value>
   </data>
+  <data name="Allow Anonymous Agent" xml:space="preserve">
+    <value>Tillåt anonym agent</value>
+  </data>
   <data name="Allow User Adjust Nickname" xml:space="preserve">
     <value>Tillåt Användare Ändra Smeknamn</value>
   </data>
@@ -47,6 +50,9 @@
   </data>
   <data name="Allow users to adjust their nickname in the profile management page." xml:space="preserve">
     <value>Tillåt användare att ändra sitt smeknamn på sidan för profilhantering.</value>
+  </data>
+  <data name="Allow visitors who are not signed in to use the Document Assistant with stricter rate limits (up to 4 questions per 15 minutes per IP and a site-wide anonymous budget). Automatically disabled whenever Require Login to Read is enabled." xml:space="preserve">
+    <value>Tillåt besökare som inte är inloggade att använda Dokumentassistenten med striktare hastighetsbegränsningar (upp till 4 frågor per 15 minuter per IP och ett sajtövergripande anonymt budget). Inaktiveras automatiskt när Kräv inloggning för att läsa är aktiverat.</value>
   </data>
   <data name="Brand Home URL" xml:space="preserve">
     <value>Hemsida för varumärke</value>

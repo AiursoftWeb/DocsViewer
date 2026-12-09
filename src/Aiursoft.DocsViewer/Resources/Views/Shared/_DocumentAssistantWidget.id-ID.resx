@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+      <data name="Analyzing your question…" xml:space="preserve">
+    <value>Menganalisis pertanyaan Anda…</value>
+  </data>
+  <data name="Ask Docs Assistant" xml:space="preserve">
+    <value>Tanya Asisten Dokumen</value>
+  </data>
+  <data name="Ask a question about the documentation" xml:space="preserve">
+    <value>Ajukan pertanyaan tentang dokumentasi</value>
+  </data>
+  <data name="Ask a question about the documentation…" xml:space="preserve">
+    <value>Ajukan pertanyaan tentang dokumentasi…</value>
+  </data>
+  <data name="Ask about this page or any document…" xml:space="preserve">
+    <value>Tanyakan tentang halaman ini atau dokumen mana pun…</value>
+  </data>
+  <data name="Broadening search across documentation…" xml:space="preserve">
+    <value>Memperluas pencarian di seluruh dokumentasi…</value>
+  </data>
+  <data name="Connection interrupted. Reconnecting…" xml:space="preserve">
+    <value>Koneksi terputus. Menghubungkan kembali…</value>
+  </data>
+  <data name="Current" xml:space="preserve">
+    <value>Saat Ini</value>
+  </data>
+  <data name="Docs Assistant" xml:space="preserve">
+    <value>Asisten Dokumen</value>
+  </data>
+  <data name="Find related documents on this topic" xml:space="preserve">
+    <value>Cari dokumen terkait tentang topik ini</value>
+  </data>
+  <data name="Generating…" xml:space="preserve">
+    <value>Membuat…</value>
+  </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>Mode tamu: hingga 4 pertanyaan setiap 15 menit.</value>
+  </data>
+  <data name="Hi! Ask me anything while you read." xml:space="preserve">
+    <value>Halo! Tanyakan apa saja saat Anda membaca.</value>
+  </data>
+  <data name="How is this documentation organized?" xml:space="preserve">
+    <value>Bagaimana dokumentasi ini disusun?</value>
+  </data>
+  <data name="I know which page you are viewing and can look up exact sections across the documentation with verified citations." xml:space="preserve">
+    <value>Saya tahu halaman mana yang sedang Anda tampilkan dan dapat mencari bagian persisnya di seluruh dokumentasi dengan sitasi yang terverifikasi.</value>
+  </data>
+  <data name="I search across the indexed documentation and attach clickable source references to every answer." xml:space="preserve">
+    <value>Saya mencari di seluruh dokumentasi yang terindeks dan melampirkan referensi sumber yang dapat diklik ke setiap jawaban.</value>
+  </data>
+  <data name="Indexed documentation companion" xml:space="preserve">
+    <value>Pendamping dokumentasi terindeks</value>
+  </data>
+  <data name="Minimize assistant" xml:space="preserve">
+    <value>Perkecil asisten</value>
+  </data>
+  <data name="New conversation" xml:space="preserve">
+    <value>Percakapan baru</value>
+  </data>
+  <data name="No direct match for this query" xml:space="preserve">
+    <value>Tidak ada kecocokan langsung untuk kueri ini</value>
+  </data>
+  <data name="No recent conversations yet." xml:space="preserve">
+    <value>Belum ada percakapan terbaru.</value>
+  </data>
+  <data name="Reading matched documents and drafting answer…" xml:space="preserve">
+    <value>Membaca dokumen yang cocok dan menyusun jawaban…</value>
+  </data>
+  <data name="Recent conversations" xml:space="preserve">
+    <value>Percakapan terbaru</value>
+  </data>
+  <data name="Remove conversation" xml:space="preserve">
+    <value>Hapus percakapan</value>
+  </data>
+  <data name="Reviewed documents" xml:space="preserve">
+    <value>Dokumen yang ditinjau</value>
+  </data>
+  <data name="Search query" xml:space="preserve">
+    <value>Kueri pencarian</value>
+  </data>
+  <data name="Searched documentation" xml:space="preserve">
+    <value>Mencari dokumentasi</value>
+  </data>
+  <data name="Searching documentation…" xml:space="preserve">
+    <value>Mencari dokumentasi…</value>
+  </data>
+  <data name="Send question" xml:space="preserve">
+    <value>Kirim pertanyaan</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>Masuk</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Sumber</value>
+  </data>
+  <data name="Stop generating" xml:space="preserve">
+    <value>Hentikan pembuatan</value>
+  </data>
+  <data name="Stopped generating." xml:space="preserve">
+    <value>Pembuatan dihentikan.</value>
+  </data>
+  <data name="Stopping the current turn…" xml:space="preserve">
+    <value>Menghentikan giliran saat ini…</value>
+  </data>
+  <data name="Summarize the key takeaways of this page" xml:space="preserve">
+    <value>Ringkas poin-poin penting dari halaman ini</value>
+  </data>
+  <data name="The request could not be completed. Please try again." xml:space="preserve">
+    <value>Permintaan tidak dapat diselesaikan. Silakan coba lagi.</value>
+  </data>
+  <data name="This conversation expired. Start a new conversation to continue." xml:space="preserve">
+    <value>Percakapan ini kedaluwarsa. Mulai percakapan baru untuk melanjutkan.</value>
+  </data>
+  <data name="Understanding your question with this page…" xml:space="preserve">
+    <value>Memahami pertanyaan Anda dengan halaman ini…</value>
+  </data>
+  <data name="Up to 2 recent chats" xml:space="preserve">
+    <value>Hingga 2 obrolan terbaru</value>
+  </data>
+  <data name="Up to 5 recent chats" xml:space="preserve">
+    <value>Hingga 5 obrolan terbaru</value>
+  </data>
+  <data name="What are the key steps or settings on this page?" xml:space="preserve">
+    <value>Apa langkah atau pengaturan utama di halaman ini?</value>
+  </data>
+  <data name="What getting-started guides are available here?" xml:space="preserve">
+    <value>Panduan apa yang tersedia di sini untuk memulai?</value>
+  </data>
+  <data name="turns" xml:space="preserve">
+    <value>giliran</value>
+  </data>
+
+</root>

@@ -18,8 +18,14 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="Document Assistant" xml:space="preserve">
+      <data name="Anonymous visitors can ask up to 4 questions every 15 minutes. Try again in {0} min, or sign in for higher limits." xml:space="preserve">
+    <value>匿名訪客每 15 分鐘最多可提問 4 個問題。請在 {0} 分鐘後再試，或登入以獲得更高的限制。</value>
+  </data>
+  <data name="Document Assistant" xml:space="preserve">
     <value>文件助理</value>
+  </data>
+  <data name="Guest assistant usage is temporarily at capacity. Try again in {0} min, or sign in to continue immediately." xml:space="preserve">
+    <value>訪客助理使用量已暫時達到上限。請在 {0} 分鐘後再試一次，或登入以立即繼續。</value>
   </data>
   <data name="Please enter a question of at most 2000 characters." xml:space="preserve">
     <value>請輸入最多 2000 個字元的問題。</value>
@@ -35,6 +41,9 @@
   </data>
   <data name="The assistant is busy or you already have a question in progress. Please try again shortly." xml:space="preserve">
     <value>助理正忙，或您已有一個問題正在處理中。請稍後再試。</value>
+  </data>
+  <data name="The assistant is busy right now. Please try again shortly, or sign in for priority access." xml:space="preserve">
+    <value>助理目前正忙，請稍後再試，或登入以獲得優先存取權限。</value>
   </data>
   <data name="The assistant is not configured." xml:space="preserve">
     <value>助理尚未設定。</value>

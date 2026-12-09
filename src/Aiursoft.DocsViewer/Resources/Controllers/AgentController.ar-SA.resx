@@ -18,8 +18,14 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="Document Assistant" xml:space="preserve">
+      <data name="Anonymous visitors can ask up to 4 questions every 15 minutes. Try again in {0} min, or sign in for higher limits." xml:space="preserve">
+    <value>يمكن للزوار غير المسجلين طرح ما يصل إلى 4 أسئلة كل 15 دقيقة. حاول مرة أخرى خلال {0} دقيقة، أو سجّل الدخول للحصول على حدود أعلى.</value>
+  </data>
+  <data name="Document Assistant" xml:space="preserve">
     <value>مساعد المستندات</value>
+  </data>
+  <data name="Guest assistant usage is temporarily at capacity. Try again in {0} min, or sign in to continue immediately." xml:space="preserve">
+    <value>استخدام المساعد للضيوف ممتلئ مؤقتًا. حاول مرة أخرى خلال {0} دقيقة، أو سجّل الدخول للمتابعة فورًا.</value>
   </data>
   <data name="Please enter a question of at most 2000 characters." xml:space="preserve">
     <value>يرجى إدخال سؤال من 2000 حرف كحد أقصى.</value>
@@ -35,6 +41,9 @@
   </data>
   <data name="The assistant is busy or you already have a question in progress. Please try again shortly." xml:space="preserve">
     <value>المساعد مشغول أو لديك سؤال قيد التنفيذ بالفعل. يرجى المحاولة مرة أخرى بعد قليل.</value>
+  </data>
+  <data name="The assistant is busy right now. Please try again shortly, or sign in for priority access." xml:space="preserve">
+    <value>المساعد مشغول في الوقت الحالي. يرجى المحاولة مرة أخرى بعد قليل، أو تسجيل الدخول للحصول على وصول ذو أولوية.</value>
   </data>
   <data name="The assistant is not configured." xml:space="preserve">
     <value>المساعد غير مُهيأ.</value>

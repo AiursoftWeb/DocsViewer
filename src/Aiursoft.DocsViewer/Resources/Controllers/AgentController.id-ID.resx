@@ -18,8 +18,14 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="Document Assistant" xml:space="preserve">
+      <data name="Anonymous visitors can ask up to 4 questions every 15 minutes. Try again in {0} min, or sign in for higher limits." xml:space="preserve">
+    <value>Pengunjung anonim dapat mengajukan hingga 4 pertanyaan setiap 15 menit. Coba lagi dalam {0} menit, atau masuk untuk batas yang lebih tinggi.</value>
+  </data>
+  <data name="Document Assistant" xml:space="preserve">
     <value>Asisten Dokumen</value>
+  </data>
+  <data name="Guest assistant usage is temporarily at capacity. Try again in {0} min, or sign in to continue immediately." xml:space="preserve">
+    <value>Penggunaan asisten tamu saat ini sedang penuh. Coba lagi dalam {0} menit, atau masuk untuk melanjutkan segera.</value>
   </data>
   <data name="Please enter a question of at most 2000 characters." xml:space="preserve">
     <value>Silakan masukkan pertanyaan dengan maksimal 2000 karakter.</value>
@@ -35,6 +41,9 @@
   </data>
   <data name="The assistant is busy or you already have a question in progress. Please try again shortly." xml:space="preserve">
     <value>Asisten sedang sibuk atau Anda sudah memiliki pertanyaan yang sedang diproses. Silakan coba lagi sebentar lagi.</value>
+  </data>
+  <data name="The assistant is busy right now. Please try again shortly, or sign in for priority access." xml:space="preserve">
+    <value>Asisten sedang sibuk saat ini. Silakan coba lagi sebentar lagi, atau masuk untuk akses prioritas.</value>
   </data>
   <data name="The assistant is not configured." xml:space="preserve">
     <value>Asisten belum dikonfigurasi.</value>

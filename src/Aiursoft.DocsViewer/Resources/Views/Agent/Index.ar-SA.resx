@@ -51,6 +51,9 @@
   <data name="Follow-up questions retain this conversation&apos;s context. Conversations expire after 30 idle minutes and are lost on server restart. Questions and selected excerpts are sent to the configured model service." xml:space="preserve">
     <value>تحتفظ أسئلة المتابعة بسياق هذا المحادثة. تنتهي المحادثات بعد 30 دقيقة من عدم النشاط وتُفقد عند إعادة تشغيل الخادم. تُرسل الأسئلة والمقتطفات المختارة إلى خدمة النموذج المُهيأة.</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>وضع الضيف: حتى 4 أسئلة كل 15 دقيقة.</value>
+  </data>
   <data name="Matching documents" xml:space="preserve">
     <value>الوثائق المطابقة</value>
   </data>
@@ -74,6 +77,9 @@
   </data>
   <data name="Searching indexed documentation" xml:space="preserve">
     <value>البحث في الوثائق المفهرسة</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>تسجيل الدخول</value>
   </data>
   <data name="Sources" xml:space="preserve">
     <value>المصادر</value>

@@ -18,8 +18,14 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="Document Assistant" xml:space="preserve">
+      <data name="Anonymous visitors can ask up to 4 questions every 15 minutes. Try again in {0} min, or sign in for higher limits." xml:space="preserve">
+    <value>Анонімні відвідувачі можуть ставити не більше 4 запитань кожні 15 хвилин. Спробуйте ще раз через {0} хв. або увійдіть, щоб отримати вищі ліміти.</value>
+  </data>
+  <data name="Document Assistant" xml:space="preserve">
     <value>Асистент документів</value>
+  </data>
+  <data name="Guest assistant usage is temporarily at capacity. Try again in {0} min, or sign in to continue immediately." xml:space="preserve">
+    <value>Використання гостьового асистента тимчасово на межі можливостей. Спробуйте ще раз через {0} хв або увійдіть, щоб продовжити негайно.</value>
   </data>
   <data name="Please enter a question of at most 2000 characters." xml:space="preserve">
     <value>Будь ласка, введіть запитання з кількістю символів не більше 2000.</value>
@@ -35,6 +41,9 @@
   </data>
   <data name="The assistant is busy or you already have a question in progress. Please try again shortly." xml:space="preserve">
     <value>Асистент зайнятий або у вас вже є запитання, що обробляється. Будь ласка, спробуйте знову через кілька хвилин.</value>
+  </data>
+  <data name="The assistant is busy right now. Please try again shortly, or sign in for priority access." xml:space="preserve">
+    <value>Асистент зараз зайнятий. Будь ласка, спробуйте ще раз через кілька хвилин або увійдіть, щоб отримати пріоритетний доступ.</value>
   </data>
   <data name="The assistant is not configured." xml:space="preserve">
     <value>Асистента не налаштовано.</value>

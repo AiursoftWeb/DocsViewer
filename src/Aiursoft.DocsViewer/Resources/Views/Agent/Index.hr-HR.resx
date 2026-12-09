@@ -48,6 +48,9 @@
   <data name="Documentation search is waiting for approval" xml:space="preserve">
     <value>Pretraga dokumentacije čeka odobrenje</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>Gostinski način: do 4 pitanja svakih 15 minuta.</value>
+  </data>
   <data name="Matching documents" xml:space="preserve">
     <value>Podudarani dokumenti</value>
   </data>
@@ -71,6 +74,9 @@
   </data>
   <data name="Searching indexed documentation" xml:space="preserve">
     <value>Pretraga indeksirane dokumentacije</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>Prijavi se</value>
   </data>
   <data name="Sources" xml:space="preserve">
     <value>Izvori</value>

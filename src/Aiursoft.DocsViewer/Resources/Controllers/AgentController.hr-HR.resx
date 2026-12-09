@@ -18,8 +18,14 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="Document Assistant" xml:space="preserve">
+      <data name="Anonymous visitors can ask up to 4 questions every 15 minutes. Try again in {0} min, or sign in for higher limits." xml:space="preserve">
+    <value>Anonimni posjetitelji mogu postaviti najviše 4 pitanja svakih 15 minuta. Pokušajte ponovno za {0} min, ili se prijavite za veća ograničenja.</value>
+  </data>
+  <data name="Document Assistant" xml:space="preserve">
     <value>Pomoćnik za dokumentaciju</value>
+  </data>
+  <data name="Guest assistant usage is temporarily at capacity. Try again in {0} min, or sign in to continue immediately." xml:space="preserve">
+    <value>Korištenje gostujućeg asistenta privremeno je doseglo svoj kapacitet. Pokušajte ponovno za {0} min ili se prijavite da biste odmah nastavili.</value>
   </data>
   <data name="Please enter a question of at most 2000 characters." xml:space="preserve">
     <value>Unesite pitanje od najviše 2000 znakova.</value>
@@ -35,6 +41,9 @@
   </data>
   <data name="The assistant is busy or you already have a question in progress. Please try again shortly." xml:space="preserve">
     <value>Pomoćnik je zauzet ili već imate pitanje u tijeku. Pokušajte ponovno za kratko.</value>
+  </data>
+  <data name="The assistant is busy right now. Please try again shortly, or sign in for priority access." xml:space="preserve">
+    <value>Pomoćnik je trenutačno zauzet. Pokušajte ponovno za nekoliko trenutaka ili se prijavite za prioritetni pristup.</value>
   </data>
   <data name="The assistant is not configured." xml:space="preserve">
     <value>Pomoćnik nije konfiguriran.</value>

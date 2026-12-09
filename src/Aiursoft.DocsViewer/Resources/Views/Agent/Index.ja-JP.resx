@@ -51,6 +51,9 @@
   <data name="Follow-up questions retain this conversation&apos;s context. Conversations expire after 30 idle minutes and are lost on server restart. Questions and selected excerpts are sent to the configured model service." xml:space="preserve">
     <value>フォローアップの質問は、この会話の文脈を引き継ぎます。会話は30分間アイドル状態が続くと期限切れとなり、サーバー再起動時に失われます。質問と選択された抜粋は、設定されたモデルサービスに送信されます。</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>ゲストモード：15分ごとに最大4問まで。</value>
+  </data>
   <data name="Matching documents" xml:space="preserve">
     <value>該当ドキュメント</value>
   </data>
@@ -74,6 +77,9 @@
   </data>
   <data name="Searching indexed documentation" xml:space="preserve">
     <value>インデックス付きドキュメントを検索中</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>サインイン</value>
   </data>
   <data name="Sources" xml:space="preserve">
     <value>ソース</value>

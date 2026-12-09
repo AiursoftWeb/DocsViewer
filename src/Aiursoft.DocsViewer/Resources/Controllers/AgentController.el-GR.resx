@@ -18,8 +18,14 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="Document Assistant" xml:space="preserve">
+      <data name="Anonymous visitors can ask up to 4 questions every 15 minutes. Try again in {0} min, or sign in for higher limits." xml:space="preserve">
+    <value>Οι ανώνυμοι επισκέπτες μπορούν να κάνουν έως και 4 ερωτήσεις κάθε 15 λεπτά. Δοκιμάστε ξανά σε {0} λεπτά ή συνδεθείτε για υψηλότερα όρια.</value>
+  </data>
+  <data name="Document Assistant" xml:space="preserve">
     <value>Βοηθός Εγγράφων</value>
+  </data>
+  <data name="Guest assistant usage is temporarily at capacity. Try again in {0} min, or sign in to continue immediately." xml:space="preserve">
+    <value>Η χρήση του βοηθού για επισκέπτες είναι προσωρινά σε μέγιστη χωρητικότητα. Δοκιμάστε ξανά σε {0} λεπτά ή συνδεθείτε για να συνεχίσετε αμέσως.</value>
   </data>
   <data name="Please enter a question of at most 2000 characters." xml:space="preserve">
     <value>Παρακαλώ εισάγετε μια ερώτηση με μήκος έως 2000 χαρακτήρες.</value>
@@ -35,6 +41,9 @@
   </data>
   <data name="The assistant is busy or you already have a question in progress. Please try again shortly." xml:space="preserve">
     <value>Ο βοηθός είναι απασχολημένος ή ήδη έχετε μια ερώτηση σε εξέλιξη. Παρακαλώ προσπαθήστε ξανά shortly.</value>
+  </data>
+  <data name="The assistant is busy right now. Please try again shortly, or sign in for priority access." xml:space="preserve">
+    <value>Ο βοηθός είναι απασχολημένος αυτή τη στιγμή. Παρακαλώ προσπαθήστε ξανά shortly, ή συνδεθείτε για πρόσβαση προτεραιότητας.</value>
   </data>
   <data name="The assistant is not configured." xml:space="preserve">
     <value>Ο βοηθός δεν έχει ρυθμιστεί.</value>

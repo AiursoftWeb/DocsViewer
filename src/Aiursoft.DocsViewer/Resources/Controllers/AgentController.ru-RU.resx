@@ -18,8 +18,14 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="Document Assistant" xml:space="preserve">
+      <data name="Anonymous visitors can ask up to 4 questions every 15 minutes. Try again in {0} min, or sign in for higher limits." xml:space="preserve">
+    <value>Анонимные посетители могут задать не более 4 вопросов каждые 15 минут. Повторите попытку через {0} мин или войдите в систему для более высоких лимитов.</value>
+  </data>
+  <data name="Document Assistant" xml:space="preserve">
     <value>Ассистент документации</value>
+  </data>
+  <data name="Guest assistant usage is temporarily at capacity. Try again in {0} min, or sign in to continue immediately." xml:space="preserve">
+    <value>Использование гостевого ассистента временно исчерпано. Повторите попытку через {0} мин. или войдите в систему, чтобы продолжить немедленно.</value>
   </data>
   <data name="Please enter a question of at most 2000 characters." xml:space="preserve">
     <value>Пожалуйста, введите вопрос не более чем из 2000 символов.</value>
@@ -35,6 +41,9 @@
   </data>
   <data name="The assistant is busy or you already have a question in progress. Please try again shortly." xml:space="preserve">
     <value>Ассистент занят или у вас уже есть вопрос в обработке. Пожалуйста, попробуйте снова через некоторое время.</value>
+  </data>
+  <data name="The assistant is busy right now. Please try again shortly, or sign in for priority access." xml:space="preserve">
+    <value>Ассистент сейчас занят. Повторите попытку через некоторое время или войдите в систему, чтобы получить приоритетный доступ.</value>
   </data>
   <data name="The assistant is not configured." xml:space="preserve">
     <value>Помощник не настроен.</value>

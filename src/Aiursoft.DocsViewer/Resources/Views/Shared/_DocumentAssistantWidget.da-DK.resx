@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+      <data name="Analyzing your question…" xml:space="preserve">
+    <value>Analyserer dit spørgsmål…</value>
+  </data>
+  <data name="Ask Docs Assistant" xml:space="preserve">
+    <value>Spørg dokumentassistenten</value>
+  </data>
+  <data name="Ask a question about the documentation" xml:space="preserve">
+    <value>Stil et spørgsmål om dokumentationen</value>
+  </data>
+  <data name="Ask a question about the documentation…" xml:space="preserve">
+    <value>Stil et spørgsmål om dokumentationen…</value>
+  </data>
+  <data name="Ask about this page or any document…" xml:space="preserve">
+    <value>Spørg om denne side eller et dokument…</value>
+  </data>
+  <data name="Broadening search across documentation…" xml:space="preserve">
+    <value>Udvider søgningen i dokumentationen…</value>
+  </data>
+  <data name="Connection interrupted. Reconnecting…" xml:space="preserve">
+    <value>Forbindelse afbrudt. Opretter ny forbindelse…</value>
+  </data>
+  <data name="Current" xml:space="preserve">
+    <value>Aktuel</value>
+  </data>
+  <data name="Docs Assistant" xml:space="preserve">
+    <value>Dokumentationsassistent</value>
+  </data>
+  <data name="Find related documents on this topic" xml:space="preserve">
+    <value>Find relaterede dokumenter om dette emne</value>
+  </data>
+  <data name="Generating…" xml:space="preserve">
+    <value>Genererer…</value>
+  </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>Gæstetilstand: op til 4 spørgsmål hver 15. minut.</value>
+  </data>
+  <data name="Hi! Ask me anything while you read." xml:space="preserve">
+    <value>Hej! Spørg mig om alt, mens du læser.</value>
+  </data>
+  <data name="How is this documentation organized?" xml:space="preserve">
+    <value>Hvordan er denne dokumentation organiseret?</value>
+  </data>
+  <data name="I know which page you are viewing and can look up exact sections across the documentation with verified citations." xml:space="preserve">
+    <value>Jeg ved, hvilken side du ser på, og kan slå præcise afsnit op i dokumentationen med verificerede citationer.</value>
+  </data>
+  <data name="I search across the indexed documentation and attach clickable source references to every answer." xml:space="preserve">
+    <value>Jeg søger i den indekserede dokumentation og vedhæfter klikbare kildehenvisninger til hvert svar.</value>
+  </data>
+  <data name="Indexed documentation companion" xml:space="preserve">
+    <value>Indekseret dokumentationsassistent</value>
+  </data>
+  <data name="Minimize assistant" xml:space="preserve">
+    <value>Minimer assistenten</value>
+  </data>
+  <data name="New conversation" xml:space="preserve">
+    <value>Ny samtale</value>
+  </data>
+  <data name="No direct match for this query" xml:space="preserve">
+    <value>Ingen direkte match for denne forespørgsel</value>
+  </data>
+  <data name="No recent conversations yet." xml:space="preserve">
+    <value>Ingen recente samtaler endnu.</value>
+  </data>
+  <data name="Reading matched documents and drafting answer…" xml:space="preserve">
+    <value>Læser matchede dokumenter og udarbejder svar…</value>
+  </data>
+  <data name="Recent conversations" xml:space="preserve">
+    <value>Seneste samtaler</value>
+  </data>
+  <data name="Remove conversation" xml:space="preserve">
+    <value>Fjern samtale</value>
+  </data>
+  <data name="Reviewed documents" xml:space="preserve">
+    <value>Gennemgåede dokumenter</value>
+  </data>
+  <data name="Search query" xml:space="preserve">
+    <value>Søgeforespørgsel</value>
+  </data>
+  <data name="Searched documentation" xml:space="preserve">
+    <value>Søgte i dokumentationen</value>
+  </data>
+  <data name="Searching documentation…" xml:space="preserve">
+    <value>Søger i dokumentationen…</value>
+  </data>
+  <data name="Send question" xml:space="preserve">
+    <value>Send spørgsmål</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>Log ind</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Kilder</value>
+  </data>
+  <data name="Stop generating" xml:space="preserve">
+    <value>Stop generering</value>
+  </data>
+  <data name="Stopped generating." xml:space="preserve">
+    <value>Generering stoppet.</value>
+  </data>
+  <data name="Stopping the current turn…" xml:space="preserve">
+    <value>Stopper den aktuelle omgang…</value>
+  </data>
+  <data name="Summarize the key takeaways of this page" xml:space="preserve">
+    <value>Opsummer de vigtigste pointer fra denne side</value>
+  </data>
+  <data name="The request could not be completed. Please try again." xml:space="preserve">
+    <value>Anmodningen kunne ikke fuldføres. Prøv venligst igen.</value>
+  </data>
+  <data name="This conversation expired. Start a new conversation to continue." xml:space="preserve">
+    <value>Denne samtale er udløbet. Start en ny samtale for at fortsætte.</value>
+  </data>
+  <data name="Understanding your question with this page…" xml:space="preserve">
+    <value>Forstår dit spørgsmål i forhold til denne side…</value>
+  </data>
+  <data name="Up to 2 recent chats" xml:space="preserve">
+    <value>Op til 2 seneste chats</value>
+  </data>
+  <data name="Up to 5 recent chats" xml:space="preserve">
+    <value>Op til 5 seneste chats</value>
+  </data>
+  <data name="What are the key steps or settings on this page?" xml:space="preserve">
+    <value>Hvad er de vigtigste trin eller indstillinger på denne side?</value>
+  </data>
+  <data name="What getting-started guides are available here?" xml:space="preserve">
+    <value>Hvilke introduktionsguider er tilgængelige her?</value>
+  </data>
+  <data name="turns" xml:space="preserve">
+    <value>omgange</value>
+  </data>
+
+</root>

@@ -51,6 +51,9 @@
   <data name="Follow-up questions retain this conversation&apos;s context. Conversations expire after 30 idle minutes and are lost on server restart. Questions and selected excerpts are sent to the configured model service." xml:space="preserve">
     <value>Seuraavat kysymykset säilyttävät tämän keskustelun kontekstin. Keskustelut vanhenevat 30 minuutin käyttämättömyyden jälkeen ja häviävät palvelimen uudelleenkäynnistyksen yhteydessä. Kysymykset ja valitut otteet lähetetään konfiguroituteen mallipalveluun.</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>Vieraatila: enintään 4 kysymystä 15 minuutin aikana.</value>
+  </data>
   <data name="Matching documents" xml:space="preserve">
     <value>Oikein täsmäävät asiakirjat</value>
   </data>
@@ -74,6 +77,9 @@
   </data>
   <data name="Searching indexed documentation" xml:space="preserve">
     <value>Etsitään indeksoidusta dokumentaatiosta</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>Kirjaudu sisään</value>
   </data>
   <data name="Sources" xml:space="preserve">
     <value>Lähteet</value>
