@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+      <data name="Analyzing your question…" xml:space="preserve">
+    <value>Анализ вашего вопроса…</value>
+  </data>
+  <data name="Ask Docs Assistant" xml:space="preserve">
+    <value>Спросить у помощника по документации</value>
+  </data>
+  <data name="Ask a question about the documentation" xml:space="preserve">
+    <value>Задайте вопрос о документации</value>
+  </data>
+  <data name="Ask a question about the documentation…" xml:space="preserve">
+    <value>Задать вопрос по документации…</value>
+  </data>
+  <data name="Ask about this page or any document…" xml:space="preserve">
+    <value>Спросите об этой странице или любом документе…</value>
+  </data>
+  <data name="Broadening search across documentation…" xml:space="preserve">
+    <value>Расширение поиска по документации…</value>
+  </data>
+  <data name="Connection interrupted. Reconnecting…" xml:space="preserve">
+    <value>Соединение прервано. Переподключение…</value>
+  </data>
+  <data name="Current" xml:space="preserve">
+    <value>Текущий</value>
+  </data>
+  <data name="Docs Assistant" xml:space="preserve">
+    <value>Помощник документации</value>
+  </data>
+  <data name="Find related documents on this topic" xml:space="preserve">
+    <value>Найти связанные документы по этой теме</value>
+  </data>
+  <data name="Generating…" xml:space="preserve">
+    <value>Генерация…</value>
+  </data>
+  <data name="Hi! Ask me anything while you read." xml:space="preserve">
+    <value>Привет! Спрашивайте о чём угодно, пока читаете.</value>
+  </data>
+  <data name="How is this documentation organized?" xml:space="preserve">
+    <value>Как организована эта документация?</value>
+  </data>
+  <data name="I know which page you are viewing and can look up exact sections across the documentation with verified citations." xml:space="preserve">
+    <value>Я знаю, какую страницу вы просматриваете, и могу найти точные разделы в документации со ссылками на проверенные источники.</value>
+  </data>
+  <data name="I search across the indexed documentation and attach clickable source references to every answer." xml:space="preserve">
+    <value>Я ищу информацию в проиндексированной документации и добавляю кликабельные ссылки на источники к каждому ответу.</value>
+  </data>
+  <data name="Indexed documentation companion" xml:space="preserve">
+    <value>Ассистент по индексированной документации</value>
+  </data>
+  <data name="Minimize assistant" xml:space="preserve">
+    <value>Свернуть помощника</value>
+  </data>
+  <data name="New conversation" xml:space="preserve">
+    <value>Новый разговор</value>
+  </data>
+  <data name="No direct match for this query" xml:space="preserve">
+    <value>Прямых совпадений по этому запросу нет</value>
+  </data>
+  <data name="No recent conversations yet." xml:space="preserve">
+    <value>Недавних разговоров пока нет.</value>
+  </data>
+  <data name="Reading matched documents and drafting answer…" xml:space="preserve">
+    <value>Чтение найденных документов и формирование ответа…</value>
+  </data>
+  <data name="Recent conversations" xml:space="preserve">
+    <value>Недавние диалоги</value>
+  </data>
+  <data name="Remove conversation" xml:space="preserve">
+    <value>Удалить диалог</value>
+  </data>
+  <data name="Reviewed documents" xml:space="preserve">
+    <value>Просмотренные документы</value>
+  </data>
+  <data name="Search query" xml:space="preserve">
+    <value>Поисковый запрос</value>
+  </data>
+  <data name="Searched documentation" xml:space="preserve">
+    <value>Документация просмотрена</value>
+  </data>
+  <data name="Searching documentation…" xml:space="preserve">
+    <value>Поиск по документации…</value>
+  </data>
+  <data name="Send question" xml:space="preserve">
+    <value>Отправить вопрос</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Источники</value>
+  </data>
+  <data name="Stop generating" xml:space="preserve">
+    <value>Остановить генерацию</value>
+  </data>
+  <data name="Stopped generating." xml:space="preserve">
+    <value>Генерация остановлена.</value>
+  </data>
+  <data name="Stopping the current turn…" xml:space="preserve">
+    <value>Остановка текущего хода…</value>
+  </data>
+  <data name="Summarize the key takeaways of this page" xml:space="preserve">
+    <value>Суммируйте ключевые выводы этой страницы</value>
+  </data>
+  <data name="The request could not be completed. Please try again." xml:space="preserve">
+    <value>Запрос не может быть выполнен. Повторите попытку.</value>
+  </data>
+  <data name="This conversation expired. Start a new conversation to continue." xml:space="preserve">
+    <value>Этот разговор истёк. Начните новый разговор, чтобы продолжить.</value>
+  </data>
+  <data name="Understanding your question with this page…" xml:space="preserve">
+    <value>Анализ вашего вопроса по этой странице…</value>
+  </data>
+  <data name="Up to 5 recent chats" xml:space="preserve">
+    <value>До 5 последних чатов</value>
+  </data>
+  <data name="What are the key steps or settings on this page?" xml:space="preserve">
+    <value>Какие основные шаги или настройки на этой странице?</value>
+  </data>
+  <data name="What getting-started guides are available here?" xml:space="preserve">
+    <value>Какие руководства по началу работы доступны здесь?</value>
+  </data>
+  <data name="turns" xml:space="preserve">
+    <value>ходов</value>
+  </data>
+
+</root>

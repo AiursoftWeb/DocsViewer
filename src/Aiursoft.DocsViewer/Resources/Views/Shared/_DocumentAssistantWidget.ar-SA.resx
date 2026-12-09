@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+      <data name="Analyzing your question…" xml:space="preserve">
+    <value>جارٍ تحليل سؤالك…</value>
+  </data>
+  <data name="Ask Docs Assistant" xml:space="preserve">
+    <value>اسأل مساعد المستندات</value>
+  </data>
+  <data name="Ask a question about the documentation" xml:space="preserve">
+    <value>اطرح سؤالاً عن التوثيق</value>
+  </data>
+  <data name="Ask a question about the documentation…" xml:space="preserve">
+    <value>اطرح سؤالاً حول التوثيق…</value>
+  </data>
+  <data name="Ask about this page or any document…" xml:space="preserve">
+    <value>اسأل عن هذه الصفحة أو أي مستند…</value>
+  </data>
+  <data name="Broadening search across documentation…" xml:space="preserve">
+    <value>توسيع البحث في المستندات…</value>
+  </data>
+  <data name="Connection interrupted. Reconnecting…" xml:space="preserve">
+    <value>انقطع الاتصال. جارٍ إعادة الاتصال…</value>
+  </data>
+  <data name="Current" xml:space="preserve">
+    <value>الحالي</value>
+  </data>
+  <data name="Docs Assistant" xml:space="preserve">
+    <value>مساعد المستندات</value>
+  </data>
+  <data name="Find related documents on this topic" xml:space="preserve">
+    <value>ابحث عن مستندات ذات صلة بهذا الموضوع</value>
+  </data>
+  <data name="Generating…" xml:space="preserve">
+    <value>جارٍ الإنشاء…</value>
+  </data>
+  <data name="Hi! Ask me anything while you read." xml:space="preserve">
+    <value>مرحبًا! اسألني أي شيء أثناء قراءتك.</value>
+  </data>
+  <data name="How is this documentation organized?" xml:space="preserve">
+    <value>كيف يتم تنظيم هذه الوثائق؟</value>
+  </data>
+  <data name="I know which page you are viewing and can look up exact sections across the documentation with verified citations." xml:space="preserve">
+    <value>أعرف الصفحة التي تتصفحها ويمكنني البحث عن الأقسام الدقيقة في جميع أنحاء التوثيق مع اقتباسات موثقة.</value>
+  </data>
+  <data name="I search across the indexed documentation and attach clickable source references to every answer." xml:space="preserve">
+    <value>أبحث في المستندات الفهرسة وأرفق مراجع مصادر قابلة للنقر مع كل إجابة.</value>
+  </data>
+  <data name="Indexed documentation companion" xml:space="preserve">
+    <value>رفيق توثيق مفهرس</value>
+  </data>
+  <data name="Minimize assistant" xml:space="preserve">
+    <value>تصغير المساعد</value>
+  </data>
+  <data name="New conversation" xml:space="preserve">
+    <value>محادثة جديدة</value>
+  </data>
+  <data name="No direct match for this query" xml:space="preserve">
+    <value>لا توجد مطابقة مباشرة لهذا الاستعلام</value>
+  </data>
+  <data name="No recent conversations yet." xml:space="preserve">
+    <value>لا توجد محادثات حديثة بعد.</value>
+  </data>
+  <data name="Reading matched documents and drafting answer…" xml:space="preserve">
+    <value>جارٍ قراءة المستندات المطابقة وصياغة الإجابة…</value>
+  </data>
+  <data name="Recent conversations" xml:space="preserve">
+    <value>المحادثات الأخيرة</value>
+  </data>
+  <data name="Remove conversation" xml:space="preserve">
+    <value>إزالة المحادثة</value>
+  </data>
+  <data name="Reviewed documents" xml:space="preserve">
+    <value>الوثائق التي تم رصدها</value>
+  </data>
+  <data name="Search query" xml:space="preserve">
+    <value>استعلام البحث</value>
+  </data>
+  <data name="Searched documentation" xml:space="preserve">
+    <value>تم البحث في الوثائق</value>
+  </data>
+  <data name="Searching documentation…" xml:space="preserve">
+    <value>جارٍ البحث في التوثيق…</value>
+  </data>
+  <data name="Send question" xml:space="preserve">
+    <value>إرسال السؤال</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>المصادر</value>
+  </data>
+  <data name="Stop generating" xml:space="preserve">
+    <value>إيقاف التوليد</value>
+  </data>
+  <data name="Stopped generating." xml:space="preserve">
+    <value>تم إيقاف التوليد.</value>
+  </data>
+  <data name="Stopping the current turn…" xml:space="preserve">
+    <value>جارٍ إيقاف الجولة الحالية…</value>
+  </data>
+  <data name="Summarize the key takeaways of this page" xml:space="preserve">
+    <value>لخص أبرز النقاط من هذه الصفحة</value>
+  </data>
+  <data name="The request could not be completed. Please try again." xml:space="preserve">
+    <value>تعذر إكمال الطلب. يرجى المحاولة مرة أخرى.</value>
+  </data>
+  <data name="This conversation expired. Start a new conversation to continue." xml:space="preserve">
+    <value>انتهت صلاحية هذا المحادثة. ابدأ محادثة جديدة للمتابعة.</value>
+  </data>
+  <data name="Understanding your question with this page…" xml:space="preserve">
+    <value>فهم سؤالك باستخدام هذه الصفحة…</value>
+  </data>
+  <data name="Up to 5 recent chats" xml:space="preserve">
+    <value>حتى 5 محادثات حديثة</value>
+  </data>
+  <data name="What are the key steps or settings on this page?" xml:space="preserve">
+    <value>ما هي الخطوات أو الإعدادات الرئيسية في هذه الصفحة؟</value>
+  </data>
+  <data name="What getting-started guides are available here?" xml:space="preserve">
+    <value>ما هي أدلة البدء المتوفرة هنا؟</value>
+  </data>
+  <data name="turns" xml:space="preserve">
+    <value>الدورات</value>
+  </data>
+
+</root>
