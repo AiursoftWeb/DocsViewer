@@ -127,8 +127,8 @@ public sealed class CurrentDocumentAndMultiTurnAgentTests
         doc.LocalizedDocuments.Add(new LocalizedDocument
         {
             Culture = "zh-CN",
-            LocalizedTitle = "AnduinOS 安装指南",
-            LocalizedContent = "这是一段中文导读摘要。\n\n## 准备工作\n\n### 制作启动盘\n\n" + new string('字', 5000)
+            LocalizedTitle = "AnduinOS \u5b89\u88c5\u6307\u5357",
+            LocalizedContent = "\u8fd9\u662f\u4e00\u6bb5\u4e2d\u6587\u5bfc\u8bfb\u6458\u8981\u3002\n\n## \u51c6\u5907\u5de5\u4f5c\n\n### \u5236\u4f5c\u542f\u52a8\u76d8\n\n" + new string('\u5b57', 5000)
         });
         env.Db.Documents.Add(doc);
         env.Db.Documents.Add(new Document
@@ -162,8 +162,8 @@ public sealed class CurrentDocumentAndMultiTurnAgentTests
 
         var zhContext = await provider.BuildContextAsync("guides/install.md", "zh-CN");
         Assert.IsNotNull(zhContext);
-        Assert.AreEqual("AnduinOS 安装指南", zhContext.Title);
-        CollectionAssert.AreEqual(new[] { "## 准备工作", "### 制作启动盘" }, zhContext.OutlineHeadings.ToArray());
+        Assert.AreEqual("AnduinOS \u5b89\u88c5\u6307\u5357", zhContext.Title);
+        CollectionAssert.AreEqual(new[] { "## \u51c6\u5907\u5de5\u4f5c", "### \u5236\u4f5c\u542f\u52a8\u76d8" }, zhContext.OutlineHeadings.ToArray());
     }
 
     [TestMethod]
@@ -335,5 +335,73 @@ public sealed class CurrentDocumentAndMultiTurnAgentTests
 
         Assert.AreEqual(DocumentAnswerStatus.Completed, groundedTurn.Answer.Status);
         CollectionAssert.AreEqual(new[] { "[D2]", "[D1]" }, groundedTurn.Answer.Citations.Select(c => c.Label).ToArray());
+    }
+
+    [TestMethod]
+    public async Task MultiWordSearchExtractsBestMatchingWindowForCommunityFeedbackChannelsAndDirectsBugReports()
+    {
+        using var env = new TestEnv();
+        var longReadme = new StringBuilder();
+        longReadme.AppendLine("# Welcome to AnduinOS Documentation");
+        longReadme.AppendLine("AnduinOS is a custom Ubuntu-based Linux distribution designed for everyday productivity.");
+        longReadme.AppendLine(new string('A', 1700));
+        longReadme.AppendLine("## Discuss with other AnduinOS users");
+        longReadme.AppendLine("- AnduinOS Discord: https://discord.gg/YGBzvmyBrR");
+        longReadme.AppendLine("- GitHub Issues & Community Repository: https://github.com/Anduin2017/AnduinOS-2/issues");
+
+        env.Db.Documents.Add(new Document
+        {
+            Category = "root",
+            FilePath = "README.md",
+            Title = "Welcome to AnduinOS Documentation",
+            Content = longReadme.ToString(),
+            SourceCulture = "en-US"
+        });
+        await env.Db.SaveChangesAsync();
+
+        var tool = env.CreateSearchTool();
+        var model = new RecordingModel((call, _) =>
+        {
+            if (call == 0)
+            {
+                return new AgentModelResponse([
+                    new ToolCallBlock(new ToolCall("c-feedback", DocumentSearchAgentTool.Name,
+                        JToken.FromObject(new { query = "Discord GitHub Issues" })))
+                ], AgentFinishReason.ToolCalls);
+            }
+
+            return new AgentModelResponse([
+                new TextBlock("Messages here are not recorded as tickets; please post on AnduinOS Discord or GitHub Issues [D1].")
+            ]);
+        });
+
+        var service = new GroundedDocumentAnswerService(
+            new BoundedAgentRunner(model),
+            new TestCatalog(tool),
+            tool,
+            new AgentRequestLimiter(),
+            env.Settings);
+
+        var turn = await service.ExecuteTurnAsync(
+            "I found a bug and have a feature suggestion—please record it for the team!",
+            [],
+            0,
+            "en-US",
+            "",
+            null,
+            null,
+            CancellationToken.None);
+
+        Assert.AreEqual(DocumentAnswerStatus.Completed, turn.Answer.Status);
+        var observedToolExcerpt = turn.Answer.Citations.Single().Excerpt;
+        StringAssert.Contains(observedToolExcerpt, "https://discord.gg/YGBzvmyBrR");
+        StringAssert.Contains(observedToolExcerpt, "https://github.com/Anduin2017/AnduinOS-2/issues");
+
+        var systemPrompt = string.Concat(model.Requests[0].Transcript
+            .Single(m => m.Role == TranscriptRole.System)
+            .Content.OfType<TextBlock>()
+            .Select(b => b.Text));
+        StringAssert.Contains(systemPrompt, "messages in this chat are not recorded as tickets");
+        StringAssert.Contains(systemPrompt, "Discord, GitHub, or issue-tracker channels");
     }
 }

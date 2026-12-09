@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Aiursoft.AgentKit;
 using Newtonsoft.Json.Linq;
 using Aiursoft.DocsViewer.Entities;
@@ -18,6 +19,7 @@ public sealed class DocumentSearchAgentTool(
     IHttpContextAccessor httpContextAccessor) : IAgentTool, IAgentToolExecutionObserver
 {
     public const string Name = "search_documents";
+    private const int ExcerptLength = 800;
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly List<DocumentCitation> citations = [];
     private int nextLabel;
@@ -99,9 +101,8 @@ public sealed class DocumentSearchAgentTool(
                     : doc.LocalizedDocuments.FirstOrDefault(x => string.Equals(x.Culture, culture, StringComparison.OrdinalIgnoreCase));
                 var title = Limit(string.IsNullOrWhiteSpace(localized?.LocalizedTitle) ? doc.Title : localized.LocalizedTitle, 200);
                 var content = string.IsNullOrWhiteSpace(localized?.LocalizedContent) ? doc.Content : localized.LocalizedContent;
-                var position = content.IndexOf(query, StringComparison.OrdinalIgnoreCase);
-                var start = Math.Max(0, position - 150);
-                var excerpt = Limit(content[start..], 800);
+                var start = FindBestExcerptStart(content, query);
+                var excerpt = Limit(content[start..], ExcerptLength);
                 var context = httpContextAccessor.HttpContext;
                 var url = context is null ? null : links.GetPathByAction(context, "Detail", "Documents", new { path = doc.FilePath });
                 if (executionPathBase is not null || url is null || !url.StartsWith("/Documents/Detail?", StringComparison.Ordinal) || url.Contains('\\'))
@@ -138,6 +139,76 @@ public sealed class DocumentSearchAgentTool(
         {
             gate.Release();
         }
+    }
+
+    internal static int FindBestExcerptStart(string content, string query)
+    {
+        if (string.IsNullOrEmpty(content) || content.Length <= ExcerptLength)
+        {
+            return 0;
+        }
+
+        var exact = content.IndexOf(query, StringComparison.OrdinalIgnoreCase);
+        if (exact >= 0)
+        {
+            return Math.Max(0, exact - 150);
+        }
+
+        var tokens = Regex.Split(query, @"[\s,.;:!?/\\|()\[\]{}""'`]+", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100))
+            .Where(token => token.Length >= 2)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(12)
+            .ToArray();
+
+        if (tokens.Length == 0)
+        {
+            return 0;
+        }
+
+        var candidatePositions = new List<int>();
+        foreach (var token in tokens)
+        {
+            var searchFrom = 0;
+            var perTokenHits = 0;
+            while (searchFrom < content.Length && perTokenHits < 8)
+            {
+                var hit = content.IndexOf(token, searchFrom, StringComparison.OrdinalIgnoreCase);
+                if (hit < 0) break;
+                candidatePositions.Add(hit);
+                searchFrom = hit + token.Length;
+                perTokenHits++;
+            }
+        }
+
+        if (candidatePositions.Count == 0)
+        {
+            return 0;
+        }
+
+        var bestStart = 0;
+        var bestScore = -1;
+        foreach (var pos in candidatePositions)
+        {
+            var windowStart = Math.Clamp(pos - 150, 0, Math.Max(0, content.Length - ExcerptLength));
+            var windowLength = Math.Min(ExcerptLength, content.Length - windowStart);
+            var window = content.AsSpan(windowStart, windowLength);
+            var score = 0;
+            foreach (var token in tokens)
+            {
+                if (window.IndexOf(token.AsSpan(), StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    score += 10 + Math.Min(token.Length, 10);
+                }
+            }
+
+            if (score > bestScore)
+            {
+                bestScore = score;
+                bestStart = windowStart;
+            }
+        }
+
+        return bestStart;
     }
 
     private static string Limit(string value, int maximum) => value.Length > maximum ? value[..maximum] : value;

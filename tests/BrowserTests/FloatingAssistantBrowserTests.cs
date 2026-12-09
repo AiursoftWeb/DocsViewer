@@ -197,6 +197,21 @@ public class FloatingAssistantBrowserTests : BrowserTestBase
             await Expect(assistantMsg.Locator(".doc-assistant-sources .doc-source-chip")).ToContainTextAsync($"{docKey} Installation Guide");
             await MaybeScreenshotAsync("04-desktop-grounded-answer.png");
 
+            // 6b. Click '+' (New conversation), verify welcome state + badge '1', then switch back to old conversation via history popover!
+            await Page.Locator("#doc-assistant-new").ClickAsync();
+            await Expect(Page.Locator("#doc-assistant-welcome")).ToBeVisibleAsync();
+            await Expect(Page.Locator("#doc-assistant-history-badge")).ToHaveTextAsync("1");
+
+            await Page.Locator("#doc-assistant-history-btn").ClickAsync();
+            var historyPopover = Page.Locator("#doc-assistant-history-popover");
+            await Expect(historyPopover).ToBeVisibleAsync();
+            await Expect(historyPopover.Locator(".doc-assistant-history-title").First).ToContainTextAsync("How should I configure BIOS on this page?");
+            await historyPopover.Locator(".doc-assistant-history-select").First.ClickAsync();
+
+            await Expect(historyPopover).ToBeHiddenAsync();
+            await Expect(Page.Locator(".doc-msg-assistant strong")).ToHaveTextAsync("UEFI boot");
+            await Expect(Page.Locator(".doc-msg-assistant .doc-inline-citation")).ToHaveTextAsync("D1");
+
             // Verify browser passed CurrentDocumentPath into system prompt
             var recorded = requests.ToArray();
             Assert.IsGreaterThanOrEqualTo(2, recorded.Length);

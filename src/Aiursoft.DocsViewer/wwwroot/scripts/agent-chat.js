@@ -101,6 +101,11 @@
         const toggleBtn = document.getElementById('doc-assistant-toggle');
         const minimizeBtn = document.getElementById('doc-assistant-minimize');
         const resetBtn = document.getElementById('doc-assistant-new');
+        const historyBtn = document.getElementById('doc-assistant-history-btn');
+        const historyBadge = document.getElementById('doc-assistant-history-badge');
+        const historyPopover = document.getElementById('doc-assistant-history-popover');
+        const historyListEl = document.getElementById('doc-assistant-history-list');
+        const historyEmptyEl = document.getElementById('doc-assistant-history-empty');
         const viewport = document.getElementById('doc-assistant-viewport');
         const welcome = document.getElementById('doc-assistant-welcome');
         const messagesEl = document.getElementById('doc-assistant-chat');
@@ -123,6 +128,8 @@
 
         let conversationId = null;
         let isOpen = false;
+        let historyOpen = false;
+        let recentConversations = [];
         let busy = false;
         let isCancelling = false;
         let generation = 0;
@@ -167,8 +174,178 @@
             sendBtn.disabled = busy || input.value.trim().length === 0;
         }
 
+        function updateHistoryBadge() {
+            if (!historyBadge) return;
+            const count = recentConversations.length;
+            const shouldShow = count > 1 || (count === 1 && !conversationId);
+            historyBadge.hidden = !shouldShow;
+            historyBadge.textContent = shouldShow ? String(count) : '';
+        }
+
+        function createTrashIconSvg() {
+            const ns = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(ns, 'svg');
+            svg.setAttribute('viewBox', '0 0 16 16');
+            svg.setAttribute('fill', 'none');
+            const path = document.createElementNS(ns, 'path');
+            path.setAttribute('d', 'M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5');
+            path.setAttribute('stroke', 'currentColor');
+            path.setAttribute('stroke-width', '1.6');
+            path.setAttribute('stroke-linecap', 'round');
+            svg.append(path);
+            return svg;
+        }
+
+        function renderHistoryList() {
+            if (!historyListEl || !historyEmptyEl) return;
+            historyListEl.replaceChildren();
+            updateHistoryBadge();
+
+            if (recentConversations.length === 0) {
+                historyEmptyEl.hidden = false;
+                historyListEl.hidden = true;
+                return;
+            }
+
+            historyEmptyEl.hidden = true;
+            historyListEl.hidden = false;
+
+            for (const item of recentConversations) {
+                const itemId = String(item.ConversationId || '');
+                if (!itemId) continue;
+
+                const isCurrent = conversationId && itemId.toLowerCase() === conversationId.toLowerCase();
+                const row = document.createElement('div');
+                row.className = `doc-assistant-history-item${isCurrent ? ' is-current' : ''}`;
+                row.dataset.conversationId = itemId;
+
+                const selectBtn = document.createElement('button');
+                selectBtn.type = 'button';
+                selectBtn.className = 'doc-assistant-history-select';
+
+                const titleEl = document.createElement('div');
+                titleEl.className = 'doc-assistant-history-title';
+                titleEl.textContent = item.Title || 'Conversation';
+
+                const metaEl = document.createElement('div');
+                metaEl.className = 'doc-assistant-history-meta';
+
+                if (isCurrent) {
+                    const currentPill = document.createElement('span');
+                    currentPill.className = 'doc-assistant-history-pill';
+                    currentPill.textContent = form.dataset.historyCurrent || 'Current';
+                    metaEl.append(currentPill);
+                } else if (item.Active) {
+                    const activePill = document.createElement('span');
+                    activePill.className = 'doc-assistant-history-pill';
+                    activePill.textContent = form.dataset.historyThinking || 'Generating…';
+                    metaEl.append(activePill);
+                }
+
+                const turnsSpan = document.createElement('span');
+                const turnsCount = Math.max(1, Number(item.TurnCount) || 1);
+                turnsSpan.textContent = `${turnsCount} ${form.dataset.turnsLabel || 'turns'}`;
+                metaEl.append(turnsSpan);
+
+                selectBtn.append(titleEl, metaEl);
+                selectBtn.addEventListener('click', () => {
+                    void switchToConversation(itemId);
+                });
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.className = 'doc-assistant-history-delete';
+                deleteBtn.title = form.dataset.historyDelete || 'Remove conversation';
+                deleteBtn.setAttribute('aria-label', form.dataset.historyDelete || 'Remove conversation');
+                deleteBtn.append(createTrashIconSvg());
+                deleteBtn.addEventListener('click', event => {
+                    event.stopPropagation();
+                    void deleteConversation(itemId);
+                });
+
+                row.append(selectBtn, deleteBtn);
+                historyListEl.append(row);
+            }
+        }
+
+        async function refreshConversations() {
+            if (!form.dataset.conversations) return;
+            try {
+                const response = await window.fetch(form.dataset.conversations, { cache: 'no-store' });
+                if (!response.ok || response.redirected) return;
+                const payload = await response.json();
+                recentConversations = Array.isArray(payload?.Conversations) ? payload.Conversations : [];
+                renderHistoryList();
+            } catch {
+                // Non-critical UI refresh; ignore transient errors.
+            }
+        }
+
+        function setHistoryOpen(nextOpen) {
+            if (!historyPopover || !historyBtn) return;
+            historyOpen = Boolean(nextOpen);
+            historyPopover.hidden = !historyOpen;
+            historyBtn.classList.toggle('is-active', historyOpen);
+            historyBtn.setAttribute('aria-expanded', historyOpen ? 'true' : 'false');
+            if (historyOpen) {
+                renderHistoryList();
+                void refreshConversations();
+            }
+        }
+
+        async function switchToConversation(targetId) {
+            setHistoryOpen(false);
+            if (!targetId) return;
+            if (conversationId && targetId.toLowerCase() === conversationId.toLowerCase() && messagesEl.children.length > 0) {
+                input.focus();
+                return;
+            }
+
+            const currentGeneration = ++generation;
+            window.clearTimeout(timer);
+            conversationId = targetId;
+            version = -1;
+            saveState();
+            messagesEl.replaceChildren();
+            setStatusBanner('');
+            setBusy(false);
+            renderHistoryList();
+            await poll(currentGeneration, false);
+            input.focus();
+        }
+
+        async function deleteConversation(targetId) {
+            if (!targetId || !form.dataset.delete) return;
+            try {
+                const response = await window.fetch(
+                    `${form.dataset.delete}?conversationId=${encodeURIComponent(targetId)}`,
+                    { method: 'POST', headers }
+                );
+                if (!response.ok || response.redirected) return;
+
+                if (conversationId && targetId.toLowerCase() === conversationId.toLowerCase()) {
+                    generation++;
+                    window.clearTimeout(timer);
+                    conversationId = null;
+                    version = -1;
+                    saveState();
+                    messagesEl.replaceChildren();
+                    setStatusBanner('');
+                    setBusy(false);
+                    syncWelcomeVisibility();
+                }
+
+                await refreshConversations();
+            } catch {
+                // Ignore transient errors.
+            }
+        }
+
         function setOpen(nextOpen, options = {}) {
             isOpen = Boolean(nextOpen);
+            if (!isOpen) {
+                setHistoryOpen(false);
+            }
             if (options.instant) {
                 root.classList.add('no-animate');
             }
@@ -178,6 +355,7 @@
 
             if (isOpen) {
                 root.classList.remove('has-unread');
+                void refreshConversations();
                 if (!options.skipFocus && window.matchMedia('(min-width: 768px)').matches) {
                     window.setTimeout(() => input.focus(), options.instant ? 0 : 140);
                 }
@@ -598,6 +776,7 @@
                     version = -1;
                     saveState();
                     setBusy(false);
+                    void refreshConversations();
                     if (!isInitialHydration) {
                         setStatusBanner(form.dataset.lost);
                     }
@@ -622,6 +801,7 @@
                 }
 
                 setBusy(false);
+                void refreshConversations();
                 if (state.State === 'Error') {
                     setStatusBanner(state.ErrorMessage || form.dataset.error);
                 } else if (state.State === 'Cancelled') {
@@ -645,6 +825,7 @@
             const question = (rawQuestion || '').trim();
             if (busy || question.length === 0 || question.length > 2000) return;
 
+            setHistoryOpen(false);
             const currentGeneration = ++generation;
             setStatusBanner('');
 
@@ -681,6 +862,7 @@
 
                 conversationId = result.ConversationId;
                 saveState();
+                void refreshConversations();
                 stopBtn.disabled = false;
                 delay = 450;
                 await poll(currentGeneration, false);
@@ -699,8 +881,26 @@
         minimizeBtn?.addEventListener('click', () => setOpen(false));
         backdrop?.addEventListener('click', () => setOpen(false));
 
+        historyBtn?.addEventListener('click', event => {
+            event.stopPropagation();
+            setHistoryOpen(!historyOpen);
+        });
+
+        document.addEventListener('click', event => {
+            if (!historyOpen || !historyPopover || !historyBtn) return;
+            const target = event.target;
+            if (target instanceof Node && !historyPopover.contains(target) && !historyBtn.contains(target)) {
+                setHistoryOpen(false);
+            }
+        });
+
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && isOpen) {
+                if (historyOpen) {
+                    setHistoryOpen(false);
+                    historyBtn?.focus();
+                    return;
+                }
                 setOpen(false);
                 toggleBtn.focus();
             }
@@ -753,6 +953,7 @@
         });
 
         resetBtn?.addEventListener('click', () => {
+            setHistoryOpen(false);
             if (busy && conversationId) {
                 stopBtn.click();
             }
@@ -767,6 +968,8 @@
             input.value = '';
             autoResizeTextarea();
             syncWelcomeVisibility();
+            updateHistoryBadge();
+            void refreshConversations();
             input.focus();
         });
 
@@ -878,7 +1081,7 @@
                 } else {
                     content.style.whiteSpace = 'pre-wrap';
                     content.textContent = message.Content;
-                    block.classList.add('bg-body-tertiary');
+                    block.className += ' bg-body-tertiary';
                 }
                 block.append(content);
 
