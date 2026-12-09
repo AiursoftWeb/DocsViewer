@@ -23,6 +23,7 @@ public class SettingsMap
     public const string OpenAiAgentModel = "OpenAiAgentModel";
     public const string OpenAiAgentApiToken = "OpenAiAgentApiToken";
     public const string OpenAiAgentCustomInstruction = "OpenAiAgentCustomInstruction";
+    public const string AllowAnonymousAgent = "AllowAnonymousAgent";
     
     public const string EmbeddingOllamaInstance = "EmbeddingOllamaInstance";
     public const string EmbeddingModel = "EmbeddingModel";
@@ -153,7 +154,7 @@ public class SettingsMap
             DefaultValue = ""
         },
 
-        // ── AI: Document Assistant (4 settings) ──────────────────────────────────
+        // ── AI: Document Assistant (5 settings) ──────────────────────────────────
         new GlobalSettingDefinition
         {
             Key = OpenAiAgentInstance,
@@ -185,6 +186,14 @@ public class SettingsMap
             Description = Localizer["Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules."],
             Type = SettingType.Text,
             DefaultValue = ""
+        },
+        new GlobalSettingDefinition
+        {
+            Key = AllowAnonymousAgent,
+            Name = Localizer["Allow Anonymous Agent"],
+            Description = Localizer["Allow visitors who are not signed in to use the Document Assistant with stricter rate limits (up to 4 questions per 15 minutes per IP and a site-wide anonymous budget). Automatically disabled whenever Require Login to Read is enabled."],
+            Type = SettingType.Bool,
+            DefaultValue = "True"
         },
         // ── AI: Embedding / Vector Search (3 settings) ───────────────────────────
         new GlobalSettingDefinition

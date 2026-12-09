@@ -79,13 +79,17 @@ public sealed record ConversationSummary(
     bool Active);
 // ReSharper restore NotAccessedPositionalProperty.Global
 
-public sealed record ConversationAdmission(Guid? ConversationId, string? Error);
+public sealed record ConversationAdmission(Guid? ConversationId, string? Error, TimeSpan? RetryAfter = null);
 
 /// <summary>Process-local, owned conversations. Queue and worker lifetime are independent of HTTP requests.</summary>
 public sealed class DocumentConversationService : IDisposable
 {
-    private const int MaxGlobalConversations = 200;
-    private const int MaxConversationsPerOwner = 5;
+    public const int MaxGlobalConversations = 200;
+    public const int MaxAnonymousGlobalConversations = 120;
+    public const int MaxConversationsPerOwner = 5;
+    public const int MaxConversationsPerAnonymousOwner = 2;
+    public static readonly TimeSpan AuthenticatedIdleTimeout = TimeSpan.FromMinutes(30);
+    public static readonly TimeSpan AnonymousIdleTimeout = TimeSpan.FromMinutes(20);
     private const int MaxHistoryCharacters = 100_000;
     private const int MaxSessionCitations = 100;
     private readonly object sync = new();
@@ -122,7 +126,9 @@ public sealed class DocumentConversationService : IDisposable
         string culture,
         string pathBase,
         CancellationToken cancellationToken = default,
-        string? currentDocumentPath = null)
+        string? currentDocumentPath = null,
+        bool isAnonymous = false,
+        string? rateLimitKey = null)
     {
         if (string.IsNullOrWhiteSpace(owner) || string.IsNullOrWhiteSpace(message) || message.Length > 2000)
             return new(null, "InvalidMessage");
@@ -135,9 +141,18 @@ public sealed class DocumentConversationService : IDisposable
                 return new(null, "NotFound");
         }
 
-        var admission = await limiter.AcquireAsync(owner, cancellationToken);
+        var admission = await limiter.AcquireAsync(owner, rateLimitKey ?? owner, isAnonymous, cancellationToken);
         if (admission.Lease is null)
-            return new(null, admission.Status == AgentLimitStatus.RateLimited ? "RateLimited" : "Busy");
+        {
+            var error = admission.Status switch
+            {
+                AgentLimitStatus.RateLimited => isAnonymous ? "AnonymousRateLimited" : "RateLimited",
+                AgentLimitStatus.AnonymousGlobalRateLimited => "AnonymousGlobalRateLimited",
+                _ => "Busy"
+            };
+            return new(null, error, admission.RetryAfter);
+        }
+
         var lease = admission.Lease;
 
         lock (sync)
@@ -153,7 +168,8 @@ public sealed class DocumentConversationService : IDisposable
             }
             else
             {
-                if (conversations.Values.Count(x => x.Owner == owner) >= MaxConversationsPerOwner)
+                var ownerLimit = isAnonymous ? MaxConversationsPerAnonymousOwner : MaxConversationsPerOwner;
+                if (conversations.Values.Count(x => x.Owner == owner) >= ownerLimit)
                 {
                     var oldestOwnerIdle = conversations.Values
                         .Where(x => x.Owner == owner && !x.Active)
@@ -165,22 +181,45 @@ public sealed class DocumentConversationService : IDisposable
                     }
                 }
 
-                if (conversations.Count >= MaxGlobalConversations)
+                if (isAnonymous && conversations.Values.Count(x => x.IsAnonymous) >= MaxAnonymousGlobalConversations)
                 {
-                    var oldestGlobalIdle = conversations.Values
-                        .Where(x => !x.Active)
+                    var oldestAnonIdle = conversations.Values
+                        .Where(x => x.IsAnonymous && !x.Active)
                         .OrderBy(x => x.Updated)
                         .FirstOrDefault();
-                    if (oldestGlobalIdle is not null)
+                    if (oldestAnonIdle is not null)
                     {
-                        conversations.Remove(oldestGlobalIdle.Id);
+                        conversations.Remove(oldestAnonIdle.Id);
+                    }
+                }
+
+                if (conversations.Count >= MaxGlobalConversations)
+                {
+                    // Always evict idle anonymous conversations before ever touching authenticated sessions.
+                    var evictCandidate = conversations.Values
+                        .Where(x => x.IsAnonymous && !x.Active)
+                        .OrderBy(x => x.Updated)
+                        .FirstOrDefault();
+
+                    if (evictCandidate is null && !isAnonymous)
+                    {
+                        evictCandidate = conversations.Values
+                            .Where(x => !x.Active)
+                            .OrderBy(x => x.Updated)
+                            .FirstOrDefault();
+                    }
+
+                    if (evictCandidate is not null)
+                    {
+                        conversations.Remove(evictCandidate.Id);
                     }
                 }
 
                 if (conversations.Count >= MaxGlobalConversations ||
-                    conversations.Values.Count(x => x.Owner == owner) >= MaxConversationsPerOwner)
+                    conversations.Values.Count(x => x.Owner == owner) >= ownerLimit ||
+                    (isAnonymous && conversations.Values.Count(x => x.IsAnonymous) >= MaxAnonymousGlobalConversations))
                 { lease.Dispose(); return new(null, "Capacity"); }
-                conversation = new Conversation(owner, culture, pathBase, clock.GetUtcNow());
+                conversation = new Conversation(owner, isAnonymous, culture, pathBase, clock.GetUtcNow());
                 conversations.Add(conversation.Id, conversation);
             }
 
@@ -657,9 +696,15 @@ public sealed class DocumentConversationService : IDisposable
 
     private void Cleanup()
     {
-        var cutoff = clock.GetUtcNow() - TimeSpan.FromMinutes(30);
-        foreach (var conversation in conversations.Values.Where(item => !item.Active && item.Updated < cutoff).ToArray())
+        var now = clock.GetUtcNow();
+        var authCutoff = now - AuthenticatedIdleTimeout;
+        var anonCutoff = now - AnonymousIdleTimeout;
+        foreach (var conversation in conversations.Values
+            .Where(item => !item.Active && item.Updated < (item.IsAnonymous ? anonCutoff : authCutoff))
+            .ToArray())
+        {
             conversations.Remove(conversation.Id);
+        }
     }
 
     private static ConversationMessage CloneMessage(ConversationMessage message) => message with
@@ -693,10 +738,11 @@ public sealed class DocumentConversationService : IDisposable
         public bool Finished { get; set; }
     }
 
-    private sealed class Conversation(string owner, string culture, string pathBase, DateTimeOffset created)
+    private sealed class Conversation(string owner, bool isAnonymous, string culture, string pathBase, DateTimeOffset created)
     {
         public Guid Id { get; } = Guid.NewGuid();
         public string Owner { get; } = owner;
+        public bool IsAnonymous { get; } = isAnonymous;
         public string Culture { get; } = culture;
         public string PathBase { get; } = pathBase;
         public List<ConversationMessage> Messages { get; } = [];

@@ -14,14 +14,16 @@ public enum DocumentAnswerStatus
     Busy,
     ModelFailure,
     MaxIterations,
-    RateLimited
+    RateLimited,
+    AnonymousGlobalRateLimited
 }
 
 public sealed record GroundedDocumentAnswer(
     string Answer,
     IReadOnlyList<DocumentCitation> Citations,
     bool SufficientEvidence,
-    DocumentAnswerStatus Status = DocumentAnswerStatus.Completed);
+    DocumentAnswerStatus Status = DocumentAnswerStatus.Completed,
+    TimeSpan? RetryAfter = null);
 
 public interface IDocumentTurnExecutor
 {
@@ -93,21 +95,30 @@ public sealed class GroundedDocumentAnswerService : IDocumentTurnExecutor
     public async Task<GroundedDocumentAnswer> AnswerAsync(
         string userKey,
         string question,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool isAnonymous = false,
+        string? rateLimitKey = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (string.IsNullOrWhiteSpace(question) || question.Length > 2000)
             throw new ArgumentException("Question must contain 1 to 2000 characters.", nameof(question));
 
-        var admission = await limiter.AcquireAsync(userKey, cancellationToken);
+        var admission = await limiter.AcquireAsync(userKey, rateLimitKey ?? userKey, isAnonymous, cancellationToken);
         using var lease = admission.Lease;
         if (lease is null)
         {
+            var status = admission.Status switch
+            {
+                AgentLimitStatus.RateLimited => DocumentAnswerStatus.RateLimited,
+                AgentLimitStatus.AnonymousGlobalRateLimited => DocumentAnswerStatus.AnonymousGlobalRateLimited,
+                _ => DocumentAnswerStatus.Busy
+            };
             return new GroundedDocumentAnswer(
                 string.Empty,
                 [],
                 false,
-                admission.Status == AgentLimitStatus.RateLimited ? DocumentAnswerStatus.RateLimited : DocumentAnswerStatus.Busy);
+                status,
+                admission.RetryAfter);
         }
 
         return (await ExecuteTurnAsync(

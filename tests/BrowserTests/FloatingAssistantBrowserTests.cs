@@ -108,6 +108,8 @@ public class FloatingAssistantBrowserTests : BrowserTestBase
                 await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentModel, "browser-test-model");
                 await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentApiToken, "");
                 await settings.UpdateSettingAsync(SettingsMap.EnableEmbeddingBasedSearch, "False");
+                await settings.UpdateSettingAsync(SettingsMap.RequireLoginToRead, "False");
+                await settings.UpdateSettingAsync(SettingsMap.AllowAnonymousAgent, "True");
 
                 var db = scope.ServiceProvider.GetRequiredService<DocsViewerDbContext>();
                 db.Documents.AddRange(
@@ -132,12 +134,27 @@ public class FloatingAssistantBrowserTests : BrowserTestBase
                 await db.SaveChangesAsync();
             }
 
-            // 1. Anonymous visitor sees NO floating assistant
+            // 1. Anonymous visitor on public site sees floating assistant with guest note, and hides it when disabled
             await Page.SetViewportSizeAsync(1280, 820);
             var anonResp = await Page.GotoAsync($"/guides/{docKey}-install.html");
             Assert.IsNotNull(anonResp);
             Assert.IsTrue(anonResp.Ok);
+            await Expect(Page.Locator("#doc-assistant-widget")).ToHaveCountAsync(1);
+            await Expect(Page.Locator(".doc-assistant-guest-note")).ToContainTextAsync("4 questions every 15 minutes");
+
+            using (var scope = Server!.Services.CreateScope())
+            {
+                var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+                await settings.UpdateSettingAsync(SettingsMap.AllowAnonymousAgent, "False");
+            }
+            await Page.ReloadAsync();
             await Expect(Page.Locator("#doc-assistant-widget")).ToHaveCountAsync(0);
+
+            using (var scope = Server!.Services.CreateScope())
+            {
+                var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+                await settings.UpdateSettingAsync(SettingsMap.AllowAnonymousAgent, "True");
+            }
 
             // 2. Sign in through browser
             await Page.GotoAsync("/Manage/Index");
@@ -232,6 +249,14 @@ public class FloatingAssistantBrowserTests : BrowserTestBase
         finally
         {
             releaseSynthesis.TrySetResult();
+            using (var scope = Server!.Services.CreateScope())
+            {
+                var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentInstance, string.Empty);
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentModel, string.Empty);
+                await settings.UpdateSettingAsync(SettingsMap.RequireLoginToRead, "False");
+                await settings.UpdateSettingAsync(SettingsMap.AllowAnonymousAgent, "True");
+            }
             await provider.StopAsync();
         }
     }
