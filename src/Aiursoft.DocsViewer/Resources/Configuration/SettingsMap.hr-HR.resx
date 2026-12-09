@@ -33,6 +33,9 @@
   <data name="Agent Model" xml:space="preserve">
     <value>Model agenta</value>
   </data>
+  <data name="Allow Anonymous Agent" xml:space="preserve">
+    <value>Dozvoli anonimni agent</value>
+  </data>
   <data name="Allow User Adjust Nickname" xml:space="preserve">
     <value>Dozvoli korisniku prilagodbu nadimka</value>
   </data>
@@ -41,6 +44,9 @@
   </data>
   <data name="Allow users to adjust their nickname in the profile management page." xml:space="preserve">
     <value>Dozvolite korisnicima da prilagode svoje nadimke na stranici za upravljanje profilom.</value>
+  </data>
+  <data name="Allow visitors who are not signed in to use the Document Assistant with stricter rate limits (up to 4 questions per 15 minutes per IP and a site-wide anonymous budget). Automatically disabled whenever Require Login to Read is enabled." xml:space="preserve">
+    <value>Dopusti posjetiteljima koji nisu prijavljeni da koriste Asistenta za dokumente s strožim ograničenjima učestalosti (do 4 pitanja po 15 minuta po IP adresi i s ukupnim proračunom za anonimne korisnike na razini cijele web stranice). Automatski se onemogućuje kada je uključena postavka &quot;Prijava zahtijevana za čitanje&quot;.</value>
   </data>
   <data name="Brand Home URL" xml:space="preserve">
     <value>URL početne stranice brenda</value>

@@ -39,6 +39,9 @@
   <data name="Agent Model" xml:space="preserve">
     <value>Modello dell&apos;agente</value>
   </data>
+  <data name="Allow Anonymous Agent" xml:space="preserve">
+    <value>Consenti agente anonimo</value>
+  </data>
   <data name="Allow User Adjust Nickname" xml:space="preserve">
     <value>Consenti all&apos;utente di modificare il soprannome</value>
   </data>
@@ -47,6 +50,9 @@
   </data>
   <data name="Allow users to adjust their nickname in the profile management page." xml:space="preserve">
     <value>Consenti agli utenti di modificare il proprio nickname nella pagina di gestione del profilo.</value>
+  </data>
+  <data name="Allow visitors who are not signed in to use the Document Assistant with stricter rate limits (up to 4 questions per 15 minutes per IP and a site-wide anonymous budget). Automatically disabled whenever Require Login to Read is enabled." xml:space="preserve">
+    <value>Consenti ai visitatori non autenticati di utilizzare l&apos;Assistente Documenti con limiti di frequenza più restrittivi (fino a 4 domande ogni 15 minuti per IP e un budget anonimo a livello di sito). Disattivato automaticamente ogni volta che è abilitata l&apos;impostazione &quot;Richiedi accesso per la lettura&quot;.</value>
   </data>
   <data name="Brand Home URL" xml:space="preserve">
     <value>URL home del marchio</value>

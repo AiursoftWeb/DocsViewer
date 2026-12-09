@@ -51,6 +51,9 @@
   <data name="Follow-up questions retain this conversation&apos;s context. Conversations expire after 30 idle minutes and are lost on server restart. Questions and selected excerpts are sent to the configured model service." xml:space="preserve">
     <value>Питання-продовження зберігають контекст цієї розмови. Розмови закінчуються через 30 хвилин неактивності та втрачаються при перезапуску сервера. Питання та обрані уривки надсилаються до налаштованого сервісу моделей.</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>Гостьовий режим: до 4 запитань кожні 15 хвилин.</value>
+  </data>
   <data name="Matching documents" xml:space="preserve">
     <value>Збігні документи</value>
   </data>
@@ -74,6 +77,9 @@
   </data>
   <data name="Searching indexed documentation" xml:space="preserve">
     <value>Пошук індексованої документації</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>Увійти</value>
   </data>
   <data name="Sources" xml:space="preserve">
     <value>Джерела</value>

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+      <data name="Analyzing your question…" xml:space="preserve">
+    <value>Analysoin kysymystäsi…</value>
+  </data>
+  <data name="Ask Docs Assistant" xml:space="preserve">
+    <value>Kysy Docs Assistantilta</value>
+  </data>
+  <data name="Ask a question about the documentation" xml:space="preserve">
+    <value>Kysy kysymys dokumentaatiosta</value>
+  </data>
+  <data name="Ask a question about the documentation…" xml:space="preserve">
+    <value>Kysy kysymys dokumentaatiosta…</value>
+  </data>
+  <data name="Ask about this page or any document…" xml:space="preserve">
+    <value>Kysy tästä sivusta tai mistä tahansa asiakirjasta…</value>
+  </data>
+  <data name="Broadening search across documentation…" xml:space="preserve">
+    <value>Laajennetaan hakua dokumentaation kautta…</value>
+  </data>
+  <data name="Connection interrupted. Reconnecting…" xml:space="preserve">
+    <value>Yhteys katkaistiin. Yhdyskannetaan…</value>
+  </data>
+  <data name="Current" xml:space="preserve">
+    <value>Nykyinen</value>
+  </data>
+  <data name="Docs Assistant" xml:space="preserve">
+    <value>Dokumentaatioavustaja</value>
+  </data>
+  <data name="Find related documents on this topic" xml:space="preserve">
+    <value>Etsi aiheeseen liittyviä dokumentteja</value>
+  </data>
+  <data name="Generating…" xml:space="preserve">
+    <value>Luodaan…</value>
+  </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>Vierailijamoodi: enintään 4 kysymystä 15 minuutin aikana.</value>
+  </data>
+  <data name="Hi! Ask me anything while you read." xml:space="preserve">
+    <value>Hei! Kysy minulta mitä vain, kun luet.</value>
+  </data>
+  <data name="How is this documentation organized?" xml:space="preserve">
+    <value>Miten tämä dokumentaatio on järjestetty?</value>
+  </data>
+  <data name="I know which page you are viewing and can look up exact sections across the documentation with verified citations." xml:space="preserve">
+    <value>Tiedän, mitä sivua katsot, ja voin hakea tarkat osiot koko dokumentaatiosta todennetuilla viitteillä.</value>
+  </data>
+  <data name="I search across the indexed documentation and attach clickable source references to every answer." xml:space="preserve">
+    <value>Haen hakuoikeudellisesta dokumentaatiosta ja liitämme jokaiseen vastaukseen klikattavat lähdeviitteet.</value>
+  </data>
+  <data name="Indexed documentation companion" xml:space="preserve">
+    <value>Indeksoitu dokumentaatiokumppani</value>
+  </data>
+  <data name="Minimize assistant" xml:space="preserve">
+    <value>Pienennä avustaja</value>
+  </data>
+  <data name="New conversation" xml:space="preserve">
+    <value>Uusi keskustelu</value>
+  </data>
+  <data name="No direct match for this query" xml:space="preserve">
+    <value>Ei suoraa osumaa tähän kyselyyn</value>
+  </data>
+  <data name="No recent conversations yet." xml:space="preserve">
+    <value>Ei vielä äskettäisiä keskusteluja.</value>
+  </data>
+  <data name="Reading matched documents and drafting answer…" xml:space="preserve">
+    <value>Luetaan täsmäytyttejä ja laaditaan vastausta…</value>
+  </data>
+  <data name="Recent conversations" xml:space="preserve">
+    <value>Viimeisimmät keskustelut</value>
+  </data>
+  <data name="Remove conversation" xml:space="preserve">
+    <value>Poista keskustelu</value>
+  </data>
+  <data name="Reviewed documents" xml:space="preserve">
+    <value>Tarkastetut dokumentit</value>
+  </data>
+  <data name="Search query" xml:space="preserve">
+    <value>Hakulauseke</value>
+  </data>
+  <data name="Searched documentation" xml:space="preserve">
+    <value>Haettu dokumentaatiota</value>
+  </data>
+  <data name="Searching documentation…" xml:space="preserve">
+    <value>Haetaan dokumentaatiota…</value>
+  </data>
+  <data name="Send question" xml:space="preserve">
+    <value>Lähetä kysymys</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>Kirjaudu</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Lähteet</value>
+  </data>
+  <data name="Stop generating" xml:space="preserve">
+    <value>Keskeytä generointi</value>
+  </data>
+  <data name="Stopped generating." xml:space="preserve">
+    <value>Generointi pysäytetty.</value>
+  </data>
+  <data name="Stopping the current turn…" xml:space="preserve">
+    <value>Käynnin keskeytys…</value>
+  </data>
+  <data name="Summarize the key takeaways of this page" xml:space="preserve">
+    <value>Tiivistä tämän sivun keskeisimmät tiedot</value>
+  </data>
+  <data name="The request could not be completed. Please try again." xml:space="preserve">
+    <value>Pyyntöä ei voitu suorittaa. Yritä uudelleen.</value>
+  </data>
+  <data name="This conversation expired. Start a new conversation to continue." xml:space="preserve">
+    <value>Tämä keskustelu vanhentui. Aloita uusi keskustelu jatkaaksesi.</value>
+  </data>
+  <data name="Understanding your question with this page…" xml:space="preserve">
+    <value>Ymmärrän kysymystäsi tässä sivussa…</value>
+  </data>
+  <data name="Up to 2 recent chats" xml:space="preserve">
+    <value>Enintään 2 viimeisintä keskustelua</value>
+  </data>
+  <data name="Up to 5 recent chats" xml:space="preserve">
+    <value>Enintään 5 viimeisintä keskustelua</value>
+  </data>
+  <data name="What are the key steps or settings on this page?" xml:space="preserve">
+    <value>Mitkä ovat tämän sivun tärkeimmät vaiheet tai asetukset?</value>
+  </data>
+  <data name="What getting-started guides are available here?" xml:space="preserve">
+    <value>Mitä aloitusoppaita on täällä käytettävissä?</value>
+  </data>
+  <data name="turns" xml:space="preserve">
+    <value>vuorot</value>
+  </data>
+
+</root>

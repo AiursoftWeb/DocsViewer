@@ -51,6 +51,9 @@
   <data name="Follow-up questions retain this conversation&apos;s context. Conversations expire after 30 idle minutes and are lost on server restart. Questions and selected excerpts are sent to the configured model service." xml:space="preserve">
     <value>後續提問會保留本次對話的上下文。對話在閒置 30 分鐘後會過期，且在伺服器重新啟動時會遺失。提問內容及選取的摘要會傳送至已設定的模型服務。</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>訪客模式：每 15 分鐘最多可提問 4 次。</value>
+  </data>
   <data name="Matching documents" xml:space="preserve">
     <value>符合的文件</value>
   </data>
@@ -74,6 +77,9 @@
   </data>
   <data name="Searching indexed documentation" xml:space="preserve">
     <value>正在搜尋索引文件</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>登入</value>
   </data>
   <data name="Sources" xml:space="preserve">
     <value>來源</value>

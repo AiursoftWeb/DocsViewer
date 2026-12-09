@@ -39,6 +39,9 @@
   <data name="Agent Model" xml:space="preserve">
     <value>智能体模型</value>
   </data>
+  <data name="Allow Anonymous Agent" xml:space="preserve">
+    <value>允许匿名智能体</value>
+  </data>
   <data name="Allow User Adjust Nickname" xml:space="preserve">
     <value>允许用户修改昵称</value>
   </data>
@@ -47,6 +50,9 @@
   </data>
   <data name="Allow users to adjust their nickname in the profile management page." xml:space="preserve">
     <value>允许用户在个人资料管理页面调整其昵称。</value>
+  </data>
+  <data name="Allow visitors who are not signed in to use the Document Assistant with stricter rate limits (up to 4 questions per 15 minutes per IP and a site-wide anonymous budget). Automatically disabled whenever Require Login to Read is enabled." xml:space="preserve">
+    <value>允许未登录的访客使用文档助手，但会施加更严格的速率限制（每个 IP 地址每 15 分钟最多 4 个问题，并设有全站匿名配额）。当启用“阅读需登录”时，此功能将自动禁用。</value>
   </data>
   <data name="Brand Home URL" xml:space="preserve">
     <value>品牌主页链接</value>

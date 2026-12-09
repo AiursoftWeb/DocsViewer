@@ -39,6 +39,9 @@
   <data name="Agent Model" xml:space="preserve">
     <value>Ajan Modeli</value>
   </data>
+  <data name="Allow Anonymous Agent" xml:space="preserve">
+    <value>Anonim Acenteye İzin Ver</value>
+  </data>
   <data name="Allow User Adjust Nickname" xml:space="preserve">
     <value>Kullanıcı Adını Ayarlamaya İzin Ver</value>
   </data>
@@ -47,6 +50,9 @@
   </data>
   <data name="Allow users to adjust their nickname in the profile management page." xml:space="preserve">
     <value>Kullanıcıların profil yönetimi sayfasında takma isimlerini ayarlamasına izin ver.</value>
+  </data>
+  <data name="Allow visitors who are not signed in to use the Document Assistant with stricter rate limits (up to 4 questions per 15 minutes per IP and a site-wide anonymous budget). Automatically disabled whenever Require Login to Read is enabled." xml:space="preserve">
+    <value>Giriş yapmamış ziyaretçilerin, daha sıkı hız sınırlarıyla (IP başına 15 dakikada en fazla 4 soru ve site genelinde anonim bütçe) Belge Asistanı&apos;nı kullanmasına izin verin. Okuma için Giriş Zorunluluğu etkinleştirildiğinde otomatik olarak devre dışı bırakılır.</value>
   </data>
   <data name="Brand Home URL" xml:space="preserve">
     <value>Marka Ana Sayfa URL&apos;si</value>

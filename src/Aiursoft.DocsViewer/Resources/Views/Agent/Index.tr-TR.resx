@@ -51,6 +51,9 @@
   <data name="Follow-up questions retain this conversation&apos;s context. Conversations expire after 30 idle minutes and are lost on server restart. Questions and selected excerpts are sent to the configured model service." xml:space="preserve">
     <value>Takip soruları bu konuşmanın bağlamını korur. Konuşmalar 30 dakika hareketsizlikten sonra sona erer ve sunucu yeniden başlatıldığında kaybedilir. Sorular ve seçilen alıntılar yapılandırılmış model hizmetine gönderilir.</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>Misafir modu: her 15 dakikada en fazla 4 soru.</value>
+  </data>
   <data name="Matching documents" xml:space="preserve">
     <value>Eşleşen belgeler</value>
   </data>
@@ -74,6 +77,9 @@
   </data>
   <data name="Searching indexed documentation" xml:space="preserve">
     <value>Dizinlenmiş belgelerde aranıyor</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>Oturum aç</value>
   </data>
   <data name="Sources" xml:space="preserve">
     <value>Kaynaklar</value>

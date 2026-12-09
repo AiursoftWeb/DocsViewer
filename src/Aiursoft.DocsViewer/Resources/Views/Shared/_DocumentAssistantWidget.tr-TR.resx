@@ -51,6 +51,9 @@
   <data name="Generating…" xml:space="preserve">
     <value>Oluşturuluyor…</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>Misafir modu: 15 dakikada en fazla 4 soru.</value>
+  </data>
   <data name="Hi! Ask me anything while you read." xml:space="preserve">
     <value>Merhaba! Okurken bana istediğin her şeyi sorabilirsin.</value>
   </data>
@@ -102,6 +105,9 @@
   <data name="Send question" xml:space="preserve">
     <value>Soruyu gönder</value>
   </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>Giriş yap</value>
+  </data>
   <data name="Sources" xml:space="preserve">
     <value>Kaynaklar</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Understanding your question with this page…" xml:space="preserve">
     <value>Soruğunuzu bu sayfa ile anlıyorum…</value>
+  </data>
+  <data name="Up to 2 recent chats" xml:space="preserve">
+    <value>En fazla 2 son sohbet</value>
   </data>
   <data name="Up to 5 recent chats" xml:space="preserve">
     <value>En fazla 5 son sohbet</value>

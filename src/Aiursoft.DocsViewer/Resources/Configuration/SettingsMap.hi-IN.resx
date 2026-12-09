@@ -39,6 +39,9 @@
   <data name="Agent Model" xml:space="preserve">
     <value>एजेंट मॉडल</value>
   </data>
+  <data name="Allow Anonymous Agent" xml:space="preserve">
+    <value>अनाम एजेंट की अनुमति दें</value>
+  </data>
   <data name="Allow User Adjust Nickname" xml:space="preserve">
     <value>उपयोगकर्ता नाम समायोजित करने की अनुमति दें</value>
   </data>
@@ -47,6 +50,9 @@
   </data>
   <data name="Allow users to adjust their nickname in the profile management page." xml:space="preserve">
     <value>प्रोफ़ाइल प्रबंधन पृष्ठ पर उपयोगकर्ताओं को अपना निकनेम समायोजित करने की अनुमति दें।</value>
+  </data>
+  <data name="Allow visitors who are not signed in to use the Document Assistant with stricter rate limits (up to 4 questions per 15 minutes per IP and a site-wide anonymous budget). Automatically disabled whenever Require Login to Read is enabled." xml:space="preserve">
+    <value>जिन आगंतुकों ने साइन इन नहीं किया है, उन्हें Document Assistant का उपयोग करने की अनुमति दें, जिसमें कठोर दर सीमाएं होंगी (प्रति IP प्रति 15 मिनट में अधिकतम 4 प्रश्न और साइट-व्यापक अनाम बजट)। जब भी Require Login to Read सक्षम होता है, इसे स्वतः अक्षम कर दिया जाता है।</value>
   </data>
   <data name="Brand Home URL" xml:space="preserve">
     <value>ब्रांड होम URL</value>

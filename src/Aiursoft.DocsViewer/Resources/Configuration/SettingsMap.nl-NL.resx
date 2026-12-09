@@ -39,6 +39,9 @@
   <data name="Agent Model" xml:space="preserve">
     <value>Agentmodel</value>
   </data>
+  <data name="Allow Anonymous Agent" xml:space="preserve">
+    <value>Anonieme agent toestaan</value>
+  </data>
   <data name="Allow User Adjust Nickname" xml:space="preserve">
     <value>Gebruiker toestaan om bijnaam aan te passen</value>
   </data>
@@ -47,6 +50,9 @@
   </data>
   <data name="Allow users to adjust their nickname in the profile management page." xml:space="preserve">
     <value>Gebruikers toestaan om hun bijnaam aan te passen op de pagina voor profielbeheer.</value>
+  </data>
+  <data name="Allow visitors who are not signed in to use the Document Assistant with stricter rate limits (up to 4 questions per 15 minutes per IP and a site-wide anonymous budget). Automatically disabled whenever Require Login to Read is enabled." xml:space="preserve">
+    <value>Staart bezoekers die niet zijn ingelogd toe om de Document Assistent te gebruiken met strengere tariefbeperkingen (maximaal 4 vragen per 15 minuten per IP en een sitewijd anoniem budget). Wordt automatisch uitgeschakeld wanneer Aanmelden om te lezen is ingeschakeld.</value>
   </data>
   <data name="Brand Home URL" xml:space="preserve">
     <value>Brand Home URL</value>

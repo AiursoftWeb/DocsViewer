@@ -51,6 +51,9 @@
   <data name="Generating…" xml:space="preserve">
     <value>生成中…</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>訪客模式：每 15 分鐘最多可提問 4 次。</value>
+  </data>
   <data name="Hi! Ask me anything while you read." xml:space="preserve">
     <value>嗨！閱讀時有任何問題都可以問我。</value>
   </data>
@@ -102,6 +105,9 @@
   <data name="Send question" xml:space="preserve">
     <value>傳送問題</value>
   </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>登入</value>
+  </data>
   <data name="Sources" xml:space="preserve">
     <value>來源</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Understanding your question with this page…" xml:space="preserve">
     <value>正在根據此頁面理解您的問題…</value>
+  </data>
+  <data name="Up to 2 recent chats" xml:space="preserve">
+    <value>最多 2 則最近對話</value>
   </data>
   <data name="Up to 5 recent chats" xml:space="preserve">
     <value>最多 5 個最近對話</value>

@@ -39,6 +39,9 @@
   <data name="Agent Model" xml:space="preserve">
     <value>エージェントモデル</value>
   </data>
+  <data name="Allow Anonymous Agent" xml:space="preserve">
+    <value>匿名エージェントを許可</value>
+  </data>
   <data name="Allow User Adjust Nickname" xml:space="preserve">
     <value>ユーザーがニックネームを変更できるようにする</value>
   </data>
@@ -47,6 +50,9 @@
   </data>
   <data name="Allow users to adjust their nickname in the profile management page." xml:space="preserve">
     <value>プロフィール管理ページでユーザーがニックネームを調整できるようにする。</value>
+  </data>
+  <data name="Allow visitors who are not signed in to use the Document Assistant with stricter rate limits (up to 4 questions per 15 minutes per IP and a site-wide anonymous budget). Automatically disabled whenever Require Login to Read is enabled." xml:space="preserve">
+    <value>未サインインの訪問者が、より厳格なレート制限（IPアドレスごとに15分間で最大4問、サイト全体の匿名予算）のもとでドキュメントアシスタントを使用できるようにします。「読み取りにログインを必須にする」が有効な場合、自動的に無効になります。</value>
   </data>
   <data name="Brand Home URL" xml:space="preserve">
     <value>ブランド ホーム URL</value>

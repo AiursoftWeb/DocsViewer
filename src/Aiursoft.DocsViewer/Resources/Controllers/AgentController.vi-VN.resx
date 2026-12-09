@@ -18,8 +18,14 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="Document Assistant" xml:space="preserve">
+      <data name="Anonymous visitors can ask up to 4 questions every 15 minutes. Try again in {0} min, or sign in for higher limits." xml:space="preserve">
+    <value>Khách truy cập ẩn danh có thể đặt tối đa 4 câu hỏi trong mỗi 15 phút. Hãy thử lại sau {0} phút, hoặc đăng nhập để có giới hạn cao hơn.</value>
+  </data>
+  <data name="Document Assistant" xml:space="preserve">
     <value>Trợ lý Tài liệu</value>
+  </data>
+  <data name="Guest assistant usage is temporarily at capacity. Try again in {0} min, or sign in to continue immediately." xml:space="preserve">
+    <value>Việc sử dụng trợ lý khách đang tạm thời hết công suất. Vui lòng thử lại sau {0} phút, hoặc đăng nhập để tiếp tục ngay lập tức.</value>
   </data>
   <data name="Please enter a question of at most 2000 characters." xml:space="preserve">
     <value>Vui lòng nhập một câu hỏi tối đa 2000 ký tự.</value>
@@ -35,6 +41,9 @@
   </data>
   <data name="The assistant is busy or you already have a question in progress. Please try again shortly." xml:space="preserve">
     <value>Trợ lý đang bận hoặc bạn đã có một câu hỏi đang được xử lý. Vui lòng thử lại sau ít phút.</value>
+  </data>
+  <data name="The assistant is busy right now. Please try again shortly, or sign in for priority access." xml:space="preserve">
+    <value>Trợ lý đang bận hiện tại. Vui lòng thử lại sau ít phút, hoặc đăng nhập để được ưu tiên truy cập.</value>
   </data>
   <data name="The assistant is not configured." xml:space="preserve">
     <value>Trợ lý chưa được cấu hình.</value>

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+      <data name="Analyzing your question…" xml:space="preserve">
+    <value>Ανάλυση της ερώτησής σας…</value>
+  </data>
+  <data name="Ask Docs Assistant" xml:space="preserve">
+    <value>Ρωτήστε τον Βοηθό Εγχειριδίων</value>
+  </data>
+  <data name="Ask a question about the documentation" xml:space="preserve">
+    <value>Ρωτήστε μια ερώτηση σχετικά με τη τεκμηρίωση</value>
+  </data>
+  <data name="Ask a question about the documentation…" xml:space="preserve">
+    <value>Ρωτήστε μια ερώτηση σχετικά με τη τεκμηρίωση…</value>
+  </data>
+  <data name="Ask about this page or any document…" xml:space="preserve">
+    <value>Ρωτήστε για αυτήν τη σελίδα ή οποιονδήποτε έγγραφο…</value>
+  </data>
+  <data name="Broadening search across documentation…" xml:space="preserve">
+    <value>Εύρυνση αναζήτησης σε όλη τη τεκμηρίωση…</value>
+  </data>
+  <data name="Connection interrupted. Reconnecting…" xml:space="preserve">
+    <value>Η σύνδεση διακόπηκε. Επανασύνδεση…</value>
+  </data>
+  <data name="Current" xml:space="preserve">
+    <value>Τρέχων</value>
+  </data>
+  <data name="Docs Assistant" xml:space="preserve">
+    <value>Βοηθός Τεκμηρίωσης</value>
+  </data>
+  <data name="Find related documents on this topic" xml:space="preserve">
+    <value>Βρείτε σχετικά έγγραφα για αυτό το θέμα</value>
+  </data>
+  <data name="Generating…" xml:space="preserve">
+    <value>Γενίκευση…</value>
+  </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>Λειτουργία επισκέπτη: έως 4 ερωτήσεις κάθε 15 λεπτά.</value>
+  </data>
+  <data name="Hi! Ask me anything while you read." xml:space="preserve">
+    <value>Γεια σου! Ρώτα με ο,τι θες όσο διαβάζεις.</value>
+  </data>
+  <data name="How is this documentation organized?" xml:space="preserve">
+    <value>Πώς είναι οργανωμένη αυτή η τεκμηρίωση;</value>
+  </data>
+  <data name="I know which page you are viewing and can look up exact sections across the documentation with verified citations." xml:space="preserve">
+    <value>Ξέρω ποια σελίδα görüntü έχετε ανοιχτή και μπορώ να αναζητήσω ακριβείς ενότητες σε όλη τη τεκμηρίωση με επαληθευμένες παραπομπές.</value>
+  </data>
+  <data name="I search across the indexed documentation and attach clickable source references to every answer." xml:space="preserve">
+    <value>Αναζητώ σε ολόκληρη τη τεκμηρίωση με δείκτη και προσθέτω κλικ-αναφορές πηγής σε κάθε απάντηση.</value>
+  </data>
+  <data name="Indexed documentation companion" xml:space="preserve">
+    <value>Βοηθός τεκμηρίωσης με δείκτη</value>
+  </data>
+  <data name="Minimize assistant" xml:space="preserve">
+    <value>Ελαχιστοποίηση βοηθού</value>
+  </data>
+  <data name="New conversation" xml:space="preserve">
+    <value>Νέα συζήτηση</value>
+  </data>
+  <data name="No direct match for this query" xml:space="preserve">
+    <value>Δεν βρέθηκε άμεση ταιρία για αυτό το ερώτημα</value>
+  </data>
+  <data name="No recent conversations yet." xml:space="preserve">
+    <value>Δεν υπάρχουν πρόσφατες συνομιλίες ακόμα.</value>
+  </data>
+  <data name="Reading matched documents and drafting answer…" xml:space="preserve">
+    <value>Διαβάζω τα ταιριαστά έγγραφα και συντάσσω την απάντηση…</value>
+  </data>
+  <data name="Recent conversations" xml:space="preserve">
+    <value>Πρόσφατες συνομιλίες</value>
+  </data>
+  <data name="Remove conversation" xml:space="preserve">
+    <value>Αφαίρεση συνομιλίας</value>
+  </data>
+  <data name="Reviewed documents" xml:space="preserve">
+    <value>Εξετασμένα έγγραφα</value>
+  </data>
+  <data name="Search query" xml:space="preserve">
+    <value>Ερώτημα αναζήτησης</value>
+  </data>
+  <data name="Searched documentation" xml:space="preserve">
+    <value>Αναζήτηση σε τεκμηρίωση</value>
+  </data>
+  <data name="Searching documentation…" xml:space="preserve">
+    <value>Αναζήτηση τεκμηρίωσης…</value>
+  </data>
+  <data name="Send question" xml:space="preserve">
+    <value>Αποστολή ερωτήματος</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>Σύνδεση</value>
+  </data>
+  <data name="Sources" xml:space="preserve">
+    <value>Πηγές</value>
+  </data>
+  <data name="Stop generating" xml:space="preserve">
+    <value>Διακοπή δημιουργίας</value>
+  </data>
+  <data name="Stopped generating." xml:space="preserve">
+    <value>Η δημιουργία σταμάτησε.</value>
+  </data>
+  <data name="Stopping the current turn…" xml:space="preserve">
+    <value>Διακοπή της τρέχουσας περιόδου…</value>
+  </data>
+  <data name="Summarize the key takeaways of this page" xml:space="preserve">
+    <value>Συντομοποιήστε τα βασικά συμπεράσματα αυτής της σελίδας</value>
+  </data>
+  <data name="The request could not be completed. Please try again." xml:space="preserve">
+    <value>Η αίτηση δεν μπόρεσε να ολοκληρωθεί. Παρακαλώ δοκιμάστε ξανά.</value>
+  </data>
+  <data name="This conversation expired. Start a new conversation to continue." xml:space="preserve">
+    <value>Αυτή η συνομιλία έληξε. Ξεκινήστε μια νέα συνομιλία για να συνεχίσετε.</value>
+  </data>
+  <data name="Understanding your question with this page…" xml:space="preserve">
+    <value>Κατανοώ την ερώτησή σας με βάση αυτή τη σελίδα…</value>
+  </data>
+  <data name="Up to 2 recent chats" xml:space="preserve">
+    <value>Έως 2 πρόσφατες συνομιλίες</value>
+  </data>
+  <data name="Up to 5 recent chats" xml:space="preserve">
+    <value>Έως 5 πρόσφατες συνομιλίες</value>
+  </data>
+  <data name="What are the key steps or settings on this page?" xml:space="preserve">
+    <value>Ποια είναι τα βασικά βήματα ή οι ρυθμίσεις σε αυτή τη σελίδα;</value>
+  </data>
+  <data name="What getting-started guides are available here?" xml:space="preserve">
+    <value>Ποιες οδηγίες έναρξης διατίθενται εδώ;</value>
+  </data>
+  <data name="turns" xml:space="preserve">
+    <value>συνομιλίες</value>
+  </data>
+
+</root>

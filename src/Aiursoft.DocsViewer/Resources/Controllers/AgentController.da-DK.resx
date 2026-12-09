@@ -18,8 +18,14 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="Document Assistant" xml:space="preserve">
+      <data name="Anonymous visitors can ask up to 4 questions every 15 minutes. Try again in {0} min, or sign in for higher limits." xml:space="preserve">
+    <value>Anonyme besøgende kan stille op til 4 spørgsmål hvert 15. minut. Prøv igen om {0} min, eller log ind for højere begrænsninger.</value>
+  </data>
+  <data name="Document Assistant" xml:space="preserve">
     <value>Dokumentassistent</value>
+  </data>
+  <data name="Guest assistant usage is temporarily at capacity. Try again in {0} min, or sign in to continue immediately." xml:space="preserve">
+    <value>Brug af gæstehjælper er midlertidigt ved kapacitetsgrænsen. Prøv igen om {0} min., eller log ind for at fortsætte med det samme.</value>
   </data>
   <data name="Please enter a question of at most 2000 characters." xml:space="preserve">
     <value>Indtast et spørgsmål på højst 2000 tegn.</value>
@@ -35,6 +41,9 @@
   </data>
   <data name="The assistant is busy or you already have a question in progress. Please try again shortly." xml:space="preserve">
     <value>Assistenten er optaget, eller du har allerede et spørgsmål i gang. Prøv igen om lidt.</value>
+  </data>
+  <data name="The assistant is busy right now. Please try again shortly, or sign in for priority access." xml:space="preserve">
+    <value>Assistenten er optaget lige nu. Prøv igen om lidt, eller log ind for prioritetsadgang.</value>
   </data>
   <data name="The assistant is not configured." xml:space="preserve">
     <value>Assistenten er ikke konfigureret.</value>

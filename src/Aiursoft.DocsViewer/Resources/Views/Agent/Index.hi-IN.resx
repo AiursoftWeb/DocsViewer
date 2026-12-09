@@ -51,6 +51,9 @@
   <data name="Follow-up questions retain this conversation&apos;s context. Conversations expire after 30 idle minutes and are lost on server restart. Questions and selected excerpts are sent to the configured model service." xml:space="preserve">
     <value>अनुवर्ती प्रश्न इस संवाद के संदर्भ को बनाए रखते हैं। संवाद 30 मिनट की निष्क्रियता के बाद समाप्त हो जाते हैं और सर्वर पुनरारंभ होने पर हानि हो जाते हैं। प्रश्न और चयनित अंश कॉन्फ़िगर्ड मॉडल सेवा को भेजे जाते हैं।</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>अतिथि मोड: हर 15 मिनट में अधिकतम 4 प्रश्न।</value>
+  </data>
   <data name="Matching documents" xml:space="preserve">
     <value>मेल खाने वाले दस्तावेज़</value>
   </data>
@@ -74,6 +77,9 @@
   </data>
   <data name="Searching indexed documentation" xml:space="preserve">
     <value>सूचीबद्ध दस्तावेज़ीकरण की खोज</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>साइन इन करें</value>
   </data>
   <data name="Sources" xml:space="preserve">
     <value>स्रोत</value>

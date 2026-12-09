@@ -39,6 +39,9 @@
   <data name="Agent Model" xml:space="preserve">
     <value>Μοντέλο Agent</value>
   </data>
+  <data name="Allow Anonymous Agent" xml:space="preserve">
+    <value>Επιτρεπόμενη ανώνυμη χρήση Agent</value>
+  </data>
   <data name="Allow User Adjust Nickname" xml:space="preserve">
     <value>Επιτρέψτε στον Χρήστη να Τροποποιήσει το Παρασκήνιο Όνομα</value>
   </data>
@@ -47,6 +50,9 @@
   </data>
   <data name="Allow users to adjust their nickname in the profile management page." xml:space="preserve">
     <value>Επιτρέψτε στους χρήστες να τροποποιήσουν το ψευδώνυμό τους στη σελίδα διαχείρισης προφίλ.</value>
+  </data>
+  <data name="Allow visitors who are not signed in to use the Document Assistant with stricter rate limits (up to 4 questions per 15 minutes per IP and a site-wide anonymous budget). Automatically disabled whenever Require Login to Read is enabled." xml:space="preserve">
+    <value>Επιτρέπει σε επισκέπτες που δεν έχουν συνδεθεί να χρησιμοποιούν τον Βοηθό Εγγράφων με αυστηρότερα όρια ρυθμού (έως 4 ερωτήσεις ανά 15 λεπτά ανά IP και ένα συνολικό ανώνυμο όριο για τον ιστότοπο). Απενεργοποιείται αυτόματα εφόσον είναι ενεργοποιημένη η επιλογή «Απαιτείται Σύνδεση για Ανάγνωση».</value>
   </data>
   <data name="Brand Home URL" xml:space="preserve">
     <value>URL αρχικής σελίδας εμπορικού σήματος</value>

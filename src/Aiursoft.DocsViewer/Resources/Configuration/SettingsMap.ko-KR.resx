@@ -39,6 +39,9 @@
   <data name="Agent Model" xml:space="preserve">
     <value>에이전트 모델</value>
   </data>
+  <data name="Allow Anonymous Agent" xml:space="preserve">
+    <value>익명 에이전트 허용</value>
+  </data>
   <data name="Allow User Adjust Nickname" xml:space="preserve">
     <value>사용자 닉네임 조정 허용</value>
   </data>
@@ -47,6 +50,9 @@
   </data>
   <data name="Allow users to adjust their nickname in the profile management page." xml:space="preserve">
     <value>프로필 관리 페이지에서 사용자가 닉네임을 수정할 수 있도록 허용합니다.</value>
+  </data>
+  <data name="Allow visitors who are not signed in to use the Document Assistant with stricter rate limits (up to 4 questions per 15 minutes per IP and a site-wide anonymous budget). Automatically disabled whenever Require Login to Read is enabled." xml:space="preserve">
+    <value>로그인하지 않은 방문자가 더 엄격한 속도 제한(IP당 15분당 최대 4개 질문 및 사이트 전체 익명 예산) 하에서 문서 어시스턴트를 사용할 수 있도록 허용합니다. 읽기 시 로그인 필요이 활성화되면 자동으로 비활성화됩니다.</value>
   </data>
   <data name="Brand Home URL" xml:space="preserve">
     <value>브랜드 홈 URL</value>

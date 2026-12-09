@@ -39,6 +39,9 @@
   <data name="Agent Model" xml:space="preserve">
     <value>Mô hình Agent</value>
   </data>
+  <data name="Allow Anonymous Agent" xml:space="preserve">
+    <value>Cho phép Agent ẩn danh</value>
+  </data>
   <data name="Allow User Adjust Nickname" xml:space="preserve">
     <value>Cho phép người dùng chỉnh sửa biệt danh</value>
   </data>
@@ -47,6 +50,9 @@
   </data>
   <data name="Allow users to adjust their nickname in the profile management page." xml:space="preserve">
     <value>Cho phép người dùng điều chỉnh biệt danh của họ trên trang quản lý hồ sơ.</value>
+  </data>
+  <data name="Allow visitors who are not signed in to use the Document Assistant with stricter rate limits (up to 4 questions per 15 minutes per IP and a site-wide anonymous budget). Automatically disabled whenever Require Login to Read is enabled." xml:space="preserve">
+    <value>Cho phép khách truy cập chưa đăng nhập sử dụng Trợ lý Tài liệu với các giới hạn tần suất nghiêm ngặt hơn (tối đa 4 câu hỏi mỗi 15 phút cho mỗi IP và một ngân sách ẩn danh trên toàn bộ trang web). Tự động tắt khi tùy chọn Yêu cầu Đăng nhập để Đọc được bật.</value>
   </data>
   <data name="Brand Home URL" xml:space="preserve">
     <value>URL trang chủ thương hiệu</value>

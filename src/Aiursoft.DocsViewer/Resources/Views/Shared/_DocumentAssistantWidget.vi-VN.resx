@@ -51,6 +51,9 @@
   <data name="Generating…" xml:space="preserve">
     <value>Đang tạo…</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>Chế độ khách: tối đa 4 câu hỏi mỗi 15 phút.</value>
+  </data>
   <data name="Hi! Ask me anything while you read." xml:space="preserve">
     <value>Xin chào! Hãy hỏi tôi bất cứ điều gì trong khi bạn đọc.</value>
   </data>
@@ -102,6 +105,9 @@
   <data name="Send question" xml:space="preserve">
     <value>Gửi câu hỏi</value>
   </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>Đăng nhập</value>
+  </data>
   <data name="Sources" xml:space="preserve">
     <value>Nguồn</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Understanding your question with this page…" xml:space="preserve">
     <value>Đang hiểu câu hỏi của bạn dựa trên trang này…</value>
+  </data>
+  <data name="Up to 2 recent chats" xml:space="preserve">
+    <value>Tối đa 2 cuộc trò chuyện gần đây</value>
   </data>
   <data name="Up to 5 recent chats" xml:space="preserve">
     <value>Tối đa 5 cuộc trò chuyện gần đây</value>

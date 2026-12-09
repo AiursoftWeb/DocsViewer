@@ -18,8 +18,14 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="Document Assistant" xml:space="preserve">
+      <data name="Anonymous visitors can ask up to 4 questions every 15 minutes. Try again in {0} min, or sign in for higher limits." xml:space="preserve">
+    <value>Anonyymit vieraat voivat kysyä enintään 4 kysymystä 15 minuutin aikana. Yritä uudelleen {0} minuutin kuluttua tai kirjaudu sisään saadaksesi korkeammat rajat.</value>
+  </data>
+  <data name="Document Assistant" xml:space="preserve">
     <value>Asiakirja-apuri</value>
+  </data>
+  <data name="Guest assistant usage is temporarily at capacity. Try again in {0} min, or sign in to continue immediately." xml:space="preserve">
+    <value>Vierailijoiden avustajan käyttö on väliaikaisesti täynnä. Yritä uudelleen {0} min kuluttua tai kirjaudu sisään jatkaaksesi välittömästi.</value>
   </data>
   <data name="Please enter a question of at most 2000 characters." xml:space="preserve">
     <value>Anna kysymys enintään 2000 merkin pituisena.</value>
@@ -35,6 +41,9 @@
   </data>
   <data name="The assistant is busy or you already have a question in progress. Please try again shortly." xml:space="preserve">
     <value>Avustaja on varattu tai sinulla on jo kysymys käynnissä. Yritä uudelleen hetken kuluttua.</value>
+  </data>
+  <data name="The assistant is busy right now. Please try again shortly, or sign in for priority access." xml:space="preserve">
+    <value>Avustaja on nyt varattu. Yritä uudelleen hetken kuluttua tai kirjaudu sisään saadaksesi etuoikeutetun pääsyn.</value>
   </data>
   <data name="The assistant is not configured." xml:space="preserve">
     <value>Apua ei ole asetettu.</value>

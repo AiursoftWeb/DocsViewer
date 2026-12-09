@@ -18,8 +18,14 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-      <data name="Document Assistant" xml:space="preserve">
+      <data name="Anonymous visitors can ask up to 4 questions every 15 minutes. Try again in {0} min, or sign in for higher limits." xml:space="preserve">
+    <value>ผู้เยี่ยมชมที่ไม่ระบุตัวตนสามารถตั้งคำถามได้สูงสุด 4 คำถามทุก 15 นาที กรุณาลองใหม่ในอีก {0} นาที หรือเข้าสู่ระบบเพื่อรับสิทธิ์ที่สูงขึ้น</value>
+  </data>
+  <data name="Document Assistant" xml:space="preserve">
     <value>ผู้ช่วยเอกสาร</value>
+  </data>
+  <data name="Guest assistant usage is temporarily at capacity. Try again in {0} min, or sign in to continue immediately." xml:space="preserve">
+    <value>การใช้งานผู้ช่วยสำหรับแขกเต็มชั่วคราว กรุณาลองใหม่ในอีก {0} นาที หรือเข้าสู่ระบบเพื่อใช้งานต่อทันที</value>
   </data>
   <data name="Please enter a question of at most 2000 characters." xml:space="preserve">
     <value>กรุณาป้อนคำถามที่มีความยาวไม่เกิน 2000 ตัวอักษร</value>
@@ -35,6 +41,9 @@
   </data>
   <data name="The assistant is busy or you already have a question in progress. Please try again shortly." xml:space="preserve">
     <value>ผู้ช่วยกำลังไม่ว่างหรือคุณมีคำถามที่กำลังดำเนินการอยู่แล้ว กรุณาลองใหม่ในอีกสักครู่</value>
+  </data>
+  <data name="The assistant is busy right now. Please try again shortly, or sign in for priority access." xml:space="preserve">
+    <value>ผู้ช่วยกำลังยุ่งอยู่ในขณะนี้ กรุณาลองใหม่อีกครั้งในอีกสักครู่ หรือเข้าสู่ระบบเพื่อเข้าถึงสิทธิ์พิเศษ</value>
   </data>
   <data name="The assistant is not configured." xml:space="preserve">
     <value>ผู้ช่วยยังไม่ได้ตั้งค่า</value>

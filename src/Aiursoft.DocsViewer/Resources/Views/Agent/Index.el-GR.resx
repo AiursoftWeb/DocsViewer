@@ -51,6 +51,9 @@
   <data name="Follow-up questions retain this conversation&apos;s context. Conversations expire after 30 idle minutes and are lost on server restart. Questions and selected excerpts are sent to the configured model service." xml:space="preserve">
     <value>Οι ερωτήσεις που ακολουθούν διατηρούν το πλαίσιο της τρέχουσας συνομιλίας. Οι συνομιλίες λήγουν μετά από 30 λεπτά αδράνειας και χάνονται κατά την επανεκκίνηση του διακομιστή. Οι ερωτήσεις και οι επιλεγμένες αποσπάσεις στέλνονται στην προσαρμοσμένη υπηρεσία μοντέλου.</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>Λειτουργία επισκέπτη: έως 4 ερωτήσεις κάθε 15 λεπτά.</value>
+  </data>
   <data name="Matching documents" xml:space="preserve">
     <value>Συμбатούντα έγγραφα</value>
   </data>
@@ -74,6 +77,9 @@
   </data>
   <data name="Searching indexed documentation" xml:space="preserve">
     <value>Αναζήτηση στο εγχειρίδιο</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>Σύνδεση</value>
   </data>
   <data name="Sources" xml:space="preserve">
     <value>Πηγές</value>

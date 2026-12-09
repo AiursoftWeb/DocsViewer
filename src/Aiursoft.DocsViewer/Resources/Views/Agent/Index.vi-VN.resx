@@ -51,6 +51,9 @@
   <data name="Follow-up questions retain this conversation&apos;s context. Conversations expire after 30 idle minutes and are lost on server restart. Questions and selected excerpts are sent to the configured model service." xml:space="preserve">
     <value>Các câu hỏi tiếp theo sẽ giữ ngữ cảnh của cuộc trò chuyện này. Cuộc trò chuyện hết hạn sau 30 phút không hoạt động và sẽ bị mất khi khởi động lại máy chủ. Các câu hỏi và đoạn trích được chọn sẽ được gửi đến dịch vụ mô hình đã cấu hình.</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>Chế độ khách: tối đa 4 câu hỏi mỗi 15 phút.</value>
+  </data>
   <data name="Matching documents" xml:space="preserve">
     <value>Tài liệu khớp</value>
   </data>
@@ -74,6 +77,9 @@
   </data>
   <data name="Searching indexed documentation" xml:space="preserve">
     <value>Đang tìm kiếm tài liệu đã lập chỉ mục</value>
+  </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>Đăng nhập</value>
   </data>
   <data name="Sources" xml:space="preserve">
     <value>Nguồn</value>

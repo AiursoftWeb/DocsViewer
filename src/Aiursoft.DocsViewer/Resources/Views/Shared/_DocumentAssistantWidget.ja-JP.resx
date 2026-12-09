@@ -51,6 +51,9 @@
   <data name="Generating…" xml:space="preserve">
     <value>生成中…</value>
   </data>
+  <data name="Guest mode: up to 4 questions every 15 minutes." xml:space="preserve">
+    <value>ゲストモード：15分ごとに最大4件の質問が可能です。</value>
+  </data>
   <data name="Hi! Ask me anything while you read." xml:space="preserve">
     <value>こんにちは！お読みになりながら、何でも聞いてください。</value>
   </data>
@@ -102,6 +105,9 @@
   <data name="Send question" xml:space="preserve">
     <value>質問を送信</value>
   </data>
+  <data name="Sign in" xml:space="preserve">
+    <value>サインイン</value>
+  </data>
   <data name="Sources" xml:space="preserve">
     <value>情報源</value>
   </data>
@@ -125,6 +131,9 @@
   </data>
   <data name="Understanding your question with this page…" xml:space="preserve">
     <value>このページの内容をもとに質問を理解しています…</value>
+  </data>
+  <data name="Up to 2 recent chats" xml:space="preserve">
+    <value>最大2件の最近のチャット</value>
   </data>
   <data name="Up to 5 recent chats" xml:space="preserve">
     <value>最近のチャット最大5件</value>
