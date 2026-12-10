@@ -281,6 +281,39 @@ public sealed class DocumentConversationTests
         Assert.IsTrue(test.Executor.Contexts[2]!.SwitchedDocumentPage);
     }
 
+    [TestMethod]
+    public async Task InsufficientEvidenceTurnClearsPriorVerifiedCitations()
+    {
+        using var test = new Fixture();
+        var citation1 = new DocumentCitation("[D1]", "Doc A", "guides/doc-a.md", "excerpt A", "/Documents/Detail?path=guides%2Fdoc-a.md");
+        test.Executor.Results.Enqueue(new DocumentTurnResult(
+            new GroundedDocumentAnswer("Answer A [D1]", [citation1], true),
+            [TranscriptMessage.User("q1"), TranscriptMessage.Assistant([new TextBlock("Answer A [D1]")])],
+            1,
+            TurnCitations: [citation1]));
+        test.Executor.Results.Enqueue(new DocumentTurnResult(
+            new GroundedDocumentAnswer("Insufficient", [], false, DocumentAnswerStatus.InsufficientEvidence),
+            [TranscriptMessage.User("q1"), TranscriptMessage.Assistant([new TextBlock("Answer A [D1]")]),
+                TranscriptMessage.User("chitchat"), TranscriptMessage.Assistant([new TextBlock("Insufficient")])],
+            1));
+        test.Executor.Results.Enqueue(new DocumentTurnResult(
+            new GroundedDocumentAnswer("Insufficient", [], false, DocumentAnswerStatus.InsufficientEvidence),
+            [TranscriptMessage.User("follow-up"), TranscriptMessage.Assistant([new TextBlock("Insufficient")])],
+            1));
+
+        var id = (await test.Service.SendAsync("owner", "q1", null, "en-US", "")).ConversationId!.Value;
+        await test.Queue.RunNext();
+
+        await test.Service.SendAsync("owner", "chitchat", id, "en-US", "");
+        await test.Queue.RunNext();
+
+        await test.Service.SendAsync("owner", "follow-up", id, "en-US", "");
+        await test.Queue.RunNext();
+
+        Assert.AreEqual(1, test.Executor.Contexts[1]!.PriorCitations!.Count);
+        Assert.AreEqual(0, test.Executor.Contexts[2]!.PriorCitations!.Count);
+    }
+
     private sealed class Clock : TimeProvider
     {
         public DateTimeOffset Now = DateTimeOffset.UtcNow;

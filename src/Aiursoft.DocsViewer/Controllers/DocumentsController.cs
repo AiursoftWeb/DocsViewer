@@ -488,7 +488,7 @@ public class DocumentsController(
 
         page = Math.Max(1, page);
 
-        var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var ip = AgentController.NormalizeIpForRateLimit(HttpContext.Connection.RemoteIpAddress);
         if (!rateLimiter.TryConsume(ip))
         {
             return this.StackView(new SearchViewModel
