@@ -314,6 +314,16 @@ public sealed class DocumentConversationTests
         Assert.AreEqual(0, test.Executor.Contexts[2]!.PriorCitations!.Count);
     }
 
+    [TestMethod]
+    public void AgentControllerStatusHasDedicatedPollingLimitWithoutClassLevelCap()
+    {
+        var controllerType = typeof(Aiursoft.DocsViewer.Controllers.AgentController);
+        Assert.AreEqual(0, controllerType.GetCustomAttributes(typeof(Aiursoft.WebTools.Attributes.LimitPerMin), false).Length);
+        var statusMethod = controllerType.GetMethod(nameof(Aiursoft.DocsViewer.Controllers.AgentController.Status));
+        Assert.IsNotNull(statusMethod);
+        Assert.AreEqual(1, statusMethod.GetCustomAttributes(typeof(Aiursoft.WebTools.Attributes.LimitPerMin), false).Length);
+    }
+
     private sealed class Clock : TimeProvider
     {
         public DateTimeOffset Now = DateTimeOffset.UtcNow;
