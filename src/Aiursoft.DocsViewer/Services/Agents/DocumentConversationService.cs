@@ -443,6 +443,10 @@ public sealed class DocumentConversationService : IDisposable
                                     conversation,
                                     turn.TurnCitations ?? turn.Answer.Citations);
                             }
+                            else if (turn.Answer.Status == DocumentAnswerStatus.InsufficientEvidence)
+                            {
+                                conversation.VerifiedCitations.Clear();
+                            }
 
                             foreach (var processEvent in turn.ProcessEvents ?? [])
                             {

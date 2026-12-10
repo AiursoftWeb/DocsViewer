@@ -1,3 +1,5 @@
+using System.Net;
+using Aiursoft.DocsViewer.Controllers;
 using Aiursoft.DocsViewer.Services.Agents;
 
 namespace Aiursoft.DocsViewer.Tests;
@@ -33,23 +35,59 @@ public sealed class AgentRequestLimiterTests
         {
             Assert.AreEqual(AgentLimitStatus.ConcurrencyLimited, (await limiter.AcquireAsync("user")).Status);
         }
-        for (var i = 0; i < 2; i++) (await limiter.AcquireAsync("user")).Lease!.Dispose();
+        for (var i = 0; i < AgentRequestLimiter.AuthenticatedRateLimit - 1; i++)
+        {
+            var acquired = await limiter.AcquireAsync("user");
+            Assert.AreEqual(AgentLimitStatus.Acquired, acquired.Status);
+            acquired.Lease!.Dispose();
+        }
+
+        var limited = await limiter.AcquireAsync("user");
+        Assert.AreEqual(AgentLimitStatus.RateLimited, limited.Status);
+        Assert.IsNull(limited.Lease);
+        Assert.IsNotNull(limited.RetryAfter);
+        Assert.IsTrue(limited.RetryAfter.Value > TimeSpan.FromMinutes(14));
+
+        // Still blocked after 14 minutes; resets after 15 minutes.
+        clock.Now = clock.Now.AddMinutes(14);
         Assert.AreEqual(AgentLimitStatus.RateLimited, (await limiter.AcquireAsync("user")).Status);
-        clock.Now = clock.Now.AddMinutes(2);
+
+        clock.Now = clock.Now.AddMinutes(1);
         using var fresh = (await limiter.AcquireAsync("user")).Lease;
         Assert.IsNotNull(fresh);
     }
 
     [TestMethod]
-    public async Task LimitsThreeStartsPerMinute()
+    public async Task LimitsTwentyStartsPerFifteenMinutes()
     {
-        var limiter = new AgentRequestLimiter();
-        for (var i = 0; i < 3; i++)
+        var clock = new Clock();
+        var limiter = new AgentRequestLimiter(clock);
+        for (var i = 0; i < 20; i++)
         {
             using var lease = await limiter.TryAcquireAsync("user");
             Assert.IsNotNull(lease);
         }
-        Assert.IsNull(await limiter.TryAcquireAsync("user"));
+        var blocked = await limiter.AcquireAsync("user");
+        Assert.AreEqual(AgentLimitStatus.RateLimited, blocked.Status);
+        Assert.IsNull(blocked.Lease);
+        Assert.IsNotNull(blocked.RetryAfter);
+    }
+
+    [TestMethod]
+    public void NormalizesIpv6ToSlash64AndPreservesIpv4AndLoopback()
+    {
+        Assert.AreEqual("unknown", AgentController.NormalizeIpForRateLimit(null));
+        Assert.AreEqual("203.0.113.10", AgentController.NormalizeIpForRateLimit(IPAddress.Parse("203.0.113.10")));
+        Assert.AreEqual("203.0.113.10", AgentController.NormalizeIpForRateLimit(IPAddress.Parse("::ffff:203.0.113.10")));
+        Assert.AreEqual("::1", AgentController.NormalizeIpForRateLimit(IPAddress.IPv6Loopback));
+
+        var key1 = AgentController.NormalizeIpForRateLimit(IPAddress.Parse("2001:db8:abcd:12::1"));
+        var key2 = AgentController.NormalizeIpForRateLimit(IPAddress.Parse("2001:db8:abcd:12:ffff:eeee:dddd:cccc"));
+        var otherSubnet = AgentController.NormalizeIpForRateLimit(IPAddress.Parse("2001:db8:abcd:13::1"));
+
+        Assert.AreEqual("2001:db8:abcd:12::/64", key1);
+        Assert.AreEqual(key1, key2);
+        Assert.AreNotEqual(key1, otherSubnet);
     }
 
     [TestMethod]
