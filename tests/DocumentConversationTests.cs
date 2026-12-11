@@ -1,7 +1,9 @@
 using Aiursoft.AgentKit;
 using Newtonsoft.Json.Linq;
 using Aiursoft.AgentKit.Messages;
+using Aiursoft.DocsViewer.Controllers;
 using Aiursoft.DocsViewer.Services.Agents;
+using Aiursoft.WebTools.Attributes;
 
 namespace Aiursoft.DocsViewer.Tests;
 
@@ -312,6 +314,16 @@ public sealed class DocumentConversationTests
 
         Assert.AreEqual(1, test.Executor.Contexts[1]!.PriorCitations!.Count);
         Assert.AreEqual(0, test.Executor.Contexts[2]!.PriorCitations!.Count);
+    }
+
+    [TestMethod]
+    public void AgentControllerStatusHasDedicatedPollingLimitWithoutClassLevelCap()
+    {
+        var controllerType = typeof(AgentController);
+        Assert.AreEqual(0, controllerType.GetCustomAttributes(typeof(LimitPerMin), false).Length);
+        var statusMethod = controllerType.GetMethod(nameof(AgentController.Status));
+        Assert.IsNotNull(statusMethod);
+        Assert.AreEqual(1, statusMethod.GetCustomAttributes(typeof(LimitPerMin), false).Length);
     }
 
     private sealed class Clock : TimeProvider
