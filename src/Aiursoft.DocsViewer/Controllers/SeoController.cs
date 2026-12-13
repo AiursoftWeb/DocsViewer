@@ -49,7 +49,7 @@ public class SeoController(
         sb.AppendLine("Disallow: /Documents/Search");
         sb.AppendLine("Disallow: /Documents/Similar/");
         sb.AppendLine("Disallow: /Documents/Random");
-        sb.AppendLine("Disallow: /Agent/");
+        sb.AppendLine("Disallow: /Agent");
         sb.AppendLine("Disallow: /Comments/");
         sb.AppendLine("Disallow: /Culture/");
         sb.AppendLine();
