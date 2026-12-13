@@ -22,8 +22,7 @@ public sealed record GroundedDocumentAnswer(
     string Answer,
     IReadOnlyList<DocumentCitation> Citations,
     bool SufficientEvidence,
-    DocumentAnswerStatus Status = DocumentAnswerStatus.Completed,
-    TimeSpan? RetryAfter = null);
+    DocumentAnswerStatus Status = DocumentAnswerStatus.Completed);
 
 public interface IDocumentTurnExecutor
 {
@@ -122,8 +121,7 @@ public sealed class GroundedDocumentAnswerService : IDocumentTurnExecutor
                 string.Empty,
                 [],
                 false,
-                status,
-                admission.RetryAfter);
+                status);
         }
 
         return (await ExecuteTurnAsync(

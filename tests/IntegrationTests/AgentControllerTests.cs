@@ -228,8 +228,7 @@ public sealed class AgentControllerTests : TestBase
         await LoginAsAdmin();
         var response = await Http.GetAsync("/Agent");
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-        Assert.IsTrue(response.Headers.TryGetValues("X-Robots-Tag", out var robotsHeaders));
-        Assert.AreEqual("noindex, nofollow", robotsHeaders.Single());
+        Assert.AreEqual("noindex, nofollow", response.Headers.GetValues("X-Robots-Tag").Single());
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("Document Assistant", html);
         Assert.Contains("__RequestVerificationToken", html);
