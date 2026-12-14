@@ -117,6 +117,20 @@ public sealed class AgentBackendTests
     }
 
     [TestMethod]
+    public async Task ModelOmitsToolsPropertyWhenToolListIsEmpty()
+    {
+        using var fixture = new Fixture();
+        using var handler = new Handler("""{"choices":[{"message":{"content":"final answer"},"finish_reason":"stop"}]}""");
+        using var http = new HttpClient(handler);
+        var client = new OpenAiCompatibleAgentModelClient(new Factory(http), fixture.Settings, NullLogger<OpenAiCompatibleAgentModelClient>.Instance);
+        var request = new AgentModelRequest([TranscriptMessage.System("rules"), TranscriptMessage.User("question")], []);
+        var result = await client.CompleteAsync(request, CancellationToken.None);
+        Assert.AreEqual(AgentFinishReason.Stop, result.FinishReason);
+        using var json = JsonDocument.Parse(handler.Body);
+        Assert.IsFalse(json.RootElement.TryGetProperty("tools", out _));
+    }
+
+    [TestMethod]
     [DataRow("private-secret", 503)]
     [DataRow("{not-json secret-token", 200)]
     [DataRow("{\"choices\":[{\"message\":{\"tool_calls\":[{\"id\":\"a\",\"function\":{\"name\":\"search\",\"arguments\":\"[]\"}}]},\"finish_reason\":\"tool_calls\"}]}", 200)]
@@ -314,6 +328,26 @@ public sealed class AgentBackendTests
         }
     }
 
+    private sealed class ToolLoopThenSynthesizeModel : IAgentModelClient
+    {
+        private int count;
+        public List<AgentModelRequest> Requests { get; } = [];
+
+        public ValueTask<AgentModelResponse> CompleteAsync(AgentModelRequest request, CancellationToken cancellationToken)
+        {
+            Requests.Add(new AgentModelRequest(request.Transcript.Select(message => message.DeepCopy()).ToArray(), request.Tools.ToArray()));
+            count++;
+            if (request.Tools.Count > 0)
+            {
+                return ValueTask.FromResult(new AgentModelResponse([
+                    new ToolCallBlock(new ToolCall($"call-{count}", DocumentSearchAgentTool.Name,
+                        JToken.FromObject(new { query = "needle" })))
+                ], AgentFinishReason.ToolCalls));
+            }
+            return ValueTask.FromResult(new AgentModelResponse([new TextBlock("Synthesized grounded answer [D1]")]));
+        }
+    }
+
     private sealed class RecoveryModel : IAgentModelClient
     {
         private int count;
@@ -418,6 +452,37 @@ public sealed class AgentBackendTests
     }
 
     [TestMethod]
+    public async Task MaxIterationsSynthesizesGroundedAnswerWithoutTools()
+    {
+        using var fixture = new Fixture();
+        fixture.Db.Documents.Add(new Document { Category = "test", Title = "needle", Content = "Evidence", FilePath = "doc.md" });
+        await fixture.Db.SaveChangesAsync();
+        var model = new ToolLoopThenSynthesizeModel();
+        var service = CreateAnswerService(model, fixture.Search(), fixture.Settings);
+
+        var turn = await service.ExecuteTurnAsync("What is needle?", [], 0, "en-US", "", null, null, CancellationToken.None);
+
+        Assert.AreEqual(DocumentAnswerStatus.Completed, turn.Answer.Status);
+        Assert.IsTrue(turn.Answer.SufficientEvidence);
+        Assert.AreEqual("Synthesized grounded answer [D1]", turn.Answer.Answer);
+        Assert.AreEqual("[D1]", turn.Answer.Citations.Single().Label);
+        Assert.AreEqual(4, model.Requests.Count);
+        Assert.AreEqual(1, model.Requests[0].Tools.Count);
+        Assert.AreEqual(1, model.Requests[1].Tools.Count);
+        Assert.AreEqual(1, model.Requests[2].Tools.Count);
+        Assert.AreEqual(0, model.Requests[3].Tools.Count);
+        var synthesisReminder = model.Requests[3].Transcript.Last();
+        Assert.AreEqual(TranscriptRole.User, synthesisReminder.Role);
+        Assert.IsTrue(synthesisReminder.IsMeta);
+        StringAssert.Contains(synthesisReminder.Content.OfType<TextBlock>().Single().Text, "<system-reminder>");
+
+        TranscriptValidator.Validate(turn.Transcript);
+        Assert.IsFalse(turn.Transcript.Any(message =>
+            message.Content.OfType<TextBlock>().Any(block => block.Text.Contains("search step limit", StringComparison.OrdinalIgnoreCase))));
+        Assert.AreEqual(TranscriptRole.Assistant, turn.Transcript.Last().Role);
+    }
+
+    [TestMethod]
     public async Task MaxIterationsKeepsToolResultsAndAddsContinuationReminder()
     {
         using var fixture = new Fixture();
@@ -429,8 +494,10 @@ public sealed class AgentBackendTests
         var capped = await service.ExecuteTurnAsync("What is needle?", [], 0, "en-US", "", null, null, CancellationToken.None);
 
         Assert.AreEqual(DocumentAnswerStatus.MaxIterations, capped.Answer.Status);
+        Assert.AreEqual(4, model.Requests.Count);
+        Assert.AreEqual(0, model.Requests[3].Tools.Count);
         TranscriptValidator.Validate(capped.Transcript);
-        Assert.AreEqual(4, capped.Transcript.Count(message => message.Role == TranscriptRole.Tool));
+        Assert.AreEqual(3, capped.Transcript.Count(message => message.Role == TranscriptRole.Tool));
         Assert.IsTrue(capped.Transcript.Where(message => message.Role == TranscriptRole.Tool).All(message => message.IsMeta));
         var reminder = capped.Transcript.Last();
         Assert.AreEqual(TranscriptRole.Assistant, reminder.Role);

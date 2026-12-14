@@ -65,6 +65,8 @@ public partial class SeoControllerTests : TestBase
             Assert.Contains("Disallow: /Documents/Similar/", robotsBody, StringComparison.Ordinal);
             Assert.Contains("Disallow: /Documents/Random", robotsBody, StringComparison.Ordinal);
             Assert.DoesNotContain("Disallow: /Search/", robotsBody, StringComparison.Ordinal);
+            Assert.Contains("Disallow: /Agent\n", robotsBody.Replace("\r\n", "\n"), StringComparison.Ordinal);
+            Assert.DoesNotContain("Disallow: /Agent/", robotsBody, StringComparison.Ordinal);
             Assert.Contains("Disallow: /Culture/", robotsBody, StringComparison.Ordinal);
             Assert.Contains("Sitemap: ", robotsBody, StringComparison.Ordinal);
             Assert.Contains("/sitemap.xml", robotsBody, StringComparison.Ordinal);

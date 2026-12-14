@@ -228,6 +228,7 @@ public sealed class AgentControllerTests : TestBase
         await LoginAsAdmin();
         var response = await Http.GetAsync("/Agent");
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        Assert.AreEqual("noindex, nofollow", response.Headers.GetValues("X-Robots-Tag").Single());
         var html = await response.Content.ReadAsStringAsync();
         Assert.Contains("Document Assistant", html);
         Assert.Contains("__RequestVerificationToken", html);
@@ -238,33 +239,78 @@ public sealed class AgentControllerTests : TestBase
         Assert.Contains("scripts/agent-chat.js", html);
         Assert.Contains("Press Enter to send and Shift+Enter for a new line.", html);
         Assert.Contains("/Agent", html);
+        Assert.DoesNotContain("<form id=\"agent-form\" method=\"post\"", html);
     }
 
     [TestMethod]
-    public async Task PostRequiresAntiforgery()
+    public async Task LegacyFormPostToAgentIndexIsRejectedWithoutCallingProvider()
+    {
+        var providerCalls = 0;
+        var providerBuilder = WebApplication.CreateSlimBuilder();
+        providerBuilder.WebHost.UseUrls("http://127.0.0.1:0");
+        await using var provider = providerBuilder.Build();
+        provider.MapPost("/v1/chat/completions", () =>
+        {
+            Interlocked.Increment(ref providerCalls);
+            return Results.Json(new { choices = Array.Empty<object>() });
+        });
+        await provider.StartAsync();
+
+        try
+        {
+            using (var scope = Server!.Services.CreateScope())
+            {
+                var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentInstance, $"{provider.Urls.Single()}/v1/chat/completions");
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentModel, "local-test-model");
+                await settings.UpdateSettingAsync(SettingsMap.RequireLoginToRead, "False");
+                await settings.UpdateSettingAsync(SettingsMap.AllowAnonymousAgent, "True");
+            }
+
+            var anonResponse = await PostForm("/Agent", new() { ["Question"] = "spam contact form message" });
+            Assert.AreEqual(HttpStatusCode.NotFound, anonResponse.StatusCode);
+
+            var noTokenResponse = await PostForm("/Agent", new() { ["Question"] = "spam without token" }, includeToken: false);
+            Assert.AreEqual(HttpStatusCode.NotFound, noTokenResponse.StatusCode);
+
+            Assert.AreEqual(0, providerCalls);
+        }
+        finally
+        {
+            await ResetAgentSettingsAsync();
+            await provider.StopAsync();
+        }
+    }
+
+    [TestMethod]
+    public async Task SendMessageRequiresAntiforgery()
     {
         await LoginAsAdmin();
-        var response = await PostForm("/Agent", new() { ["Question"] = "hello" }, includeToken: false);
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/Agent/SendMessage");
+        request.Content = JsonContent.Create(new { Message = "hello", ConversationId = (Guid?)null });
+        var response = await Http.SendAsync(request);
         Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [TestMethod]
-    public async Task UnconfiguredPostEncodesQuestionAndNeverContactsProvider()
+    public async Task UnconfiguredSendMessageReturnsBadRequestAndNeverContactsProvider()
     {
         await ResetAgentSettingsAsync();
         await LoginAsAdmin();
-        var response = await PostForm("/Agent", new() { ["Question"] = "<script>alert(1)</script>" });
-        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-        var html = await response.Content.ReadAsStringAsync();
-        Assert.DoesNotContain("<script>alert(1)</script>", html);
-        Assert.Contains("&lt;script&gt;", html);
-        Assert.Contains("The assistant is not configured", html);
+        var token = await GetAntiCsrfToken("/Agent");
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/Agent/SendMessage");
+        request.Content = JsonContent.Create(new { Message = "<script>alert(1)</script>", ConversationId = (Guid?)null });
+        request.Headers.Add("RequestVerificationToken", token);
+        var response = await Http.SendAsync(request);
+        Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
+        var payload = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.AreEqual("The assistant is not configured.", payload.GetProperty("ErrorMessage").GetString());
     }
 
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public async Task ConfiguredPostSearchesDocumentsAndValidatesCitations(bool inventCitation)
+    public async Task ConfiguredSendMessageSearchesDocumentsAndValidatesCitations(bool inventCitation)
     {
         var keyword = $"Quartz{Guid.NewGuid():N}";
         var requests = new ConcurrentQueue<JsonElement>();
@@ -346,9 +392,23 @@ public sealed class AgentControllerTests : TestBase
             }
 
             await LoginAsAdmin();
-            var response = await PostForm("/Agent", new() { ["Question"] = "What does Quartz deployment require?" });
+            var token = await GetAntiCsrfToken("/Agent");
+            using var sendReq = new HttpRequestMessage(HttpMethod.Post, "/Agent/SendMessage");
+            sendReq.Content = JsonContent.Create(new { Message = "What does Quartz deployment require?", ConversationId = (Guid?)null });
+            sendReq.Headers.Add("RequestVerificationToken", token);
+            var response = await Http.SendAsync(sendReq);
             Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-            var html = await response.Content.ReadAsStringAsync();
+            var conversationId = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("ConversationId").GetGuid();
+
+            JsonElement status = default;
+            for (var poll = 0; poll < 60; poll++)
+            {
+                status = await Http.GetFromJsonAsync<JsonElement>($"/Agent/Status?conversationId={conversationId}");
+                if (status.GetProperty("State").GetString() is "Completed" or "Error" or "Cancelled") break;
+                await Task.Delay(50);
+            }
+
+            Assert.AreEqual("Completed", status.GetProperty("State").GetString());
             Assert.AreEqual(2, requests.Count);
             var calls = requests.ToArray();
             Assert.AreEqual("local-test-model", calls[0].GetProperty("model").GetString());
@@ -363,18 +423,24 @@ public sealed class AgentControllerTests : TestBase
             Assert.AreEqual("[D1]", document.GetProperty("citation").GetString());
             Assert.AreEqual("Quartz deployment requires the release switch.", document.GetProperty("excerpt").GetString());
 
+            var assistantMessage = status.GetProperty("Messages").EnumerateArray()
+                .Last(m => m.GetProperty("Role").GetString() == "assistant");
+            var content = assistantMessage.GetProperty("Content").GetString()!;
+            var citations = assistantMessage.GetProperty("Citations").EnumerateArray().ToArray();
+
             if (inventCitation)
             {
-                Assert.Contains("Please try asking about the available documents", html);
-                Assert.DoesNotContain("Unsupported provider claim", html);
-                Assert.DoesNotContain("/Documents/Detail?path=guides", html);
+                Assert.Contains("Please try asking about the available documents", content);
+                Assert.DoesNotContain("Unsupported provider claim", content);
+                Assert.AreEqual(0, citations.Length);
             }
             else
             {
-                Assert.Contains("Quartz deployment requires the release switch. [D1]", html);
-                Assert.Contains($"{keyword} deployment guide", html);
-                Assert.Contains("/Documents/Detail?path=guides", html);
-                Assert.Contains("quartz.md", html);
+                Assert.Contains("Quartz deployment requires the release switch. [D1]", content);
+                Assert.AreEqual(1, citations.Length);
+                Assert.AreEqual($"{keyword} deployment guide", citations[0].GetProperty("Title").GetString());
+                Assert.Contains("/Documents/Detail?path=guides", citations[0].GetProperty("Url").GetString()!);
+                Assert.Contains("quartz.md", citations[0].GetProperty("Url").GetString()!);
             }
         }
         finally
@@ -468,13 +534,16 @@ public sealed class AgentControllerTests : TestBase
             var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
             await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentInstance, "http://127.0.0.1:1/v1/chat/completions");
             await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentModel, "test");
+            var token = await GetAntiCsrfToken("/Agent");
             foreach (var question in new[] { " ", new string('x', 2001) })
             {
-                var response = await PostForm("/Agent", new() { ["Question"] = question });
-                Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-                var html = await response.Content.ReadAsStringAsync();
-                Assert.Contains("validation-summary-errors", html);
-                Assert.DoesNotContain("The assistant could not complete", html);
+                using var request = new HttpRequestMessage(HttpMethod.Post, "/Agent/SendMessage");
+                request.Content = JsonContent.Create(new { Message = question, ConversationId = (Guid?)null });
+                request.Headers.Add("RequestVerificationToken", token);
+                var response = await Http.SendAsync(request);
+                Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
+                var payload = await response.Content.ReadFromJsonAsync<JsonElement>();
+                Assert.Contains("at most 2000 characters", payload.GetProperty("ErrorMessage").GetString()!);
             }
         }
         finally
