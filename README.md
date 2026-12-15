@@ -207,7 +207,8 @@ The application defaults are defined in [`src/Aiursoft.DocsViewer/appsettings.js
   "Logging": {
     "LogLevel": {
       "Default": "Information",
-      "Microsoft.AspNetCore": "Warning"
+      "Microsoft.AspNetCore": "Warning",
+      "Microsoft.EntityFrameworkCore.Database.Command": "Warning"
     },
     "Clickhouse": {
       "Enabled": false,
