@@ -326,6 +326,79 @@ public sealed class DocumentConversationTests
         Assert.AreEqual(1, statusMethod.GetCustomAttributes(typeof(LimitPerMin), false).Length);
     }
 
+    [TestMethod]
+    public async Task StructuredFailureMetadataPreservesSafeBoundaryAndLogsDetailedFailure()
+    {
+        using var test = new Fixture();
+        var modelException = new HttpRequestException("sensitive-provider-secret");
+        var toolException = new InvalidOperationException("sensitive-tool-secret");
+        test.Executor.AgentEvents =
+        [
+            new(1, 1, AgentRunEventKind.ToolExecutionCompleted,
+                ToolCallId: "call-1",
+                ToolName: DocumentSearchAgentTool.Name,
+                ToolOutcome: ToolOutcome.Failed,
+                Error: "sensitive-tool-secret",
+                FailureExceptionType: nameof(InvalidOperationException)),
+            new(2, 1, AgentRunEventKind.RunCompleted,
+                RunOutcome: AgentRunOutcome.ModelFailure,
+                Error: "sensitive-provider-secret",
+                FailureKind: ModelFailureKind.ClientException,
+                FailureExceptionType: nameof(HttpRequestException))
+        ];
+        test.Executor.Results.Enqueue(new DocumentTurnResult(
+            new GroundedDocumentAnswer(string.Empty, [], false, DocumentAnswerStatus.ModelFailure),
+            [TranscriptMessage.System("rules"), TranscriptMessage.User("question")],
+            0,
+            Run: new AgentRunResult(
+                AgentRunOutcome.ModelFailure,
+                string.Empty,
+                [],
+                [new ToolResult("call-1", DocumentSearchAgentTool.Name, ToolOutcome.Failed, Error: "sensitive-tool-secret")],
+                [new ToolTrace("call-1", DocumentSearchAgentTool.Name, ToolOutcome.Failed, TimeSpan.FromMilliseconds(12), "sensitive-tool-secret", toolException)],
+                [TranscriptMessage.System("rules"), TranscriptMessage.User("question")],
+                1,
+                Failure: new AgentRunFailure("sensitive-provider-secret", nameof(HttpRequestException), modelException, ModelFailureKind.ClientException))));
+
+        var id = (await test.Send()).ConversationId!.Value;
+        await test.Queue.RunNext();
+
+        var snapshot = test.Service.Status("owner", id)!;
+        Assert.AreEqual("Error", snapshot.State);
+        Assert.AreEqual("ModelFailure", snapshot.ErrorMessage);
+        var serializedMeta = Newtonsoft.Json.JsonConvert.SerializeObject(snapshot.MetaEvents);
+        Assert.IsFalse(serializedMeta.Contains("sensitive-provider-secret", StringComparison.Ordinal));
+        Assert.IsFalse(serializedMeta.Contains("sensitive-tool-secret", StringComparison.Ordinal));
+
+        var runCompleted = snapshot.MetaEvents!.Single(item => item.Kind == AgentRunEventKind.RunCompleted.ToString());
+        Assert.AreEqual("ModelFailure", runCompleted.FailureCategory);
+        Assert.AreEqual(ModelFailureKind.ClientException, runCompleted.FailureKind);
+        Assert.AreEqual(nameof(HttpRequestException), runCompleted.FailureExceptionType);
+
+        var runResult = snapshot.MetaEvents!.Single(item => item.Kind == "RunResult");
+        Assert.AreEqual("ModelFailure", runResult.FailureCategory);
+        Assert.AreEqual(ModelFailureKind.ClientException, runResult.FailureKind);
+        Assert.AreEqual(nameof(HttpRequestException), runResult.FailureExceptionType);
+
+        var toolCompleted = snapshot.MetaEvents!.Single(item => item.Kind == AgentRunEventKind.ToolExecutionCompleted.ToString());
+        Assert.AreEqual(nameof(InvalidOperationException), toolCompleted.FailureExceptionType);
+
+        var logs = string.Join("\n", test.Logger.Messages);
+        StringAssert.Contains(logs, "sensitive-provider-secret");
+        StringAssert.Contains(logs, nameof(HttpRequestException));
+        StringAssert.Contains(logs, "ClientException");
+        StringAssert.Contains(logs, "sensitive-tool-secret");
+    }
+
+    private sealed class CapturingLogger<T> : ILogger<T>
+    {
+        public List<string> Messages { get; } = [];
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter) => Messages.Add($"{logLevel}: {formatter(state, exception)}");
+    }
+
     private sealed class Clock : TimeProvider
     {
         public DateTimeOffset Now = DateTimeOffset.UtcNow;
@@ -404,14 +477,14 @@ public sealed class DocumentConversationTests
         public Queue Queue { get; } = new();
         public Executor Executor { get; } = new();
         public AgentRequestLimiter Limiter { get; }
+        public CapturingLogger<DocumentConversationService> Logger { get; } = new();
         public DocumentConversationService Service { get; }
         private readonly ServiceProvider provider;
         public Fixture()
         {
             provider = new ServiceCollection().AddScoped<IDocumentTurnExecutor>(_ => Executor).BuildServiceProvider();
             Limiter = new(Clock);
-            Service = new(Queue, provider.GetRequiredService<IServiceScopeFactory>(), Limiter, Lifetime, Clock,
-                Microsoft.Extensions.Logging.Abstractions.NullLogger<DocumentConversationService>.Instance);
+            Service = new(Queue, provider.GetRequiredService<IServiceScopeFactory>(), Limiter, Lifetime, Clock, Logger);
         }
         public Task<ConversationAdmission> Send(string owner = "owner", Guid? id = null, string question = "question") =>
             Service.SendAsync(owner, question, id, "en-US", "");
