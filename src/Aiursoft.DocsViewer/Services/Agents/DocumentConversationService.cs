@@ -48,7 +48,8 @@ public sealed record DocumentTurnResult(
     int NextLabel,
     IReadOnlyList<DocumentProcessEvent>? ProcessEvents = null,
     AgentRunResult? Run = null,
-    IReadOnlyList<DocumentCitation>? TurnCitations = null);
+    IReadOnlyList<DocumentCitation>? TurnCitations = null,
+    int RunTranscriptStartIndex = 0);
 
 // ReSharper disable NotAccessedPositionalProperty.Global
 public sealed record ConversationCitation(string Label, string Title, string Url);
@@ -464,6 +465,7 @@ public sealed class DocumentConversationService : IDisposable
                         }
                     }
                 }
+                LogDiagnosticRun(conversation.Id, generation, turn.Run);
             }
             finally
             {
@@ -489,7 +491,8 @@ public sealed class DocumentConversationService : IDisposable
                     conversation.State = "Error";
                     conversation.Error = "ExecutionFailure";
                     AddDiagnosticEvent(conversation, generation, new AgentRunEvent(0, 0, AgentRunEventKind.RunCompleted,
-                        RunOutcome: AgentRunOutcome.ModelFailure));
+                        RunOutcome: AgentRunOutcome.ModelFailure,
+                        FailureExceptionType: ex.GetType().Name));
                 }
             }
         }
@@ -573,7 +576,9 @@ public sealed class DocumentConversationService : IDisposable
             Arguments: value.ToolCall is null ? null : BoundedJson(value.ToolCall.Arguments),
             ToolOutcome: value.ToolOutcome,
             RunOutcome: value.RunOutcome,
-            FailureCategory: value.RunOutcome is { } outcome && outcome != AgentRunOutcome.Completed ? outcome.ToString() : null));
+            FailureCategory: value.RunOutcome is { } outcome && outcome != AgentRunOutcome.Completed ? outcome.ToString() : null,
+            FailureKind: value.FailureKind,
+            FailureExceptionType: value.FailureExceptionType));
     }
 
     private static void AddDiagnosticRun(Conversation conversation, long generation, AgentRunResult? run)
@@ -599,7 +604,53 @@ public sealed class DocumentConversationService : IDisposable
             run.Iterations,
             "RunResult",
             RunOutcome: run.Outcome,
-            FailureCategory: run.Outcome == AgentRunOutcome.Completed ? null : run.Outcome.ToString()));
+            FailureCategory: run.Outcome == AgentRunOutcome.Completed ? null : run.Outcome.ToString(),
+            FailureKind: run.Failure?.ModelFailureKind,
+            FailureExceptionType: run.Failure?.ExceptionType));
+    }
+
+    private void LogDiagnosticRun(Guid conversationId, long generation, AgentRunResult? run)
+    {
+        if (run is null) return;
+        if (run.Failure is { } failure)
+        {
+            logger.LogWarning(
+                failure.Exception,
+                "Document agent run failed with {Outcome}. Conversation: {ConversationId}; generation: {Generation}; iterations: {Iterations}; failureKind: {FailureKind}; exceptionType: {ExceptionType}; message: {FailureMessage}.",
+                run.Outcome,
+                conversationId,
+                generation,
+                run.Iterations,
+                failure.ModelFailureKind,
+                failure.ExceptionType,
+                failure.Message);
+        }
+        else if (run.Outcome != AgentRunOutcome.Completed)
+        {
+            logger.LogWarning(
+                "Document agent run ended with {Outcome}. Conversation: {ConversationId}; generation: {Generation}; iterations: {Iterations}.",
+                run.Outcome,
+                conversationId,
+                generation,
+                run.Iterations);
+        }
+
+        foreach (var trace in run.Traces)
+        {
+            if (trace.Outcome == ToolOutcome.Succeeded && trace.Error is null && trace.Exception is null)
+                continue;
+
+            logger.LogWarning(
+                trace.Exception,
+                "Document agent tool trace ended with {ToolOutcome}. Conversation: {ConversationId}; generation: {Generation}; callId: {CallId}; tool: {ToolName}; durationMs: {DurationMs}; error: {ToolError}.",
+                trace.Outcome,
+                conversationId,
+                generation,
+                trace.CallId,
+                trace.ToolName,
+                trace.Duration.TotalMilliseconds,
+                trace.Error);
+        }
     }
 
     private static JToken BoundedJson(JToken value)

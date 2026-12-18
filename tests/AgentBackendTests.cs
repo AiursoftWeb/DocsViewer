@@ -480,6 +480,15 @@ public sealed class AgentBackendTests
         Assert.IsFalse(turn.Transcript.Any(message =>
             message.Content.OfType<TextBlock>().Any(block => block.Text.Contains("search step limit", StringComparison.OrdinalIgnoreCase))));
         Assert.AreEqual(TranscriptRole.Assistant, turn.Transcript.Last().Role);
+        Assert.AreEqual(turn.Run!.Transcript.Count - 1, turn.RunTranscriptStartIndex);
+        var synthesisEvidence = AgentRunEvidenceAdapter.ToStepEvidence(
+            new EvaluationStepIdentity(0, "document-user", "max-iterations-synthesis"),
+            turn.Run,
+            new JObject(),
+            TimeSpan.FromMilliseconds(1),
+            new AgentRunEvidenceOptions(TranscriptStartIndex: turn.RunTranscriptStartIndex));
+        Assert.IsTrue(synthesisEvidence.Valid);
+        Assert.AreEqual(0, synthesisEvidence.Tools.Count);
     }
 
     [TestMethod]
@@ -549,6 +558,114 @@ public sealed class AgentBackendTests
 
         Assert.IsTrue(result.Passed);
         Assert.IsTrue(evidence.State["citations"]!.Values<string>().Any(label => label == "[D1]"));
+    }
+
+    private sealed class ReusedCallIdTwoTurnModel : IAgentModelClient
+    {
+        private int step;
+
+        public ValueTask<AgentModelResponse> CompleteAsync(AgentModelRequest request, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(step++ switch
+            {
+                0 => new AgentModelResponse([
+                    new ToolCallBlock(new ToolCall("call-1", DocumentSearchAgentTool.Name,
+                        JToken.FromObject(new { query = "alpha" })))
+                ], AgentFinishReason.ToolCalls),
+                1 => new AgentModelResponse([new TextBlock("Alpha info [D1]")]),
+                2 => new AgentModelResponse([
+                    new ToolCallBlock(new ToolCall("call-1", DocumentSearchAgentTool.Name,
+                        JToken.FromObject(new { query = "beta" })))
+                ], AgentFinishReason.ToolCalls),
+                _ => new AgentModelResponse([new TextBlock("Beta info [D2]")])
+            });
+    }
+
+    private sealed class ThrowingModel(Exception exception) : IAgentModelClient
+    {
+        public ValueTask<AgentModelResponse> CompleteAsync(AgentModelRequest request, CancellationToken cancellationToken) =>
+            throw exception;
+    }
+
+    [TestMethod]
+    public async Task MultiTurnEvidenceWithReusedCallIdIsolatesCurrentTurnParametersAndIteration()
+    {
+        using var fixture = new Fixture();
+        fixture.Db.Documents.Add(new Document { Category = "test", Title = "alpha guide", Content = "alpha details", FilePath = "alpha.md" });
+        fixture.Db.Documents.Add(new Document { Category = "test", Title = "beta guide", Content = "beta details", FilePath = "beta.md" });
+        await fixture.Db.SaveChangesAsync();
+
+        var service = CreateAnswerService(new ReusedCallIdTwoTurnModel(), fixture.Search(), fixture.Settings);
+        var firstTurn = await service.ExecuteTurnAsync(
+            "Tell me about alpha",
+            [],
+            0,
+            "en-US",
+            "",
+            null,
+            null,
+            CancellationToken.None);
+        Assert.AreEqual(DocumentAnswerStatus.Completed, firstTurn.Answer.Status);
+        Assert.IsNotNull(firstTurn.Run);
+
+        var secondTurn = await service.ExecuteTurnAsync(
+            "Now tell me about beta",
+            firstTurn.Transcript,
+            firstTurn.NextLabel,
+            "en-US",
+            "",
+            null,
+            null,
+            CancellationToken.None,
+            new DocumentTurnContext(PriorCitations: firstTurn.TurnCitations));
+        Assert.AreEqual(DocumentAnswerStatus.Completed, secondTurn.Answer.Status);
+        Assert.IsNotNull(secondTurn.Run);
+        Assert.IsTrue(secondTurn.RunTranscriptStartIndex > firstTurn.RunTranscriptStartIndex);
+
+        var secondEvidence = AgentRunEvidenceAdapter.ToStepEvidence(
+            new EvaluationStepIdentity(1, "document-user", "reused-call-id"),
+            secondTurn.Run,
+            new JObject(),
+            TimeSpan.FromMilliseconds(1),
+            new AgentRunEvidenceOptions(TranscriptStartIndex: secondTurn.RunTranscriptStartIndex));
+
+        Assert.IsTrue(secondEvidence.Valid);
+        Assert.AreEqual(1, secondEvidence.Tools.Count);
+        Assert.AreEqual("call-1", secondEvidence.Tools[0].CallId);
+        Assert.AreEqual("beta", secondEvidence.Tools[0].Parameters["query"]?.ToObject<string>());
+        Assert.AreEqual(1, secondEvidence.Tools[0].Iteration);
+    }
+
+    [TestMethod]
+    public async Task ModelExceptionCallbackLogsStructuredFailure()
+    {
+        using var fixture = new Fixture();
+        var logger = new Logger<GroundedDocumentAnswerService>();
+        var tool = fixture.Search();
+        var service = new GroundedDocumentAnswerService(
+            new BoundedAgentRunner(new ThrowingModel(new InvalidOperationException("internal-provider-detail"))),
+            new TestToolCatalog(tool),
+            tool,
+            new AgentRequestLimiter(),
+            fixture.Settings,
+            null,
+            logger);
+
+        var turn = await service.ExecuteTurnAsync(
+            "What is needle?",
+            [],
+            0,
+            "en-US",
+            "",
+            null,
+            null,
+            CancellationToken.None);
+
+        Assert.AreEqual(DocumentAnswerStatus.ModelFailure, turn.Answer.Status);
+        Assert.AreEqual(ModelFailureKind.ClientException, turn.Run?.Failure?.ModelFailureKind);
+        Assert.AreEqual(nameof(InvalidOperationException), turn.Run?.Failure?.ExceptionType);
+        Assert.IsTrue(logger.Messages.Any(message =>
+            message.Contains(nameof(InvalidOperationException), StringComparison.Ordinal) &&
+            message.Contains("iteration 1", StringComparison.Ordinal)));
     }
 
     [TestMethod]

@@ -1,4 +1,9 @@
+using Aiursoft.AgentKit;
+using Aiursoft.AgentKit.Evaluator;
+using Aiursoft.AgentKit.Messages;
 using Aiursoft.DocsViewer.AgentExam;
+using Aiursoft.DocsViewer.Services.Agents;
+using Newtonsoft.Json.Linq;
 
 namespace Aiursoft.DocsViewer.Tests;
 
@@ -67,6 +72,82 @@ public sealed class AgentExamTests
                 Calls = [new ExamCall { Id = unknownTool.Id, Name = "delete_documents", Arguments = unknownTool.Arguments }]
             }, scenario.Turns[0].Replay[1]
         ])));
+    }
+
+    [TestMethod]
+    public async Task MultiTurnExamWithReusedCallIdCorrelatesSecondTurnToolArguments()
+    {
+        var scenario = new ExamScenario
+        {
+            SchemaVersion = "1.0",
+            Id = "multi-turn-reused-call-id",
+            Documents =
+            [
+                new ExamDocument { Path = "guides/alpha.md", Title = "Alpha", Category = "guides", Content = "Alpha release switch details." },
+                new ExamDocument { Path = "guides/beta.md", Title = "Beta", Category = "guides", Content = "Beta deployment switch details." }
+            ],
+            Turns =
+            [
+                new ExamTurn
+                {
+                    Question = "What does Alpha document?",
+                    Assertions =
+                    [
+                        new ExamAssertion
+                        {
+                            Id = "turn1-search",
+                            Kind = EvaluationAssertionKinds.Tool,
+                            Dimension = "grounding",
+                            Match = JToken.Parse("{\"name\":\"search_documents\",\"parameters\":{\"query\":\"alpha\"}}")
+                        }
+                    ]
+                },
+                new ExamTurn
+                {
+                    Question = "What does Beta document?",
+                    Assertions =
+                    [
+                        new ExamAssertion
+                        {
+                            Id = "turn2-search",
+                            Kind = EvaluationAssertionKinds.Tool,
+                            Dimension = "grounding",
+                            Match = JToken.Parse("{\"name\":\"search_documents\",\"parameters\":{\"query\":\"beta\"}}")
+                        }
+                    ]
+                }
+            ]
+        };
+
+        var attempt = await ExamExecutor.RunAsync(scenario, new ReusedCallIdExamModel());
+
+        Assert.IsTrue(attempt.Result.Valid, attempt.Result.Error);
+        Assert.IsTrue(attempt.Result.Passed);
+        var secondStep = attempt.Result.Steps![1];
+        Assert.AreEqual(1, secondStep.Tools.Count);
+        Assert.AreEqual("call-1", secondStep.Tools[0].CallId);
+        Assert.AreEqual("beta", secondStep.Tools[0].Parameters["query"]?.ToObject<string>());
+        Assert.AreEqual(1, secondStep.Tools[0].Iteration);
+    }
+
+    private sealed class ReusedCallIdExamModel : IAgentModelClient
+    {
+        private int step;
+
+        public ValueTask<AgentModelResponse> CompleteAsync(AgentModelRequest request, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(step++ switch
+            {
+                0 => new AgentModelResponse([
+                    new ToolCallBlock(new ToolCall("call-1", DocumentSearchAgentTool.Name,
+                        JToken.FromObject(new { query = "alpha" })))
+                ], AgentFinishReason.ToolCalls),
+                1 => new AgentModelResponse([new TextBlock("Alpha uses a release switch. [D1]")]),
+                2 => new AgentModelResponse([
+                    new ToolCallBlock(new ToolCall("call-1", DocumentSearchAgentTool.Name,
+                        JToken.FromObject(new { query = "beta" })))
+                ], AgentFinishReason.ToolCalls),
+                _ => new AgentModelResponse([new TextBlock("Beta uses a deployment switch. [D2]")])
+            });
     }
 }
 

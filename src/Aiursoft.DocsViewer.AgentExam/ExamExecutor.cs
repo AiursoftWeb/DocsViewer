@@ -84,7 +84,11 @@ public static class ExamExecutor
                         .Select(d => new { path = d.FilePath, title = d.Title }).ToArray())
                 };
                 var adapted = AgentRunEvidenceAdapter.ToStepEvidence(
-                    new EvaluationStepIdentity(index, "document-user", scenario.Id), output.Run, snapshot, watch.Elapsed);
+                    new EvaluationStepIdentity(index, "document-user", scenario.Id),
+                    output.Run,
+                    snapshot,
+                    watch.Elapsed,
+                    new AgentRunEvidenceOptions(TranscriptStartIndex: output.RunTranscriptStartIndex));
                 evidence.Add(adapted with { Response = output.Answer.Answer });
                 history = output.Transcript;
                 nextLabel = output.NextLabel;
