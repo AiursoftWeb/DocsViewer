@@ -74,7 +74,7 @@ public sealed class GroundedDocumentAnswerService : IDocumentTurnExecutor
         DocumentSearchAgentTool searchTool,
         AgentRequestLimiter limiter,
         GlobalSettingsService settings)
-        : this(runner, toolCatalog, searchTool, limiter, settings, null, null)
+        : this(runner, toolCatalog, searchTool, limiter, settings, null)
     {
     }
 
