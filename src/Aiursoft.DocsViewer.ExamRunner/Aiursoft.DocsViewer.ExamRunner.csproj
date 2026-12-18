@@ -12,4 +12,10 @@
   <ItemGroup>
     <ProjectReference Include="..\Aiursoft.DocsViewer.AgentExam\Aiursoft.DocsViewer.AgentExam.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Aiursoft.Dotlang.Analyzers" Version="10.0.79">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
 </Project>
