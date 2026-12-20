@@ -26,11 +26,11 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Aiursoft.Canon.ScheduledTasks" Version="10.0.22" />
-    <PackageReference Include="Aiursoft.Dotlang.AspNetTranslate" Version="10.0.110" />
+    <PackageReference Include="Aiursoft.Dotlang.AspNetTranslate" Version="10.0.112" />
     <PackageReference Include="Aiursoft.GitRunner" Version="10.0.50" />
     <PackageReference Include="HtmlSanitizer" Version="11.0.26" />
-    <PackageReference Include="Markdig" Version="1.7.1" />
-    <PackageReference Include="YamlDotNet" Version="18.1.1" />
+    <PackageReference Include="Markdig" Version="1.8.0" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Aiursoft.DocsViewer.InMemory\Aiursoft.DocsViewer.InMemory.csproj" />
