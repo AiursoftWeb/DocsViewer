@@ -47,7 +47,30 @@ public sealed class FloatingAssistantIntegrationTests : TestBase
             Assert.Contains("id=\"doc-assistant-widget\"", anonHtml);
             Assert.Contains("styles/agent-widget.css", anonHtml);
             Assert.Contains("Guest mode: up to 4 questions every 15 minutes.", anonHtml);
+            Assert.Contains("Automated AI assistant", anonHtml);
+            Assert.Contains("href=\"https://www.aiursoft.com/privacy\"", anonHtml);
             Assert.DoesNotContain("href=\"/Agent\"", anonHtml);
+
+            // 1a-ii. Custom PrivacyPolicyUrl overrides footer and assistant link; unsafe URL is suppressed
+            using (var scope = Server!.Services.CreateScope())
+            {
+                var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+                await settings.UpdateSettingAsync(SettingsMap.PrivacyPolicyUrl, "https://www.anduinos.com/privacy.html");
+            }
+            var customPrivacyHtml = await (await Http.GetAsync(docUrl)).Content.ReadAsStringAsync();
+            Assert.Contains("href=\"https://www.anduinos.com/privacy.html\"", customPrivacyHtml);
+            using (var scope = Server!.Services.CreateScope())
+            {
+                var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+                await settings.UpdateSettingAsync(SettingsMap.PrivacyPolicyUrl, "javascript:alert(1)");
+            }
+            var unsafePrivacyHtml = await (await Http.GetAsync(docUrl)).Content.ReadAsStringAsync();
+            Assert.DoesNotContain("javascript:alert(1)", unsafePrivacyHtml);
+            using (var scope = Server!.Services.CreateScope())
+            {
+                var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+                await settings.UpdateSettingAsync(SettingsMap.PrivacyPolicyUrl, "https://www.aiursoft.com/privacy");
+            }
 
             // 1b. Anonymous visitor when AllowAnonymousAgent=False: widget is hidden
             using (var scope = Server!.Services.CreateScope())
