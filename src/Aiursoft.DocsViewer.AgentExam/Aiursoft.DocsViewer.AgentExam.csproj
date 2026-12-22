@@ -11,7 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="Aiursoft.AgentKit.Evaluator" Version="10.1.0" />
+    <PackageReference Include="Aiursoft.AgentKit.Evaluator" Version="10.2.0" />
     <ProjectReference Include="..\Aiursoft.DocsViewer\Aiursoft.DocsViewer.csproj" />
   </ItemGroup>
 </Project>
