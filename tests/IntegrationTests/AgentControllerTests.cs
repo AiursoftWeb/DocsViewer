@@ -412,7 +412,11 @@ public sealed class AgentControllerTests : TestBase
             Assert.AreEqual(2, requests.Count);
             var calls = requests.ToArray();
             Assert.AreEqual("local-test-model", calls[0].GetProperty("model").GetString());
-            Assert.AreEqual("search_documents", calls[0].GetProperty("tools")[0].GetProperty("function").GetProperty("name").GetString());
+            var exposedTools = calls[0].GetProperty("tools").EnumerateArray()
+                .Select(t => t.GetProperty("function").GetProperty("name").GetString())
+                .ToArray();
+            CollectionAssert.Contains(exposedTools, "search_documents");
+            CollectionAssert.Contains(exposedTools, "read_document");
             var toolMessage = calls[1].GetProperty("messages").EnumerateArray()
                 .Single(message => message.GetProperty("role").GetString() == "tool");
             Assert.AreEqual("search-1", toolMessage.GetProperty("tool_call_id").GetString());

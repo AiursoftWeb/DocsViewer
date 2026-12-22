@@ -666,10 +666,13 @@ public sealed class DocumentConversationService : IDisposable
             Sequence = ++conversation.NextProcessSequence
         };
 
+    private static bool IsSupportedPublicTool(string? toolName) =>
+        toolName is DocumentSearchAgentTool.Name or DocumentReadAgentTool.Name;
+
     private static bool IsPublicSearchSummary(DocumentProcessEvent processEvent) =>
         processEvent.Kind == DocumentProcessEvent.ToolExecution &&
         processEvent.Status == DocumentProcessEvent.Succeeded &&
-        processEvent.ToolName == DocumentSearchAgentTool.Name &&
+        IsSupportedPublicTool(processEvent.ToolName) &&
         processEvent.ResultCount is >= 0 and <= 5 &&
         processEvent.Citations is { Count: <= 5 };
 
@@ -682,14 +685,19 @@ public sealed class DocumentConversationService : IDisposable
                 new DocumentProcessEvent(value.Sequence, value.Iteration, DocumentProcessEvent.ToolCall, DocumentProcessEvent.Proposed,
                     ToolName: DocumentSearchAgentTool.Name, Arguments: arguments,
                     ToolCallId: value.ToolCallId ?? value.ToolCall.Id),
-            AgentRunEventKind.ToolExecutionStarted when value.ToolName == DocumentSearchAgentTool.Name =>
+            AgentRunEventKind.ToolCallProposed when value.ToolName == DocumentReadAgentTool.Name && value.ToolCall is not null &&
+                TryGetReadArguments(value.ToolCall.Arguments, out var readArguments) =>
+                new DocumentProcessEvent(value.Sequence, value.Iteration, DocumentProcessEvent.ToolCall, DocumentProcessEvent.Proposed,
+                    ToolName: DocumentReadAgentTool.Name, Arguments: readArguments,
+                    ToolCallId: value.ToolCallId ?? value.ToolCall.Id),
+            AgentRunEventKind.ToolExecutionStarted when IsSupportedPublicTool(value.ToolName) =>
                 new DocumentProcessEvent(value.Sequence, value.Iteration, DocumentProcessEvent.ToolExecution, DocumentProcessEvent.Started,
-                    ToolName: DocumentSearchAgentTool.Name, ToolCallId: value.ToolCallId),
-            AgentRunEventKind.ToolExecutionCompleted when value.ToolName == DocumentSearchAgentTool.Name &&
+                    ToolName: value.ToolName, ToolCallId: value.ToolCallId),
+            AgentRunEventKind.ToolExecutionCompleted when IsSupportedPublicTool(value.ToolName) &&
                 value.ToolOutcome is not ToolOutcome.Succeeded && value.ToolOutcome is not null =>
                 new DocumentProcessEvent(value.Sequence, value.Iteration, DocumentProcessEvent.ToolExecution,
                     value.ToolOutcome == ToolOutcome.Deferred ? DocumentProcessEvent.Deferred : DocumentProcessEvent.Failed,
-                    ToolName: DocumentSearchAgentTool.Name, ToolCallId: value.ToolCallId),
+                    ToolName: value.ToolName, ToolCallId: value.ToolCallId),
             _ => null
         };
     }
@@ -702,6 +710,34 @@ public sealed class DocumentConversationService : IDisposable
         var value = query.Value<string>();
         if (string.IsNullOrWhiteSpace(value) || value.Length > 500) return false;
         arguments = new JObject { ["query"] = value };
+        return true;
+    }
+
+    private static bool TryGetReadArguments(JToken raw, out JToken arguments)
+    {
+        arguments = default!;
+        if (raw is not JObject obj ||
+            obj.Property("path")?.Value is not JValue { Type: JTokenType.String } path) return false;
+        var pathValue = path.Value<string>();
+        if (string.IsNullOrWhiteSpace(pathValue) || pathValue.Length > 300) return false;
+        var sanitized = new JObject { ["path"] = pathValue };
+        if (obj.Property("section")?.Value is JValue { Type: JTokenType.String } section)
+        {
+            var sectionValue = section.Value<string>();
+            if (!string.IsNullOrWhiteSpace(sectionValue) && sectionValue.Length <= 120)
+            {
+                sanitized["section"] = sectionValue;
+            }
+        }
+        if (obj.Property("offset")?.Value is JValue { Type: JTokenType.Integer } offset)
+        {
+            var offsetValue = offset.Value<long>();
+            if (offsetValue >= 0 && offsetValue <= int.MaxValue)
+            {
+                sanitized["offset"] = offsetValue;
+            }
+        }
+        arguments = sanitized;
         return true;
     }
 
