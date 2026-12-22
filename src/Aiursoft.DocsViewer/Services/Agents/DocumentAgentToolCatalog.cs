@@ -28,7 +28,7 @@ public interface IDocumentAgentToolCatalog
     IReadOnlyList<IAgentTool> GetTools();
 }
 
-public sealed class DocumentAgentToolCatalog(DocumentSearchAgentTool searchTool) : IDocumentAgentToolCatalog
+public sealed class DocumentAgentToolCatalog : IDocumentAgentToolCatalog
 {
     private static readonly IReadOnlyDictionary<string, DocumentAgentToolPolicy> Policies =
         new Dictionary<string, DocumentAgentToolPolicy>(StringComparer.Ordinal)
@@ -37,13 +37,35 @@ public sealed class DocumentAgentToolCatalog(DocumentSearchAgentTool searchTool)
                 DocumentSearchAgentTool.Name,
                 DocumentAgentToolRisk.ReadOnly,
                 RequiresApproval: false,
+                ExposeToModel: true),
+            [DocumentReadAgentTool.Name] = new(
+                DocumentReadAgentTool.Name,
+                DocumentAgentToolRisk.ReadOnly,
+                RequiresApproval: false,
                 ExposeToModel: true)
         };
 
+    private readonly IReadOnlyList<IAgentTool> configuredTools;
+
+    public DocumentAgentToolCatalog(DocumentSearchAgentTool searchTool)
+    {
+        ArgumentNullException.ThrowIfNull(searchTool);
+        configuredTools = [searchTool];
+    }
+
+    [ActivatorUtilitiesConstructor]
+    public DocumentAgentToolCatalog(
+        DocumentSearchAgentTool searchTool,
+        DocumentReadAgentTool readTool)
+    {
+        ArgumentNullException.ThrowIfNull(searchTool);
+        ArgumentNullException.ThrowIfNull(readTool);
+        configuredTools = [searchTool, readTool];
+    }
+
     public IReadOnlyList<IAgentTool> GetTools()
     {
-        var tools = new IAgentTool[] { searchTool };
-        foreach (var tool in tools)
+        foreach (var tool in configuredTools)
         {
             if (!Policies.TryGetValue(tool.Definition.Name, out var policy) ||
                 !policy.ExposeToModel ||
@@ -54,6 +76,6 @@ public sealed class DocumentAgentToolCatalog(DocumentSearchAgentTool searchTool)
             }
         }
 
-        return tools;
+        return configuredTools;
     }
 }

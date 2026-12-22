@@ -50,8 +50,9 @@ public static class ExamExecutor
             new ExamHttpFactory(http), NullLogger<DocumentVectorSearchService>.Instance);
         var search = new DocumentSearchAgentTool(db, vector, services.GetRequiredService<LinkGenerator>(),
             new HttpContextAccessor());
+        var read = new DocumentReadAgentTool(db, search);
         var executor = new GroundedDocumentAnswerService(new BoundedAgentRunner(model),
-            new DocumentAgentToolCatalog(search), search, new AgentRequestLimiter(), settings);
+            new DocumentAgentToolCatalog(search, read), search, new AgentRequestLimiter(), settings);
         IReadOnlyList<TranscriptMessage> history = [];
         var nextLabel = 0;
         try

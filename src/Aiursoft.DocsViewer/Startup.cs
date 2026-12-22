@@ -84,6 +84,7 @@ public class Startup : IWebStartup
         services.AddScoped<IAgentModelClient>(sp => sp.GetRequiredService<OpenAiCompatibleAgentModelClient>());
         services.AddScoped<IAgentRunner>(sp => AgentRunnerFactory.CreateBounded(sp.GetRequiredService<IAgentModelClient>()));
         services.AddScoped<DocumentSearchAgentTool>();
+        services.AddScoped<DocumentReadAgentTool>();
         services.AddScoped<IDocumentAgentToolCatalog, DocumentAgentToolCatalog>();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<AgentRequestLimiter>();

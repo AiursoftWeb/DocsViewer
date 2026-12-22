@@ -76,14 +76,17 @@ public static class ScenarioLoader
                     throw new ArgumentException("Invalid scripted response.", nameof(scenario));
                 foreach (var call in reply.Calls)
                 {
-                    if (string.IsNullOrWhiteSpace(call.Id) || !callIds.Add(call.Id) ||
-                        call.Name != DocumentSearchAgentTool.Name ||
-                        call.Arguments.Value<string>("query") is not { Length: > 0 and <= 500 })
+                    var validSearch = call.Name == DocumentSearchAgentTool.Name &&
+                        call.Arguments.Value<string>("query") is { Length: > 0 and <= 500 };
+                    var validRead = call.Name == DocumentReadAgentTool.Name &&
+                        call.Arguments.Value<string>("path") is { Length: > 0 and <= 300 };
+                    if (string.IsNullOrWhiteSpace(call.Id) || !callIds.Add(call.Id) || !(validSearch || validRead))
                         throw new ArgumentException("Invalid scripted tool call.", nameof(scenario));
                 }
             }
             foreach (var assertion in turn.Assertions.Where(a => a.Kind is EvaluationAssertionKinds.Tool or EvaluationAssertionKinds.ForbidTool))
-                if (assertion.Match is not JObject match || match.Value<string>("name") != DocumentSearchAgentTool.Name)
+                if (assertion.Match is not JObject match ||
+                    match.Value<string>("name") is not (DocumentSearchAgentTool.Name or DocumentReadAgentTool.Name))
                     throw new ArgumentException("Unsupported tool assertion.", nameof(scenario));
         }
         foreach (var assertion in scenario.Turns.SelectMany(turn => turn.Assertions))
