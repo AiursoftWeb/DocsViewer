@@ -59,6 +59,8 @@
 {
     ViewData["AssistantCurrentDocPath"] = currentDocumentPath;
     ViewData["AssistantCurrentDocTitle"] = currentDocumentTitle;
+    ViewData["AssistantPrivacyPolicyUrl"] = SettingsMap.TryNormalizeSafeUrl(
+        await GlobalSettings.GetSettingValueAsync(SettingsMap.PrivacyPolicyUrl));
     <partial name="_DocumentAssistantWidget" />
 }
 @* ReSharper disable once Razor.SectionNotResolved *@
