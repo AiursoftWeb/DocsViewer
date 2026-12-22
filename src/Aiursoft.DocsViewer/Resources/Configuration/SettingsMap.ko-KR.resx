@@ -129,6 +129,9 @@
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>문서 어시스턴트에 대한 선택적 관리자 지침입니다. 스타일이나 범위를 조정할 수는 있지만, 근거 기반 답변, 인용, 또는 안전 규칙을 무시할 수 없습니다.</value>
   </data>
+  <data name="Privacy Policy URL" xml:space="preserve">
+    <value>개인정보 보호 정책 URL</value>
+  </data>
   <data name="Project Logo" xml:space="preserve">
     <value>프로젝트 로고</value>
   </data>
@@ -182,6 +185,9 @@
   </data>
   <data name="The embedding model name for vector search, e.g. bge-m3:latest. Must be available at the Embedding Endpoint. Only used for vector search, not for translation." xml:space="preserve">
     <value>벡터 검색용 임베딩 모델 이름(예: bge-m3:latest). 임베딩 엔드포인트에서 사용 가능해야 합니다. 번역이 아닌 벡터 검색에만 사용됩니다.</value>
+  </data>
+  <data name="The link to the privacy policy displayed in the footer and AI assistant. Leave empty to hide." xml:space="preserve">
+    <value>푸터 및 AI 어시스턴트에 표시되는 개인정보 처리방침 링크입니다. 비워두면 숨겨집니다.</value>
   </data>
   <data name="The logo of the project displayed in the navbar and footer. Support jpg, png, svg." xml:space="preserve">
     <value>네비게이션 바와 푸터에 표시되는 프로젝트의 로고입니다. jpg, png, svg 형식을 지원합니다.</value>

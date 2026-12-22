@@ -129,6 +129,9 @@
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>ドキュメントアシスタント用の任意の管理者ガイダンスです。スタイルや範囲の調整は可能ですが、根拠に基づく回答、引用、または安全ルールを上書きすることはできません。</value>
   </data>
+  <data name="Privacy Policy URL" xml:space="preserve">
+    <value>プライバシーポリシーURL</value>
+  </data>
   <data name="Project Logo" xml:space="preserve">
     <value>プロジェクトロゴ</value>
   </data>
@@ -182,6 +185,9 @@
   </data>
   <data name="The embedding model name for vector search, e.g. bge-m3:latest. Must be available at the Embedding Endpoint. Only used for vector search, not for translation." xml:space="preserve">
     <value>ベクター検索用の埋め込みモデル名（例：bge-m3:latest）。エンベディングエンドポイントで使用可能である必要があります。翻訳には使用されず、ベクター検索のみに適用されます。</value>
+  </data>
+  <data name="The link to the privacy policy displayed in the footer and AI assistant. Leave empty to hide." xml:space="preserve">
+    <value>フッターとAIアシスタントに表示されるプライバシーポリシーへのリンク。空欄にすると非表示になります。</value>
   </data>
   <data name="The logo of the project displayed in the navbar and footer. Support jpg, png, svg." xml:space="preserve">
     <value>ナビゲーションバーとフッターに表示されるプロジェクトのロゴ。jpg、png、svg形式をサポート。</value>

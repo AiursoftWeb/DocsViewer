@@ -33,6 +33,9 @@
   <data name="Ask about this page or any document…" xml:space="preserve">
     <value>이 페이지 또는 다른 문서에 대해 질문하기…</value>
   </data>
+  <data name="Automated AI assistant — answers may be inaccurate. Verify important details in the sources." xml:space="preserve">
+    <value>자동화 AI 어시스턴트 — 답변이 부정확할 수 있습니다. 중요한 세부 사항은 출처에서 확인하세요.</value>
+  </data>
   <data name="Broadening search across documentation…" xml:space="preserve">
     <value>문서 전체로 검색 범위를 넓히는 중…</value>
   </data>
@@ -80,6 +83,9 @@
   </data>
   <data name="No recent conversations yet." xml:space="preserve">
     <value>최근 대화 내역이 없습니다.</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>개인정보</value>
   </data>
   <data name="Reading matched documents and drafting answer…" xml:space="preserve">
     <value>일치한 문서 읽기 및 답변 작성 중…</value>

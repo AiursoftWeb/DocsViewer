@@ -129,6 +129,9 @@
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>Instrucțiuni opționale pentru administrator destinate Asistentului pentru documente. Acestea pot rafina stilul sau domeniul de aplicare, dar nu pot anula regulile privind răspunsurile bazate pe documente, citarea surselor sau siguranța.</value>
   </data>
+  <data name="Privacy Policy URL" xml:space="preserve">
+    <value>URL Politica de confidențialitate</value>
+  </data>
   <data name="Project Logo" xml:space="preserve">
     <value>Logo Proiect</value>
   </data>
@@ -182,6 +185,9 @@
   </data>
   <data name="The embedding model name for vector search, e.g. bge-m3:latest. Must be available at the Embedding Endpoint. Only used for vector search, not for translation." xml:space="preserve">
     <value>Numele modelului de inserție pentru căutarea vectorială, de ex. bge-m3:latest. Trebuie să fie disponibil la Endpoint-ul de Inserție. Utilizat doar pentru căutarea vectorială, nu pentru traducere.</value>
+  </data>
+  <data name="The link to the privacy policy displayed in the footer and AI assistant. Leave empty to hide." xml:space="preserve">
+    <value>Linkul către politica de confidențialitate afișat în subsol și asistentul AI. Lăsați gol pentru a ascunde.</value>
   </data>
   <data name="The logo of the project displayed in the navbar and footer. Support jpg, png, svg." xml:space="preserve">
     <value>Logoul proiectului afișat în bara de navigare și în subsol. Suportă jpg, png, svg.</value>

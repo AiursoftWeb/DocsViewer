@@ -33,6 +33,9 @@
   <data name="Ask about this page or any document…" xml:space="preserve">
     <value>اسأل عن هذه الصفحة أو أي مستند…</value>
   </data>
+  <data name="Automated AI assistant — answers may be inaccurate. Verify important details in the sources." xml:space="preserve">
+    <value>مساعد ذكاء اصطناعي آلي — قد تكون الإجابات غير دقيقة. تحقق من التفاصيل المهمة في المصادر.</value>
+  </data>
   <data name="Broadening search across documentation…" xml:space="preserve">
     <value>توسيع البحث في المستندات…</value>
   </data>
@@ -80,6 +83,9 @@
   </data>
   <data name="No recent conversations yet." xml:space="preserve">
     <value>لا توجد محادثات حديثة بعد.</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>الخصوصية</value>
   </data>
   <data name="Reading matched documents and drafting answer…" xml:space="preserve">
     <value>جارٍ قراءة المستندات المطابقة وصياغة الإجابة…</value>

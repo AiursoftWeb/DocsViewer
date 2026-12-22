@@ -129,6 +129,9 @@
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>Hướng dẫn tùy chọn cho quản trị viên dành cho Trợ lý Tài liệu. Có thể tinh chỉnh phong cách hoặc phạm vi, nhưng không thể ghi đè các quy tắc trả lời dựa trên tài liệu, trích dẫn hoặc an toàn.</value>
   </data>
+  <data name="Privacy Policy URL" xml:space="preserve">
+    <value>URL Chính sách bảo mật</value>
+  </data>
   <data name="Project Logo" xml:space="preserve">
     <value>Logo dự án</value>
   </data>
@@ -182,6 +185,9 @@
   </data>
   <data name="The embedding model name for vector search, e.g. bge-m3:latest. Must be available at the Embedding Endpoint. Only used for vector search, not for translation." xml:space="preserve">
     <value>Tên mô hình nhúng cho tìm kiếm vector, ví dụ: bge-m3:latest. Phải khả dụng tại Điểm kết nối Nhúng. Chỉ dùng cho tìm kiếm vector, không dùng cho dịch thuật.</value>
+  </data>
+  <data name="The link to the privacy policy displayed in the footer and AI assistant. Leave empty to hide." xml:space="preserve">
+    <value>Đường dẫn đến chính sách quyền riêng tư hiển thị ở phần chân trang và trợ lý AI. Để trống để ẩn.</value>
   </data>
   <data name="The logo of the project displayed in the navbar and footer. Support jpg, png, svg." xml:space="preserve">
     <value>Logo của dự án được hiển thị trong thanh điều hướng và chân trang. Hỗ trợ định dạng jpg, png, svg.</value>

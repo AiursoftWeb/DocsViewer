@@ -129,6 +129,9 @@
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>إرشادات اختيارية من المسؤول لمساعد المستندات. يمكنه تحسين الأسلوب أو النطاق، لكنه لا يمكنه تجاوز قواعد الإجابة المبنية على المستندات أو الاستشهادات أو الأمان.</value>
   </data>
+  <data name="Privacy Policy URL" xml:space="preserve">
+    <value>رابط سياسة الخصوصية</value>
+  </data>
   <data name="Project Logo" xml:space="preserve">
     <value>شعار المشروع</value>
   </data>
@@ -182,6 +185,9 @@
   </data>
   <data name="The embedding model name for vector search, e.g. bge-m3:latest. Must be available at the Embedding Endpoint. Only used for vector search, not for translation." xml:space="preserve">
     <value>اسم نموذج التضمين للبحث المتجهي، على سبيل المثال bge-m3:latest. يجب أن يكون متوفراً في نقطة نهاية التضمين. يُستخدم فقط للبحث المتجهي، وليس للترجمة.</value>
+  </data>
+  <data name="The link to the privacy policy displayed in the footer and AI assistant. Leave empty to hide." xml:space="preserve">
+    <value>الرابط إلى سياسة الخصوصية المعروض في التذييل ومساعد الذكاء الاصطناعي. اتركه فارغًا لإخفائه.</value>
   </data>
   <data name="The logo of the project displayed in the navbar and footer. Support jpg, png, svg." xml:space="preserve">
     <value>الشعار الخاص بالمشروع يتم عرضه في شريط التنقل والقدم. يدعم jpg، png، svg.</value>
