@@ -129,6 +129,9 @@
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>文件助理的選填管理員指引。可調整風格或範圍，但無法覆蓋基於文件的回答、引用或安全性規則。</value>
   </data>
+  <data name="Privacy Policy URL" xml:space="preserve">
+    <value>隱私權政策網址</value>
+  </data>
   <data name="Project Logo" xml:space="preserve">
     <value>專案標誌</value>
   </data>
@@ -182,6 +185,9 @@
   </data>
   <data name="The embedding model name for vector search, e.g. bge-m3:latest. Must be available at the Embedding Endpoint. Only used for vector search, not for translation." xml:space="preserve">
     <value>用於向量搜尋的嵌入模型名稱，例如 bge-m3:latest。該模型必須在嵌入端點上可用。僅供向量搜尋使用，不適用於翻譯。</value>
+  </data>
+  <data name="The link to the privacy policy displayed in the footer and AI assistant. Leave empty to hide." xml:space="preserve">
+    <value>顯示在頁尾和 AI 助理中的隱私權政策連結。留空以隱藏。</value>
   </data>
   <data name="The logo of the project displayed in the navbar and footer. Support jpg, png, svg." xml:space="preserve">
     <value>專案的標誌顯示於導覽列與頁尾。支援 jpg、png、svg 格式。</value>

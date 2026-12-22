@@ -129,6 +129,9 @@
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>Προαιρετικές οδηγίες διαχείρισης για τον Βοηθό Εγγράφων. Μπορεί να βελτιώσει το στυλ ή το πεδίο εφαρμογής, αλλά δεν μπορεί να ανατρέψει τους κανόνες βασισμένων σε πηγές απαντήσεων, παραπομπών ή ασφαλείας.</value>
   </data>
+  <data name="Privacy Policy URL" xml:space="preserve">
+    <value>URL Πολιτικής Απορρήτου</value>
+  </data>
   <data name="Project Logo" xml:space="preserve">
     <value>Λογότυπο Έργου</value>
   </data>
@@ -182,6 +185,9 @@
   </data>
   <data name="The embedding model name for vector search, e.g. bge-m3:latest. Must be available at the Embedding Endpoint. Only used for vector search, not for translation." xml:space="preserve">
     <value>Το όνομα του μοντέλου ενσωμάτωσης για την αναζήτηση διανυσμάτων, π.χ. bge-m3:latest. Πρέπει να είναι διαθέσιμο στην Άκρη Ενσωμάτωσης. Χρησιμοποιείται μόνο για αναζήτηση διανυσμάτων και όχι για μετάφραση.</value>
+  </data>
+  <data name="The link to the privacy policy displayed in the footer and AI assistant. Leave empty to hide." xml:space="preserve">
+    <value>Ο σύνδεσμος για την πολιτική απορρήτου που εμφανίζεται στο κάτω μέρος και στον βοηθό AI. Αφήστε κενό για να κρυφτεί.</value>
   </data>
   <data name="The logo of the project displayed in the navbar and footer. Support jpg, png, svg." xml:space="preserve">
     <value>Το λογότυπο του έργου που εμφανίζεται στην ναβιγατόρια και τον ποδοσκαλο. Υποστήριξη jpg, png, svg.</value>

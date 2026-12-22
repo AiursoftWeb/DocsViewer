@@ -129,6 +129,9 @@
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>Panduan opsional administrator untuk Asisten Dokumen. Dapat menyempurnakan gaya atau cakupan, tetapi tidak dapat menimpa aturan jawaban berbasis fakta, sitasi, atau keselamatan.</value>
   </data>
+  <data name="Privacy Policy URL" xml:space="preserve">
+    <value>URL Kebijakan Privasi</value>
+  </data>
   <data name="Project Logo" xml:space="preserve">
     <value>Logo Proyek</value>
   </data>
@@ -182,6 +185,9 @@
   </data>
   <data name="The embedding model name for vector search, e.g. bge-m3:latest. Must be available at the Embedding Endpoint. Only used for vector search, not for translation." xml:space="preserve">
     <value>Nama model embedding untuk pencarian vektor, mis. bge-m3:latest. Harus tersedia di Endpoint Embedding. Hanya digunakan untuk pencarian vektor, bukan untuk terjemahan.</value>
+  </data>
+  <data name="The link to the privacy policy displayed in the footer and AI assistant. Leave empty to hide." xml:space="preserve">
+    <value>Tautan ke kebijakan privasi yang ditampilkan di footer dan asisten AI. Kosongkan untuk menyembunyikan.</value>
   </data>
   <data name="The logo of the project displayed in the navbar and footer. Support jpg, png, svg." xml:space="preserve">
     <value>Logo proyek yang ditampilkan di navbar dan footer. Mendukung jpg, png, svg.</value>

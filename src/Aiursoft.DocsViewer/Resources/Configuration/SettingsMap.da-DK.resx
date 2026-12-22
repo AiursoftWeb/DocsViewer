@@ -129,6 +129,9 @@
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>Valgfri administratørvejledning til Dokumentassistenten. Den kan justere stil eller omfang, men kan ikke overskrive regler for belagte svar, citationer eller sikkerhed.</value>
   </data>
+  <data name="Privacy Policy URL" xml:space="preserve">
+    <value>URL til privatlivspolitik</value>
+  </data>
   <data name="Project Logo" xml:space="preserve">
     <value>Projekttast</value>
   </data>
@@ -182,6 +185,9 @@
   </data>
   <data name="The embedding model name for vector search, e.g. bge-m3:latest. Must be available at the Embedding Endpoint. Only used for vector search, not for translation." xml:space="preserve">
     <value>Navnet på embedding-modellen til vektorsøgning, f.eks. bge-m3:latest. Skal være tilgængelig på Embedding-endpointet. Anvendes kun til vektorsøgning, ikke til oversættelse.</value>
+  </data>
+  <data name="The link to the privacy policy displayed in the footer and AI assistant. Leave empty to hide." xml:space="preserve">
+    <value>Link til privatlivspolitik, der vises i sidefoden og AI-assistenten. Lad feltet være tomt for at skjule den.</value>
   </data>
   <data name="The logo of the project displayed in the navbar and footer. Support jpg, png, svg." xml:space="preserve">
     <value>Det projektlogo, der vises i navigationen og foden. Støtter jpg, png, svg.</value>

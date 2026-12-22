@@ -129,6 +129,9 @@
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>Valinnaiset ohjeet ylläpitäjälle Dokumenttiavustajalle. Niillä voi hienosäätää tyyliä tai sovellusalueen rajaa, mutta niillä ei voi ohittaa perusteltujen vastausten, viitteiden tai turvallisuusmääritelmien sääntöjä.</value>
   </data>
+  <data name="Privacy Policy URL" xml:space="preserve">
+    <value>Tietosuojaselauksen URL</value>
+  </data>
   <data name="Project Logo" xml:space="preserve">
     <value>Projektin logo</value>
   </data>
@@ -182,6 +185,9 @@
   </data>
   <data name="The embedding model name for vector search, e.g. bge-m3:latest. Must be available at the Embedding Endpoint. Only used for vector search, not for translation." xml:space="preserve">
     <value>Syvyysoppimismallin nimi vektorihakua varten, esim. bge-m3:latest. Tämän on oltava saatavilla syvyysopetuksen päätepisteessä. Käytetään vain vektorihakuun, ei käännökseen.</value>
+  </data>
+  <data name="The link to the privacy policy displayed in the footer and AI assistant. Leave empty to hide." xml:space="preserve">
+    <value>Linkki tietosuojaselosteeseen, joka näytetään alatunnisteessa ja tekoälyavustajassa. Jätä tyhjäksi piilottaaksesi.</value>
   </data>
   <data name="The logo of the project displayed in the navbar and footer. Support jpg, png, svg." xml:space="preserve">
     <value>Projektin logo näytetään navigointipalkissa ja alatunnisteessa. Tuki jpg, png, svg.</value>

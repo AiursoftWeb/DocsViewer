@@ -129,6 +129,9 @@
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>Orientación opcional del administrador para el Asistente de Documentos. Puede ajustar el estilo o el alcance, pero no puede anular las reglas de respuesta fundamentada, citación o seguridad.</value>
   </data>
+  <data name="Privacy Policy URL" xml:space="preserve">
+    <value>URL de la política de privacidad</value>
+  </data>
   <data name="Project Logo" xml:space="preserve">
     <value>Logotipo del proyecto</value>
   </data>
@@ -182,6 +185,9 @@
   </data>
   <data name="The embedding model name for vector search, e.g. bge-m3:latest. Must be available at the Embedding Endpoint. Only used for vector search, not for translation." xml:space="preserve">
     <value>Nombre del modelo de embedding para la búsqueda vectorial, por ejemplo, bge-m3:latest. Debe estar disponible en el extremo de Embedding. Solo se utiliza para la búsqueda vectorial, no para la traducción.</value>
+  </data>
+  <data name="The link to the privacy policy displayed in the footer and AI assistant. Leave empty to hide." xml:space="preserve">
+    <value>El enlace a la política de privacidad mostrado en el pie de página y el asistente de IA. Dejar vacío para ocultar.</value>
   </data>
   <data name="The logo of the project displayed in the navbar and footer. Support jpg, png, svg." xml:space="preserve">
     <value>El logotipo del proyecto se muestra en la barra de navegación y el pie de página. Se admiten archivos jpg, png y svg.</value>

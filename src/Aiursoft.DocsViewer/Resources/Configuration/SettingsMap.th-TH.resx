@@ -129,6 +129,9 @@
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>คำแนะนำเพิ่มเติมสำหรับผู้ดูแลระบบสำหรับผู้ช่วยเอกสาร สามารถปรับแต่งรูปแบบหรือขอบเขตได้ แต่ไม่สามารถลบล้างกฎการตอบคำถามที่มีแหล่งอ้างอิง กฎการอ้างอิง หรือกฎความปลอดภัยได้</value>
   </data>
+  <data name="Privacy Policy URL" xml:space="preserve">
+    <value>URL นโยบายความเป็นส่วนตัว</value>
+  </data>
   <data name="Project Logo" xml:space="preserve">
     <value>โลโก้โครงการ</value>
   </data>
@@ -182,6 +185,9 @@
   </data>
   <data name="The embedding model name for vector search, e.g. bge-m3:latest. Must be available at the Embedding Endpoint. Only used for vector search, not for translation." xml:space="preserve">
     <value>ชื่อแบบจำลอง embedding สำหรับการค้นหาด้วยเวกเตอร์ ตัวอย่างเช่น bge-m3:latest ต้องสามารถใช้งานได้ที่ Endpoint ของ Embedding ใช้สำหรับการค้นหาด้วยเวกเตอร์เท่านั้น ไม่ได้ใช้สำหรับการแปลข้อความ</value>
+  </data>
+  <data name="The link to the privacy policy displayed in the footer and AI assistant. Leave empty to hide." xml:space="preserve">
+    <value>ลิงก์ไปยังนโยบายความเป็นส่วนตัวที่แสดงในส่วนท้ายของหน้าและผู้ช่วย AI ปล่อยว่างไว้เพื่อซ่อน</value>
   </data>
   <data name="The logo of the project displayed in the navbar and footer. Support jpg, png, svg." xml:space="preserve">
     <value>โลโก้ของโครงการที่แสดงในแถบเมนูและฟุตเตอร์ รองรับไฟล์ jpg, png, svg</value>
