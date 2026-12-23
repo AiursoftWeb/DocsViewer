@@ -54,6 +54,7 @@ public static class ExamExecutor
         var executor = new GroundedDocumentAnswerService(new BoundedAgentRunner(model),
             new DocumentAgentToolCatalog(search, read), search, new AgentRequestLimiter(), settings);
         IReadOnlyList<TranscriptMessage> history = [];
+        var verifiedCitations = new List<DocumentCitation>();
         var nextLabel = 0;
         try
         {
@@ -68,15 +69,31 @@ public static class ExamExecutor
             {
                 var turn = scenario.Turns[index];
                 scripted?.BeginTurn(index);
+                var turnContext = verifiedCitations.Count > 0
+                    ? new DocumentTurnContext(PriorCitations: verifiedCitations.ToArray())
+                    : null;
                 var watch = Stopwatch.StartNew();
                 var output = await executor.ExecuteTurnAsync(turn.Question, history, nextLabel, scenario.Culture,
-                    scenario.PathBase, null, null, deadline.Token);
+                    scenario.PathBase, null, null, deadline.Token, turnContext);
                 if (output.Run is null) throw new InvalidOperationException("Document turn produced no agent run.");
                 scripted?.EndTurn();
+                var adapted = AgentRunEvidenceAdapter.ToStepEvidence(
+                    new EvaluationStepIdentity(index, "document-user", scenario.Id),
+                    output.Run,
+                    new JObject(),
+                    watch.Elapsed,
+                    new AgentRunEvidenceOptions(TranscriptStartIndex: output.RunTranscriptStartIndex));
+                var toolsUsed = adapted.Tools
+                    .Select(tool => tool.Name)
+                    .Distinct(StringComparer.Ordinal)
+                    .OrderBy(name => name, StringComparer.Ordinal)
+                    .ToArray();
                 var snapshot = new JObject
                 {
                     ["status"] = output.Answer.Status.ToString(),
                     ["sufficientEvidence"] = output.Answer.SufficientEvidence,
+                    ["toolsUsed"] = new JArray(toolsUsed),
+                    ["toolCallCount"] = adapted.Tools.Count,
                     ["citations"] = JArray.FromObject(output.Answer.Citations.Select(c => new
                     {
                         label = c.Label, path = c.Path, url = c.Url
@@ -84,15 +101,10 @@ public static class ExamExecutor
                     ["documents"] = JArray.FromObject(db.Documents.AsNoTracking().OrderBy(d => d.FilePath)
                         .Select(d => new { path = d.FilePath, title = d.Title }).ToArray())
                 };
-                var adapted = AgentRunEvidenceAdapter.ToStepEvidence(
-                    new EvaluationStepIdentity(index, "document-user", scenario.Id),
-                    output.Run,
-                    snapshot,
-                    watch.Elapsed,
-                    new AgentRunEvidenceOptions(TranscriptStartIndex: output.RunTranscriptStartIndex));
-                evidence.Add(adapted with { Response = output.Answer.Answer });
+                evidence.Add(adapted with { State = snapshot, Response = output.Answer.Answer });
                 history = output.Transcript;
                 nextLabel = output.NextLabel;
+                UpdateVerifiedCitations(verifiedCitations, output);
             }
             if (scripted is not null && !scripted.Complete)
                 throw new InvalidOperationException("Replay was not completely consumed.");
@@ -107,6 +119,28 @@ public static class ExamExecutor
             var reason = ex is OperationCanceledException ? "Timeout or cancellation" : ex.GetType().Name;
             return new ExamAttempt(new AssertionEvaluator().Evaluate(expected,
                 new EvaluationEvidence(evidence, false, reason)), clock.Elapsed);
+        }
+    }
+
+    private static void UpdateVerifiedCitations(List<DocumentCitation> verifiedCitations, DocumentTurnResult output)
+    {
+        const int maxSessionCitations = 100;
+        if (output.Answer.Status == DocumentAnswerStatus.InsufficientEvidence)
+        {
+            verifiedCitations.Clear();
+            return;
+        }
+        if (output.Answer.Status != DocumentAnswerStatus.Completed) return;
+        var added = output.TurnCitations ?? output.Answer.Citations;
+        if (added.Count == 0) return;
+        var existingLabels = verifiedCitations
+            .Select(citation => citation.Label)
+            .ToHashSet(StringComparer.Ordinal);
+        foreach (var citation in added)
+        {
+            if (verifiedCitations.Count >= maxSessionCitations) break;
+            if (existingLabels.Add(citation.Label))
+                verifiedCitations.Add(citation);
         }
     }
 

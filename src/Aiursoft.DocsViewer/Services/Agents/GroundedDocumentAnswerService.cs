@@ -249,13 +249,28 @@ public sealed class GroundedDocumentAnswerService : IDocumentTurnExecutor
                 synthesisResult.Transcript.Count > 0 &&
                 synthesisResult.Transcript[^1].Role == TranscriptRole.Assistant)
             {
-                result = synthesisResult;
-                runTranscriptStartIndex = synthesisMessages.Count;
                 var cleanTranscript = searchResult.Transcript
                     .Select(message => message.DeepCopy())
                     .ToList();
                 cleanTranscript.Add(synthesisResult.Transcript[^1].DeepCopy());
                 TranscriptValidator.Validate(cleanTranscript);
+                var mergedUsage = (searchResult.TotalUsage, synthesisResult.TotalUsage) switch
+                {
+                    ({ } left, { } right) => left + right,
+                    ({ } left, null) => left,
+                    (null, { } right) => right,
+                    _ => null
+                };
+                result = new AgentRunResult(
+                    AgentRunOutcome.Completed,
+                    synthesisResult.FinalText,
+                    [],
+                    searchResult.Results.Select(item => item.DeepCopy()).ToArray(),
+                    searchResult.Traces.ToArray(),
+                    cleanTranscript,
+                    searchResult.Iterations + synthesisResult.Iterations,
+                    TotalUsage: mergedUsage,
+                    LastInputTokens: synthesisResult.LastInputTokens ?? searchResult.LastInputTokens);
                 committedTranscript = cleanTranscript;
             }
         }
