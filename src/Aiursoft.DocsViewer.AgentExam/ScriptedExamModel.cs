@@ -32,11 +32,13 @@ public sealed class ScriptedExamModel : IAgentModelClient
             failed = true;
             throw new InvalidOperationException("Scripted model responses exhausted.");
         }
-        if (!request.Tools.Any(tool => tool.Name == "search_documents") ||
+        var reply = turns[turnIndex].Replay[replyIndex];
+        var isFinalSynthesis = request.Tools.Count == 0 && reply.Calls.Count == 0;
+        if ((!isFinalSynthesis && !request.Tools.Any(tool => tool.Name == "search_documents")) ||
             !request.Transcript.Any(message => message.Role == TranscriptRole.User &&
                 message.Content.OfType<TextBlock>().Any(block => block.Text == turns[turnIndex].Question)))
             throw new InvalidOperationException("Unexpected model request.");
-        var reply = turns[turnIndex].Replay[replyIndex++];
+        replyIndex++;
         var content = new List<AgentContentBlock>();
         if (reply.Text is not null) content.Add(new TextBlock(reply.Text));
         foreach (var call in reply.Calls)

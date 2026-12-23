@@ -480,7 +480,10 @@ public sealed class AgentBackendTests
         Assert.IsFalse(turn.Transcript.Any(message =>
             message.Content.OfType<TextBlock>().Any(block => block.Text.Contains("search step limit", StringComparison.OrdinalIgnoreCase))));
         Assert.AreEqual(TranscriptRole.Assistant, turn.Transcript.Last().Role);
-        Assert.AreEqual(turn.Run!.Transcript.Count - 1, turn.RunTranscriptStartIndex);
+        Assert.AreEqual(2, turn.RunTranscriptStartIndex);
+        Assert.AreEqual(4, turn.Run!.Iterations);
+        Assert.AreEqual(3, turn.Run.Results.Count);
+        Assert.AreEqual(3, turn.Run.Traces.Count);
         var synthesisEvidence = AgentRunEvidenceAdapter.ToStepEvidence(
             new EvaluationStepIdentity(0, "document-user", "max-iterations-synthesis"),
             turn.Run,
@@ -488,7 +491,9 @@ public sealed class AgentBackendTests
             TimeSpan.FromMilliseconds(1),
             new AgentRunEvidenceOptions(TranscriptStartIndex: turn.RunTranscriptStartIndex));
         Assert.IsTrue(synthesisEvidence.Valid);
-        Assert.AreEqual(0, synthesisEvidence.Tools.Count);
+        Assert.AreEqual(3, synthesisEvidence.Tools.Count);
+        Assert.AreEqual(4, synthesisEvidence.IterationCount);
+        Assert.IsTrue(synthesisEvidence.Tools.All(tool => tool.Name == DocumentSearchAgentTool.Name));
     }
 
     [TestMethod]

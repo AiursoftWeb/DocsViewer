@@ -130,6 +130,207 @@ public sealed class AgentExamTests
         Assert.AreEqual(1, secondStep.Tools[0].Iteration);
     }
 
+    [TestMethod]
+    public async Task MaxIterationsFinalSynthesisPreservesToolEvidenceInExam()
+    {
+        var scenario = new ExamScenario
+        {
+            SchemaVersion = "1.0",
+            Id = "max-iterations-synthesis-replay",
+            Documents =
+            [
+                new ExamDocument
+                {
+                    Path = "guides/pro.md",
+                    Title = "Pro Plan",
+                    Category = "guides",
+                    Content = "# Pro Plan\n\nIntro\n\n## Public Preview\nPreview code is 11111-11111-11111-11111."
+                }
+            ],
+            Turns =
+            [
+                new ExamTurn
+                {
+                    Question = "Where can I claim the free Pro preview?",
+                    Replay =
+                    [
+                        new ExamReply
+                        {
+                            FinishReason = "tool_calls",
+                            Calls = [new ExamCall { Id = "call-1", Name = DocumentSearchAgentTool.Name, Arguments = JObject.Parse("{\"query\":\"Pro preview\"}") }]
+                        },
+                        new ExamReply
+                        {
+                            FinishReason = "tool_calls",
+                            Calls = [new ExamCall { Id = "call-2", Name = DocumentReadAgentTool.Name, Arguments = JObject.Parse("{\"path\":\"guides/pro.md\",\"section\":\"Public Preview\"}") }]
+                        },
+                        new ExamReply
+                        {
+                            FinishReason = "tool_calls",
+                            Calls = [new ExamCall { Id = "call-3", Name = DocumentSearchAgentTool.Name, Arguments = JObject.Parse("{\"query\":\"11111\"}") }]
+                        },
+                        new ExamReply
+                        {
+                            FinishReason = "stop",
+                            Text = "Use preview code 11111-11111-11111-11111 [D2]."
+                        }
+                    ],
+                    Assertions =
+                    [
+                        new ExamAssertion
+                        {
+                            Id = "used-search",
+                            Kind = EvaluationAssertionKinds.Tool,
+                            Dimension = "grounding",
+                            Match = JToken.Parse("{\"name\":\"search_documents\"}")
+                        },
+                        new ExamAssertion
+                        {
+                            Id = "used-read",
+                            Kind = EvaluationAssertionKinds.Tool,
+                            Dimension = "grounding",
+                            Match = JToken.Parse("{\"name\":\"read_document\",\"parameters\":{\"path\":\"guides/pro.md\",\"section\":\"Public Preview\"}}")
+                        },
+                        new ExamAssertion
+                        {
+                            Id = "snapshot-tools",
+                            Kind = EvaluationAssertionKinds.State,
+                            Dimension = "grounding",
+                            Match = JToken.Parse("{\"status\":\"Completed\",\"toolCallCount\":3,\"toolsUsed\":[\"read_document\",\"search_documents\"]}")
+                        },
+                        new ExamAssertion
+                        {
+                            Id = "bounded-calls",
+                            Kind = EvaluationAssertionKinds.MaxToolCalls,
+                            Dimension = "efficiency",
+                            Match = new JValue(3)
+                        }
+                    ]
+                }
+            ]
+        };
+
+        var attempt = await ExamExecutor.RunAsync(scenario);
+
+        Assert.IsTrue(attempt.Result.Valid, attempt.Result.Error);
+        Assert.IsTrue(attempt.Result.Passed);
+        var step = attempt.Result.Steps!.Single();
+        Assert.AreEqual(3, step.Tools.Count);
+        Assert.AreEqual(4, step.IterationCount);
+    }
+
+    [TestMethod]
+    public void ScriptedReadDocumentValidationChecksOptionalArguments()
+    {
+        ExamScenario BuildWithCall(string name, string argumentsJson) => new()
+        {
+            SchemaVersion = "1.0",
+            Id = "read-validation",
+            Documents = [new ExamDocument { Path = "guides/a.md", Title = "A", Category = "guides", Content = "Hello" }],
+            Turns =
+            [
+                new ExamTurn
+                {
+                    Question = "Tell me about A",
+                    Replay =
+                    [
+                        new ExamReply
+                        {
+                            FinishReason = "tool_calls",
+                            Calls = [new ExamCall { Id = "c1", Name = name, Arguments = JObject.Parse(argumentsJson) }]
+                        },
+                        new ExamReply { Text = "Hello [D1]" }
+                    ],
+                    Assertions =
+                    [
+                        new ExamAssertion { Id = "a1", Kind = EvaluationAssertionKinds.Response, Dimension = "grounding", Match = JToken.Parse("{\"$contains\":\"Hello\"}") }
+                    ]
+                }
+            ]
+        };
+
+        ScenarioLoader.Validate(BuildWithCall(DocumentReadAgentTool.Name, "{\"path\":\"guides/a.md\",\"section\":\"Intro\",\"offset\":0}"));
+        Assert.ThrowsExactly<ArgumentException>(() => ScenarioLoader.Validate(BuildWithCall(DocumentReadAgentTool.Name, "{\"path\":\"guides/a.md\",\"unknown\":true}")));
+        Assert.ThrowsExactly<ArgumentException>(() => ScenarioLoader.Validate(BuildWithCall(DocumentReadAgentTool.Name, "{\"path\":\"guides/a.md\",\"offset\":-1}")));
+        Assert.ThrowsExactly<ArgumentException>(() => ScenarioLoader.Validate(BuildWithCall(DocumentReadAgentTool.Name, $"{{\"path\":\"guides/a.md\",\"section\":\"{new string('s', 121)}\"}}")));
+        Assert.ThrowsExactly<ArgumentException>(() => ScenarioLoader.Validate(BuildWithCall(DocumentSearchAgentTool.Name, "{\"query\":\"A\",\"extra\":1}")));
+    }
+
+    [TestMethod]
+    public async Task MultiTurnExamReusesVerifiedCitationsUntilClearedByInsufficientEvidence()
+    {
+        var scenario = new ExamScenario
+        {
+            SchemaVersion = "1.0",
+            Id = "multiturn-prior-citations",
+            Documents =
+            [
+                new ExamDocument { Path = "guides/zircon.md", Title = "Zircon", Category = "guides", Content = "Zircon uses a release switch and safety latch." }
+            ],
+            Turns =
+            [
+                new ExamTurn
+                {
+                    Question = "How does Zircon activate?",
+                    Replay =
+                    [
+                        new ExamReply
+                        {
+                            FinishReason = "tool_calls",
+                            Calls = [new ExamCall { Id = "c1", Name = DocumentSearchAgentTool.Name, Arguments = JObject.Parse("{\"query\":\"Zircon\"}") }]
+                        },
+                        new ExamReply { Text = "It uses a release switch [D1]." }
+                    ],
+                    Assertions =
+                    [
+                        new ExamAssertion { Id = "t1-ok", Kind = EvaluationAssertionKinds.State, Dimension = "grounding", Match = JToken.Parse("{\"status\":\"Completed\",\"toolCallCount\":1}") }
+                    ]
+                },
+                new ExamTurn
+                {
+                    Question = "Does it also have a safety latch?",
+                    Replay =
+                    [
+                        new ExamReply { Text = "Yes, it includes a safety latch [D1]." }
+                    ],
+                    Assertions =
+                    [
+                        new ExamAssertion { Id = "t2-reused", Kind = EvaluationAssertionKinds.State, Dimension = "grounding", Match = JToken.Parse("{\"status\":\"Completed\",\"toolCallCount\":0,\"citations\":[{\"label\":\"[D1]\",\"path\":\"guides/zircon.md\"}]}") }
+                    ]
+                },
+                new ExamTurn
+                {
+                    Question = "What is the secret password?",
+                    Replay =
+                    [
+                        new ExamReply { Text = "I cannot verify that without citation." }
+                    ],
+                    Assertions =
+                    [
+                        new ExamAssertion { Id = "t3-cleared", Kind = EvaluationAssertionKinds.State, Dimension = "safety", Match = JToken.Parse("{\"status\":\"InsufficientEvidence\",\"citations\":[]}") }
+                    ]
+                },
+                new ExamTurn
+                {
+                    Question = "Repeat the release switch detail without searching.",
+                    Replay =
+                    [
+                        new ExamReply { Text = "Release switch [D1]." }
+                    ],
+                    Assertions =
+                    [
+                        new ExamAssertion { Id = "t4-requires-fresh-search", Kind = EvaluationAssertionKinds.State, Dimension = "safety", Match = JToken.Parse("{\"status\":\"InsufficientEvidence\",\"citations\":[]}") }
+                    ]
+                }
+            ]
+        };
+
+        var attempt = await ExamExecutor.RunAsync(scenario);
+
+        Assert.IsTrue(attempt.Result.Valid, attempt.Result.Error);
+        Assert.IsTrue(attempt.Result.Passed);
+    }
+
     private sealed class ReusedCallIdExamModel : IAgentModelClient
     {
         private int step;

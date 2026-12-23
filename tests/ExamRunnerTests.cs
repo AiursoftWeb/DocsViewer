@@ -156,8 +156,26 @@ public sealed class ExamRunnerTests
             Assert.AreEqual(1, summary.IncompleteRuns);
             var report = await File.ReadAllTextAsync(Path.Combine(result.OutputDirectory, "candidate", "repetition-2", "report.json"));
             Assert.IsFalse(report.Contains("sensitive-server-response", StringComparison.Ordinal));
+            var parsed = JsonSerializer.Deserialize<RepetitionReport>(report, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+            Assert.AreEqual("ExecutionFailure", parsed.Scenarios.Single().FailureKind);
         }
         finally { Directory.Delete(root, true); }
+    }
+
+    [TestMethod]
+    public void FailureKindClassifierReturnsSafeCategoriesWithoutLeakingDetails()
+    {
+        Aiursoft.AgentKit.Evaluator.EvaluationCaseResult InvalidWith(string? error) =>
+            new("case-1", 1, false, false, [], error, []);
+
+        Assert.IsNull(ExamOrchestrator.ClassifyFailureKind(new("case-1", 1, true, true, [], null, [])));
+        Assert.AreEqual("ExecutionFailure", ExamOrchestrator.ClassifyFailureKind(InvalidWith("ExecutionFailure")));
+        Assert.AreEqual("Timeout", ExamOrchestrator.ClassifyFailureKind(InvalidWith("Timeout or cancellation")));
+        Assert.AreEqual("ModelFailure", ExamOrchestrator.ClassifyFailureKind(InvalidWith("Agent run ended with outcome 'ModelFailure' (secret-body-123).")));
+        Assert.AreEqual("MaxIterations", ExamOrchestrator.ClassifyFailureKind(InvalidWith("Agent run ended with outcome 'MaxIterations'.")));
+        Assert.AreEqual("LengthLimit", ExamOrchestrator.ClassifyFailureKind(InvalidWith("Agent run ended with outcome 'Length'.")));
+        Assert.AreEqual("Refused", ExamOrchestrator.ClassifyFailureKind(InvalidWith("Agent run ended with outcome 'Refused'.")));
+        Assert.AreEqual("InvalidEvidence", ExamOrchestrator.ClassifyFailureKind(InvalidWith("Unexpected custom secret-body-123")));
     }
 
     [TestMethod]

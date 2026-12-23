@@ -76,10 +76,8 @@ public static class ScenarioLoader
                     throw new ArgumentException("Invalid scripted response.", nameof(scenario));
                 foreach (var call in reply.Calls)
                 {
-                    var validSearch = call.Name == DocumentSearchAgentTool.Name &&
-                        call.Arguments.Value<string>("query") is { Length: > 0 and <= 500 };
-                    var validRead = call.Name == DocumentReadAgentTool.Name &&
-                        call.Arguments.Value<string>("path") is { Length: > 0 and <= 300 };
+                    var validSearch = call.Name == DocumentSearchAgentTool.Name && IsValidScriptedSearchCall(call.Arguments);
+                    var validRead = call.Name == DocumentReadAgentTool.Name && IsValidScriptedReadCall(call.Arguments);
                     if (string.IsNullOrWhiteSpace(call.Id) || !callIds.Add(call.Id) || !(validSearch || validRead))
                         throw new ArgumentException("Invalid scripted tool call.", nameof(scenario));
                 }
@@ -111,5 +109,40 @@ public static class ScenarioLoader
         {
             foreach (var item in array) ValidateMatchOperators(item);
         }
+    }
+
+    private static bool IsValidScriptedSearchCall(JObject arguments)
+    {
+        if (arguments.Properties().Count() != 1) return false;
+        if (arguments.Property("query")?.Value is not JValue { Type: JTokenType.String } queryValue) return false;
+        var query = queryValue.Value<string>()?.Trim();
+        return query is { Length: > 0 and <= 500 };
+    }
+
+    private static bool IsValidScriptedReadCall(JObject arguments)
+    {
+        foreach (var property in arguments.Properties())
+        {
+            if (property.Name is not ("path" or "section" or "offset")) return false;
+        }
+        if (arguments.Property("path")?.Value is not JValue { Type: JTokenType.String } pathValue) return false;
+        var path = pathValue.Value<string>()?.Trim();
+        if (path is not { Length: > 0 and <= 300 }) return false;
+
+        if (arguments.Property("section") is { } sectionProp && sectionProp.Value.Type != JTokenType.Null)
+        {
+            if (sectionProp.Value is not JValue { Type: JTokenType.String } sectionValue) return false;
+            var section = sectionValue.Value<string>()?.Trim();
+            if (section is { Length: > 120 }) return false;
+        }
+
+        if (arguments.Property("offset") is { } offsetProp && offsetProp.Value.Type != JTokenType.Null)
+        {
+            if (offsetProp.Value is not JValue { Type: JTokenType.Integer } offsetValue) return false;
+            var offset = offsetValue.Value<long>();
+            if (offset < 0 || offset > int.MaxValue) return false;
+        }
+
+        return true;
     }
 }

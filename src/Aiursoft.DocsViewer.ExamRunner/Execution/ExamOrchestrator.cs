@@ -87,7 +87,7 @@ public sealed class ExamOrchestrator(
                     }
                     cases.Add(result);
                     scenarioReports.Add(new ScenarioReport(scenario.Id, result.Valid, result.Passed, result.Score,
-                        elapsed.TotalSeconds, result.Valid ? null : "InvalidEvidence",
+                        elapsed.TotalSeconds, ClassifyFailureKind(result),
                         result.Assertions.Select(a => new AssertionReport(a.Id, a.Dimension, a.Matched)).ToArray()));
                 }
                 var score = EvaluationScoreCalculator.Calculate(cases, Weights);
@@ -139,6 +139,23 @@ public sealed class ExamOrchestrator(
         }
     }
 
+    public static string? ClassifyFailureKind(EvaluationCaseResult result)
+    {
+        if (result.Valid) return null;
+        var error = result.Error;
+        if (string.IsNullOrWhiteSpace(error)) return "InvalidEvidence";
+        if (string.Equals(error, "ExecutionFailure", StringComparison.Ordinal)) return "ExecutionFailure";
+        if (error.Contains("Timeout", StringComparison.OrdinalIgnoreCase) ||
+            error.Contains("Cancel", StringComparison.OrdinalIgnoreCase))
+            return "Timeout";
+        if (error.Contains("outcome 'MaxIterations'", StringComparison.Ordinal)) return "MaxIterations";
+        if (error.Contains("outcome 'ModelFailure'", StringComparison.Ordinal)) return "ModelFailure";
+        if (error.Contains("outcome 'Length'", StringComparison.Ordinal)) return "LengthLimit";
+        if (error.Contains("outcome 'Refused'", StringComparison.Ordinal)) return "Refused";
+        if (error.Contains("outcome 'InvalidConfiguration'", StringComparison.Ordinal)) return "InvalidConfiguration";
+        return "InvalidEvidence";
+    }
+
     private static IAgentModelClient CreateModel(LoadedCandidate loaded) => new ExamModelClient(loaded);
 
     private sealed class ExamModelClient : IAgentModelClient, IDisposable
@@ -146,7 +163,7 @@ public sealed class ExamOrchestrator(
         private readonly InMemoryContext db = new(new DbContextOptionsBuilder<InMemoryContext>()
             .UseInMemoryDatabase($"exam-model-{Guid.NewGuid():N}").Options);
         private readonly MemoryCache cache = new(new MemoryCacheOptions());
-        private readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(60) };
+        private readonly HttpClient http = new() { Timeout = Timeout.InfiniteTimeSpan };
         private readonly OpenAiCompatibleAgentModelClient inner;
 
         public ExamModelClient(LoadedCandidate loaded)
