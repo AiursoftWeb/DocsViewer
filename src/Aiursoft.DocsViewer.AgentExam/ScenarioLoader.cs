@@ -44,7 +44,8 @@ public static class ScenarioLoader
     {
         if (scenario.SchemaVersion != "1.0" || string.IsNullOrWhiteSpace(scenario.Id) ||
             scenario.TimeoutSeconds is < 1 or > 300 || scenario.Turns is not { Count: > 0 } ||
-            scenario.Turns.Count > 20 || scenario.Documents.Count > 30 ||
+            scenario.Turns.Count > 20 || scenario.Documents is null || scenario.Documents.Count > 30 ||
+            scenario.Corpus is not (ExamCorpusModes.Inline or ExamCorpusModes.External) ||
             !System.Globalization.CultureInfo.GetCultures(System.Globalization.CultureTypes.AllCultures).Any(c => c.Name == scenario.Culture))
             throw new ArgumentException("Invalid scenario metadata.", nameof(scenario));
         if (scenario.PathBase.Length > 100 || scenario.PathBase.Contains("..", StringComparison.Ordinal) ||

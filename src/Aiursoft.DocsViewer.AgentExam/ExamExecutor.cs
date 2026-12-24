@@ -22,12 +22,24 @@ namespace Aiursoft.DocsViewer.AgentExam;
 
 public sealed record ExamAttempt(EvaluationCaseResult Result, TimeSpan Elapsed);
 
+public sealed record ExamExecutionOptions(LoadedDocumentCorpus? Corpus = null);
+
 public static class ExamExecutor
 {
-    public static async Task<ExamAttempt> RunAsync(ExamScenario scenario, IAgentModelClient? model = null,
-        CancellationToken cancellationToken = default)
+    private const int InlineSnapshotDocumentLimit = 30;
+
+    public static Task<ExamAttempt> RunAsync(ExamScenario scenario, IAgentModelClient? model = null,
+        CancellationToken cancellationToken = default) =>
+        RunAsync(scenario, model, options: null, cancellationToken);
+
+    public static async Task<ExamAttempt> RunAsync(ExamScenario scenario, IAgentModelClient? model,
+        ExamExecutionOptions? options, CancellationToken cancellationToken = default)
     {
         ScenarioLoader.Validate(scenario);
+        var documents = ResolveDocuments(scenario, options?.Corpus);
+        var docsRepositoryUrl = scenario.Corpus == ExamCorpusModes.External
+            ? options?.Corpus?.DocsRepositoryUrl
+            : null;
         var scripted = model is null ? new ScriptedExamModel(scenario.Turns) : null;
         model ??= scripted!;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -58,19 +70,26 @@ public static class ExamExecutor
         var nextLabel = 0;
         try
         {
-            foreach (var document in scenario.Documents)
+            foreach (var document in documents)
                 db.Documents.Add(new Document
                 {
                     Title = document.Title, Category = document.Category, FilePath = document.Path,
                     Content = document.Content, SourceCulture = scenario.Culture, FileLastModified = DateTime.UnixEpoch
                 });
             await db.SaveChangesAsync(deadline.Token);
+            var documentCount = documents.Count;
+            JArray? inlineDocumentsSnapshot = documentCount <= InlineSnapshotDocumentLimit
+                ? JArray.FromObject(documents.OrderBy(d => d.Path, StringComparer.Ordinal)
+                    .Select(d => new { path = d.Path, title = d.Title }).ToArray())
+                : null;
             for (var index = 0; index < scenario.Turns.Count; index++)
             {
                 var turn = scenario.Turns[index];
                 scripted?.BeginTurn(index);
-                var turnContext = verifiedCitations.Count > 0
-                    ? new DocumentTurnContext(PriorCitations: verifiedCitations.ToArray())
+                var turnContext = verifiedCitations.Count > 0 || !string.IsNullOrWhiteSpace(docsRepositoryUrl)
+                    ? new DocumentTurnContext(
+                        PriorCitations: verifiedCitations.Count > 0 ? verifiedCitations.ToArray() : null,
+                        DocsRepositoryUrl: docsRepositoryUrl)
                     : null;
                 var watch = Stopwatch.StartNew();
                 var output = await executor.ExecuteTurnAsync(turn.Question, history, nextLabel, scenario.Culture,
@@ -94,13 +113,16 @@ public static class ExamExecutor
                     ["sufficientEvidence"] = output.Answer.SufficientEvidence,
                     ["toolsUsed"] = new JArray(toolsUsed),
                     ["toolCallCount"] = adapted.Tools.Count,
+                    ["documentCount"] = documentCount,
                     ["citations"] = JArray.FromObject(output.Answer.Citations.Select(c => new
                     {
                         label = c.Label, path = c.Path, url = c.Url
-                    }).ToArray()),
-                    ["documents"] = JArray.FromObject(db.Documents.AsNoTracking().OrderBy(d => d.FilePath)
-                        .Select(d => new { path = d.FilePath, title = d.Title }).ToArray())
+                    }).ToArray())
                 };
+                if (inlineDocumentsSnapshot is not null)
+                {
+                    snapshot["documents"] = inlineDocumentsSnapshot.DeepClone();
+                }
                 evidence.Add(adapted with { State = snapshot, Response = output.Answer.Answer });
                 history = output.Transcript;
                 nextLabel = output.NextLabel;
@@ -120,6 +142,23 @@ public static class ExamExecutor
             return new ExamAttempt(new AssertionEvaluator().Evaluate(expected,
                 new EvaluationEvidence(evidence, false, reason)), clock.Elapsed);
         }
+    }
+
+    private static IReadOnlyList<ExamDocument> ResolveDocuments(ExamScenario scenario, LoadedDocumentCorpus? corpus)
+    {
+        if (scenario.Corpus == ExamCorpusModes.Inline)
+            return scenario.Documents;
+
+        if (corpus is null || corpus.Documents.Count == 0)
+            throw new InvalidOperationException($"Scenario '{scenario.Id}' requires an external document corpus.");
+
+        var merged = new Dictionary<string, ExamDocument>(StringComparer.OrdinalIgnoreCase);
+        foreach (var document in corpus.Documents)
+            merged[document.Path] = document;
+        foreach (var document in scenario.Documents)
+            merged[document.Path] = document;
+
+        return merged.Values.OrderBy(document => document.Path, StringComparer.Ordinal).ToArray();
     }
 
     private static void UpdateVerifiedCitations(List<DocumentCitation> verifiedCitations, DocumentTurnResult output)

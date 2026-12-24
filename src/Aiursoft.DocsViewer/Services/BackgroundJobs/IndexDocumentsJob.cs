@@ -50,7 +50,7 @@ public class IndexDocumentsJob(
 
         var navConfig = await navConfigParser.ParseAsync(repoPath);
         var navTitleMap = navConfig != null
-            ? BuildNavTitleMap(navConfig.NavItems)
+            ? navConfig.BuildTitleMap()
             : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var docsDir = navConfig?.DocsDir ?? "Docs";
         var baseDocPath = Path.Combine(repoPath, docsDir);
@@ -154,33 +154,6 @@ public class IndexDocumentsJob(
         await db.SaveChangesAsync();
         cache.Remove("document_tree");
         logger.LogInformation("IndexDocumentsJob completed.");
-    }
-
-    /// <summary>
-    /// Flattens the properdocs.yml nav tree into a filePath → displayName map
-    /// so IndexDocumentsJob can use the human-readable title instead of the filename.
-    /// </summary>
-    private static Dictionary<string, string> BuildNavTitleMap(List<NavEntry> entries)
-    {
-        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        WalkNavEntries(entries, map);
-        return map;
-    }
-
-    private static void WalkNavEntries(List<NavEntry> entries, Dictionary<string, string> map)
-    {
-        foreach (var entry in entries)
-        {
-            if (!string.IsNullOrEmpty(entry.Path))
-            {
-                var normalizedPath = entry.Path.TrimStart('.', '/', '\\').Replace('\\', '/');
-                map[normalizedPath] = entry.Title;
-            }
-            if (entry.Children.Count > 0)
-            {
-                WalkNavEntries(entry.Children, map);
-            }
-        }
     }
 
     private async Task<DateTime> GetGitLastModifiedAsync(string repoPath, string absoluteFilePath)

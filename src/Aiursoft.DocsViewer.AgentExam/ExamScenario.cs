@@ -2,6 +2,12 @@ using Newtonsoft.Json.Linq;
 
 namespace Aiursoft.DocsViewer.AgentExam;
 
+public static class ExamCorpusModes
+{
+    public const string Inline = "inline";
+    public const string External = "external";
+}
+
 public sealed class ExamScenario
 {
     public required string SchemaVersion { get; init; }
@@ -10,6 +16,7 @@ public sealed class ExamScenario
     public int TimeoutSeconds { get; init; } = 90;
     public string Culture { get; init; } = "en-US";
     public string PathBase { get; init; } = "";
+    public string Corpus { get; init; } = ExamCorpusModes.Inline;
     public string[] Tags { get; init; } = [];
     public List<ExamDocument> Documents { get; init; } = [];
     public required List<ExamTurn> Turns { get; init; }

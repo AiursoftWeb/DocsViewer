@@ -123,6 +123,32 @@ public class NavConfig
     public string? RepoUrl { get; set; }
 
     /// <summary>
+    /// Flattens the nav tree into a normalized relative filePath to display title map.
+    /// </summary>
+    public Dictionary<string, string> BuildTitleMap()
+    {
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        WalkNavEntries(NavItems, map);
+        return map;
+    }
+
+    private static void WalkNavEntries(List<NavEntry> entries, Dictionary<string, string> map)
+    {
+        foreach (var entry in entries)
+        {
+            if (!string.IsNullOrEmpty(entry.Path))
+            {
+                var normalizedPath = entry.Path.TrimStart('.', '/', '\\').Replace('\\', '/');
+                map[normalizedPath] = entry.Title;
+            }
+            if (entry.Children.Count > 0)
+            {
+                WalkNavEntries(entry.Children, map);
+            }
+        }
+    }
+
+    /// <summary>
     /// Returns the normalized relative path of the configured home page when its source file
     /// exists on disk (meaning the root route "/" actively serves this document).
     /// </summary>
