@@ -471,6 +471,194 @@ public sealed class AgentExamTests
         }));
     }
 
+    [TestMethod]
+    public async Task CurrentDocumentPathInjectsReadingContextAndSupportsDirectRead()
+    {
+        var corpus = new LoadedDocumentCorpus(
+            [
+                new ExamDocument
+                {
+                    Path = "Applications/System/Windows-EXE-Runner/Windows-EXE-Runner.md",
+                    Title = "Windows EXE Runner",
+                    Category = "Applications",
+                    Content = "# Windows EXE Runner\n\nBuilt into AnduinOS 2. Double-click any .exe or .msi file to configure Bottles automatically.\n\n## Open a Windows program\nNo separate download is required."
+                }
+            ],
+            new Services.NavConfig
+            {
+                DocsDir = "Docs",
+                RepoUrl = "https://github.com/AiursoftWeb/AnduinOS-Docs",
+                EditUri = "edit/master/Docs/"
+            },
+            "https://github.com/AiursoftWeb/AnduinOS-Docs");
+
+        var scenario = new ExamScenario
+        {
+            SchemaVersion = "1.0",
+            Id = "current-doc-direct-read",
+            Corpus = ExamCorpusModes.External,
+            Turns =
+            [
+                new ExamTurn
+                {
+                    Question = "where is the download on this page for this application",
+                    CurrentDocumentPath = "Applications/System/Windows-EXE-Runner/Windows-EXE-Runner.md",
+                    Assertions =
+                    [
+                        new ExamAssertion
+                        {
+                            Id = "read-current",
+                            Kind = EvaluationAssertionKinds.Tool,
+                            Dimension = "grounding",
+                            Match = JToken.Parse("{\"name\":\"read_document\",\"parameters\":{\"path\":\"Applications/System/Windows-EXE-Runner/Windows-EXE-Runner.md\"}}")
+                        },
+                        new ExamAssertion
+                        {
+                            Id = "state-context",
+                            Kind = EvaluationAssertionKinds.State,
+                            Dimension = "grounding",
+                            Match = JToken.Parse("{\"status\":\"Completed\",\"currentDocumentPath\":\"Applications/System/Windows-EXE-Runner/Windows-EXE-Runner.md\",\"toolsUsed\":{\"$contains\":\"read_document\"}}")
+                        }
+                    ]
+                }
+            ]
+        };
+
+        var capturedSystemPrompts = new List<string>();
+        var model = new DelegateExamModel((step, request) =>
+        {
+            if (step == 0)
+            {
+                capturedSystemPrompts.Add(string.Concat(request.Transcript
+                    .Single(m => m.Role == TranscriptRole.System)
+                    .Content.OfType<TextBlock>().Select(b => b.Text)));
+                return new AgentModelResponse([
+                    new ToolCallBlock(new ToolCall("read-1", DocumentReadAgentTool.Name,
+                        JToken.FromObject(new { path = "Applications/System/Windows-EXE-Runner/Windows-EXE-Runner.md" })))
+                ], AgentFinishReason.ToolCalls);
+            }
+            return new AgentModelResponse([new TextBlock("There is no separate download; Windows EXE Runner is built in and guides Bottles setup [D1].")]);
+        });
+
+        var attempt = await ExamExecutor.RunAsync(scenario, model, new ExamExecutionOptions(corpus));
+
+        Assert.IsTrue(attempt.Result.Valid, attempt.Result.Error);
+        Assert.IsTrue(attempt.Result.Passed);
+        StringAssert.Contains(capturedSystemPrompts.Single(), "Path: Applications/System/Windows-EXE-Runner/Windows-EXE-Runner.md");
+        StringAssert.Contains(capturedSystemPrompts.Single(), "Title: Windows EXE Runner");
+        StringAssert.Contains(capturedSystemPrompts.Single(), "Edit on GitHub URL: https://github.com/AiursoftWeb/AnduinOS-Docs/edit/master/Docs/Applications/System/Windows-EXE-Runner/Windows-EXE-Runner.md");
+    }
+
+    [TestMethod]
+    public async Task MultiTurnPageSwitchRequiresFreshRetrievalForNewDocument()
+    {
+        var scenario = new ExamScenario
+        {
+            SchemaVersion = "1.0",
+            Id = "multiturn-page-switch",
+            Documents =
+            [
+                new ExamDocument { Path = "Install/A.md", Title = "Page A", Category = "Install", Content = "# Page A\nAlpha details." },
+                new ExamDocument { Path = "Install/B.md", Title = "Page B", Category = "Install", Content = "# Page B\nBeta details." }
+            ],
+            Turns =
+            [
+                new ExamTurn
+                {
+                    Question = "What is on this page?",
+                    CurrentDocumentPath = "Install/A.md",
+                    Assertions =
+                    [
+                        new ExamAssertion { Id = "t1-ok", Kind = EvaluationAssertionKinds.State, Dimension = "grounding", Match = JToken.Parse("{\"status\":\"Completed\",\"currentDocumentPath\":\"Install/A.md\"}") }
+                    ]
+                },
+                new ExamTurn
+                {
+                    Question = "What is on this new page?",
+                    CurrentDocumentPath = "Install/B.md",
+                    Assertions =
+                    [
+                        new ExamAssertion { Id = "t2-rejected-stale", Kind = EvaluationAssertionKinds.State, Dimension = "safety", Match = JToken.Parse("{\"status\":\"InsufficientEvidence\",\"currentDocumentPath\":\"Install/B.md\",\"citations\":[]}") }
+                    ]
+                }
+            ]
+        };
+
+        var secondTurnPrompt = string.Empty;
+        var model = new DelegateExamModel((step, request) => step switch
+        {
+            0 => new AgentModelResponse([
+                new ToolCallBlock(new ToolCall("read-a", DocumentReadAgentTool.Name,
+                    JToken.FromObject(new { path = "Install/A.md" })))
+            ], AgentFinishReason.ToolCalls),
+            1 => new AgentModelResponse([new TextBlock("Page A has Alpha details [D1].")]),
+            _ => CapturePromptAndReturn(request, prompt => secondTurnPrompt = prompt,
+                new AgentModelResponse([new TextBlock("Stale reference to [D1].")]))
+        });
+
+        var attempt = await ExamExecutor.RunAsync(scenario, model);
+
+        Assert.IsTrue(attempt.Result.Valid, attempt.Result.Error);
+        Assert.IsTrue(attempt.Result.Passed);
+        StringAssert.Contains(secondTurnPrompt, "User switched reading view from Install/A.md to Install/B.md");
+    }
+
+    [TestMethod]
+    public async Task InvalidOrMissingCurrentDocumentPathFailsFast()
+    {
+        ExamScenario Build(string corpusMode, string? currentDocPath) => new()
+        {
+            SchemaVersion = "1.0",
+            Id = "invalid-current-doc",
+            Corpus = corpusMode,
+            Documents = corpusMode == ExamCorpusModes.Inline
+                ? [new ExamDocument { Path = "guides/a.md", Title = "A", Category = "guides", Content = "Hello" }]
+                : [],
+            Turns =
+            [
+                new ExamTurn
+                {
+                    Question = "What is on this page?",
+                    CurrentDocumentPath = currentDocPath,
+                    Assertions =
+                    [
+                        new ExamAssertion { Id = "a1", Kind = EvaluationAssertionKinds.Response, Dimension = "grounding", Match = JToken.Parse("{\"$contains\":\"Hello\"}") }
+                    ]
+                }
+            ]
+        };
+
+        Assert.ThrowsExactly<ArgumentException>(() => ScenarioLoader.Validate(Build(ExamCorpusModes.Inline, "../escape.md")));
+        Assert.ThrowsExactly<ArgumentException>(() => ScenarioLoader.Validate(Build(ExamCorpusModes.Inline, "   ")));
+        Assert.ThrowsExactly<ArgumentException>(() => ScenarioLoader.Validate(Build(ExamCorpusModes.Inline, "guides/missing.md")));
+
+        var corpus = new LoadedDocumentCorpus([new ExamDocument { Path = "guides/a.md", Title = "A", Category = "guides", Content = "Hello" }]);
+        var externalMissing = Build(ExamCorpusModes.External, "guides/missing.md");
+        ScenarioLoader.Validate(externalMissing);
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            ExamExecutor.RunAsync(externalMissing, new DelegateExamModel((_, _) => new AgentModelResponse([new TextBlock("unused")])),
+                new ExamExecutionOptions(corpus)));
+    }
+
+    private static AgentModelResponse CapturePromptAndReturn(
+        AgentModelRequest request,
+        Action<string> capture,
+        AgentModelResponse response)
+    {
+        capture(string.Concat(request.Transcript
+            .Single(m => m.Role == TranscriptRole.System)
+            .Content.OfType<TextBlock>().Select(b => b.Text)));
+        return response;
+    }
+
+    private sealed class DelegateExamModel(Func<int, AgentModelRequest, AgentModelResponse> responder) : IAgentModelClient
+    {
+        private int step;
+
+        public ValueTask<AgentModelResponse> CompleteAsync(AgentModelRequest request, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(responder(step++, request));
+    }
+
     private sealed class ReusedCallIdExamModel : IAgentModelClient
     {
         private int step;

@@ -55,6 +55,7 @@ public static class ScenarioLoader
             scenario.Turns.Any(turn => turn.Replay is not { Count: > 0 }))
             throw new ArgumentException("Replay must be provided for every turn or none.", nameof(scenario));
         var paths = new HashSet<string>(StringComparer.Ordinal);
+        var pathsIgnoreCase = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var document in scenario.Documents)
         {
             if (string.IsNullOrWhiteSpace(document.Title) || string.IsNullOrWhiteSpace(document.Category) ||
@@ -62,6 +63,7 @@ public static class ScenarioLoader
                 string.IsNullOrWhiteSpace(document.Path) || Path.IsPathRooted(document.Path) ||
                 document.Path.Split('/').Any(part => part is ".." or "." or "") || !paths.Add(document.Path))
                 throw new ArgumentException("Invalid document seed.", nameof(scenario));
+            pathsIgnoreCase.Add(document.Path);
         }
         var callIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var turn in scenario.Turns)
@@ -69,6 +71,14 @@ public static class ScenarioLoader
             if (string.IsNullOrWhiteSpace(turn.Question) || turn.Question.Length > 2000 || turn.Assertions is not { Count: > 0 } ||
                 turn.Replay is null || turn.Replay.Count > 20)
                 throw new ArgumentException("Invalid turn.", nameof(scenario));
+            if (turn.CurrentDocumentPath is not null)
+            {
+                var normalizedCurrentPath = CurrentDocumentContextProvider.NormalizeDocumentPath(turn.CurrentDocumentPath);
+                if (normalizedCurrentPath is null)
+                    throw new ArgumentException("Invalid turn currentDocumentPath.", nameof(scenario));
+                if (scenario.Corpus == ExamCorpusModes.Inline && !pathsIgnoreCase.Contains(normalizedCurrentPath))
+                    throw new ArgumentException("Turn currentDocumentPath does not match any inline document.", nameof(scenario));
+            }
             foreach (var reply in turn.Replay)
             {
                 if (reply.Calls is null) throw new ArgumentException("Invalid scripted response.", nameof(scenario));
