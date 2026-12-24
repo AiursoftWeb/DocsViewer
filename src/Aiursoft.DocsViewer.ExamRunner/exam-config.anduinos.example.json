@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "scenarios": ["Scenarios/anduinos-docs-live-v1.json"],
+  "corpusDirectoryEnvironmentVariable": "ANDUINOS_DOCS_DIR",
+  "outputDirectory": "obj/exam-reports",
+  "failBelow": 80,
+  "candidates": [
+    {
+      "id": "anduinos-docs-agent",
+      "endpoint": "https://example.invalid/v1/chat/completions",
+      "model": "replace-with-tool-capable-model",
+      "repetitions": 1,
+      "authentication": {
+        "mode": "bearer",
+        "environmentVariable": "DOCSVIEWER_EXAM_TOKEN"
+      }
+    }
+  ]
+}

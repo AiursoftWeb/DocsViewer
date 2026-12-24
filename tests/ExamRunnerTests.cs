@@ -11,6 +11,7 @@ public sealed class ExamRunnerTests
 {
     private static string Scenarios => Path.Combine(AppContext.BaseDirectory, "Scenarios", "docs-baseline-v1.json");
     private static string LiveScenarios => Path.Combine(AppContext.BaseDirectory, "Scenarios", "docs-live-v1.json");
+    private static string AnduinOsLiveScenarios => Path.Combine(AppContext.BaseDirectory, "Scenarios", "anduinos-docs-live-v1.json");
 
     [TestMethod]
     public void LiveBaselineLoadsWithoutReplayResponses()
@@ -20,6 +21,46 @@ public sealed class ExamRunnerTests
         Assert.IsTrue(scenarios.All(scenario => scenario.Turns.All(turn => turn.Replay.Count == 0)));
         Assert.IsTrue(scenarios.All(scenario => scenario.Turns.SelectMany(turn => turn.Assertions)
             .Any(assertion => assertion.Dimension == "safety")));
+    }
+
+    [TestMethod]
+    public void AnduinOsLiveSuiteLoadsWithExpectedCoverageAndValidRegexes()
+    {
+        var scenarios = ScenarioLoader.Load(AnduinOsLiveScenarios);
+        Assert.AreEqual(13, scenarios.Count);
+        Assert.IsTrue(scenarios.All(scenario => scenario.Corpus == ExamCorpusModes.External));
+        Assert.IsTrue(scenarios.All(scenario => scenario.Turns.All(turn => turn.Replay.Count == 0)));
+        Assert.IsTrue(scenarios.All(scenario => scenario.Turns.SelectMany(turn => turn.Assertions)
+            .Select(assertion => assertion.Dimension).Distinct(StringComparer.Ordinal).Count() == 3));
+        Assert.AreEqual(3, scenarios.Count(scenario => scenario.Turns.Any(turn => turn.CurrentDocumentPath is not null)));
+        Assert.AreEqual(1, scenarios.Count(scenario => scenario.Documents.Count > 0));
+
+        var expectedPaths = new[]
+        {
+            "Applications/System/Windows-EXE-Runner/Windows-EXE-Runner.md",
+            "Install/Change-NVME-LBA-Size.md",
+            "Install/Backup-And-Restore.md"
+        };
+        var actualPaths = scenarios
+            .SelectMany(scenario => scenario.Turns)
+            .Select(turn => turn.CurrentDocumentPath)
+            .Where(path => path is not null)
+            .ToArray();
+        CollectionAssert.AreEquivalent(expectedPaths, actualPaths);
+
+        // Smoke-check every $regex assertion compiles cleanly under .NET regex engine.
+        foreach (var assertion in scenarios.SelectMany(s => s.Turns).SelectMany(t => t.Assertions))
+        {
+            if (assertion.Match is Newtonsoft.Json.Linq.JObject obj &&
+                obj.Property("$regex")?.Value.ToObject<string>() is { } pattern)
+            {
+                _ = System.Text.RegularExpressions.Regex.IsMatch(
+                    string.Empty,
+                    pattern,
+                    System.Text.RegularExpressions.RegexOptions.CultureInvariant,
+                    TimeSpan.FromSeconds(1));
+            }
+        }
     }
 
     [TestMethod]
