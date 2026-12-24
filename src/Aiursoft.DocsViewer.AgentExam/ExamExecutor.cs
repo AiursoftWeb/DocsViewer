@@ -145,7 +145,7 @@ public static class ExamExecutor
                     ["status"] = output.Answer.Status.ToString(),
                     ["sufficientEvidence"] = output.Answer.SufficientEvidence,
                     ["currentDocumentPath"] = currentDocument?.Path,
-                    ["toolsUsed"] = new JArray(toolsUsed),
+                    ["toolsUsed"] = JArray.FromObject(toolsUsed),
                     ["toolCallCount"] = adapted.Tools.Count,
                     ["documentCount"] = documentCount,
                     ["citations"] = JArray.FromObject(output.Answer.Citations.Select(c => new

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Aiursoft.AgentKit.Evaluator;
 using Aiursoft.DocsViewer.AgentExam;
 using Aiursoft.DocsViewer.ExamRunner.Configuration;
 using Aiursoft.DocsViewer.ExamRunner.Execution;
@@ -206,7 +207,7 @@ public sealed class ExamRunnerTests
     [TestMethod]
     public void FailureKindClassifierReturnsSafeCategoriesWithoutLeakingDetails()
     {
-        Aiursoft.AgentKit.Evaluator.EvaluationCaseResult InvalidWith(string? error) =>
+        EvaluationCaseResult InvalidWith(string? error) =>
             new("case-1", 1, false, false, [], error, []);
 
         Assert.IsNull(ExamOrchestrator.ClassifyFailureKind(new("case-1", 1, true, true, [], null, [])));
