@@ -15,7 +15,10 @@ public static partial class ExamConfigurationLoader
     [GeneratedRegex("^[a-z0-9]+(?:-[a-z0-9]+)*$", RegexOptions.CultureInvariant)]
     private static partial Regex CandidateIdPattern();
 
-    public static async Task<LoadedExamConfiguration> LoadAsync(string path, CancellationToken token = default)
+    public static async Task<LoadedExamConfiguration> LoadAsync(
+        string path,
+        CancellationToken token = default,
+        string? corpusDirectoryOverride = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var configurationPath = Path.GetFullPath(path);
@@ -27,6 +30,9 @@ public static partial class ExamConfigurationLoader
             configuration.Candidates is not { Length: > 0 } || !double.IsFinite(configuration.FailBelow) ||
             configuration.FailBelow is < 0 or > 100)
             throw new InvalidOperationException("Invalid exam configuration.");
+        if (!string.IsNullOrWhiteSpace(configuration.CorpusDirectory) &&
+            !string.IsNullOrWhiteSpace(configuration.CorpusDirectoryEnvironmentVariable))
+            throw new InvalidOperationException("Configure either corpusDirectory or corpusDirectoryEnvironmentVariable, not both.");
 
         var paths = configuration.Scenarios.Select(value => ResolvePath(directory, value)).Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal).ToArray();
@@ -34,10 +40,29 @@ public static partial class ExamConfigurationLoader
             if (!File.Exists(scenarioPath) && !Directory.Exists(scenarioPath))
                 throw new InvalidOperationException("Configured scenario path does not exist.");
         var output = ResolvePath(directory, configuration.OutputDirectory);
-        if (paths.Any(scenarioPath => scenarioPath == output ||
-            scenarioPath.StartsWith(output.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
-            Directory.Exists(scenarioPath) && output.StartsWith(scenarioPath.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.Ordinal)))
+        if (paths.Any(scenarioPath => PathsOverlap(scenarioPath, output)))
             throw new InvalidOperationException("Report output must be separate from scenario paths.");
+
+        string? corpusDirectory = null;
+        if (!string.IsNullOrWhiteSpace(corpusDirectoryOverride))
+        {
+            corpusDirectory = ResolveCorpusDirectory(Environment.CurrentDirectory, corpusDirectoryOverride);
+        }
+        else if (!string.IsNullOrWhiteSpace(configuration.CorpusDirectoryEnvironmentVariable))
+        {
+            var rawCorpus = Environment.GetEnvironmentVariable(configuration.CorpusDirectoryEnvironmentVariable);
+            if (string.IsNullOrWhiteSpace(rawCorpus))
+                throw new InvalidOperationException("Exam corpus directory environment variable is missing.");
+            corpusDirectory = ResolveCorpusDirectory(directory, rawCorpus);
+        }
+        else if (!string.IsNullOrWhiteSpace(configuration.CorpusDirectory))
+        {
+            corpusDirectory = ResolveCorpusDirectory(directory, configuration.CorpusDirectory);
+        }
+
+        if (corpusDirectory is not null && PathsOverlap(corpusDirectory, output))
+            throw new InvalidOperationException("Report output must be separate from the corpus directory.");
+
         var candidates = new List<LoadedCandidate>();
         var ids = new HashSet<string>(StringComparer.Ordinal);
         foreach (var candidate in configuration.Candidates)
@@ -63,7 +88,30 @@ public static partial class ExamConfigurationLoader
             }
             candidates.Add(new LoadedCandidate(candidate, credential));
         }
-        return new LoadedExamConfiguration(configuration, paths, output, candidates);
+        return new LoadedExamConfiguration(configuration, paths, output, candidates, corpusDirectory);
+    }
+
+    public static string ResolveCorpusDirectory(string baseDirectory, string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new InvalidOperationException("Exam corpus directory cannot be empty.");
+        var resolved = Path.IsPathRooted(value)
+            ? Path.GetFullPath(value)
+            : Path.GetFullPath(Path.Combine(Path.GetFullPath(baseDirectory), value));
+        if (!Directory.Exists(resolved))
+            throw new InvalidOperationException("Configured corpus directory does not exist.");
+        if (File.GetAttributes(resolved).HasFlag(FileAttributes.ReparsePoint))
+            throw new InvalidOperationException("Exam corpus directory cannot be a symbolic link.");
+        return resolved;
+    }
+
+    private static bool PathsOverlap(string first, string second)
+    {
+        var left = first.TrimEnd(Path.DirectorySeparatorChar);
+        var right = second.TrimEnd(Path.DirectorySeparatorChar);
+        return string.Equals(left, right, StringComparison.Ordinal) ||
+            left.StartsWith(right + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
+            right.StartsWith(left + Path.DirectorySeparatorChar, StringComparison.Ordinal);
     }
 
     public static string ResolvePath(string root, string relative)

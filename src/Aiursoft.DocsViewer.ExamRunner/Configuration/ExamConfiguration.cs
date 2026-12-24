@@ -5,6 +5,8 @@ public sealed record ExamConfiguration
     public required string SchemaVersion { get; init; }
     public required string[] Scenarios { get; init; }
     public string OutputDirectory { get; init; } = "obj/exam-reports";
+    public string? CorpusDirectory { get; init; }
+    public string? CorpusDirectoryEnvironmentVariable { get; init; }
     public double FailBelow { get; init; } = 70;
     public required CandidateConfiguration[] Candidates { get; init; }
 }
@@ -30,4 +32,5 @@ public sealed record LoadedExamConfiguration(
     ExamConfiguration Configuration,
     IReadOnlyList<string> ScenarioPaths,
     string OutputDirectory,
-    IReadOnlyList<LoadedCandidate> Candidates);
+    IReadOnlyList<LoadedCandidate> Candidates,
+    string? CorpusDirectory = null);

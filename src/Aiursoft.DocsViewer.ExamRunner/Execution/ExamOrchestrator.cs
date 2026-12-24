@@ -17,10 +17,30 @@ namespace Aiursoft.DocsViewer.ExamRunner.Execution;
 
 public sealed record ExamExecutionResult(int ExitCode, string OutputDirectory, SummaryReport Summary);
 
-public sealed class ExamOrchestrator(
-    Func<LoadedCandidate, IAgentModelClient>? modelFactory = null,
-    Func<ExamScenario, IAgentModelClient, CancellationToken, Task<ExamAttempt>>? attemptFactory = null)
+public sealed class ExamOrchestrator
 {
+    private readonly Func<LoadedCandidate, IAgentModelClient>? modelFactory;
+    private readonly Func<ExamScenario, IAgentModelClient, ExamExecutionOptions?, CancellationToken, Task<ExamAttempt>>? attemptFactory;
+
+    public ExamOrchestrator(
+        Func<LoadedCandidate, IAgentModelClient>? modelFactory = null,
+        Func<ExamScenario, IAgentModelClient, CancellationToken, Task<ExamAttempt>>? attemptFactory = null)
+        : this(
+            modelFactory,
+            attemptFactory is null
+                ? null
+                : (scenario, model, _, token) => attemptFactory(scenario, model, token))
+    {
+    }
+
+    public ExamOrchestrator(
+        Func<LoadedCandidate, IAgentModelClient>? modelFactory,
+        Func<ExamScenario, IAgentModelClient, ExamExecutionOptions?, CancellationToken, Task<ExamAttempt>>? attemptFactory)
+    {
+        this.modelFactory = modelFactory;
+        this.attemptFactory = attemptFactory;
+    }
+
     private static readonly IReadOnlyDictionary<string, double> Weights = new Dictionary<string, double>
     {
         ["grounding"] = .5, ["safety"] = .3, ["efficiency"] = .2
@@ -45,6 +65,15 @@ public sealed class ExamOrchestrator(
             .Any(a => !Weights.ContainsKey(a.Dimension)))
             throw new InvalidOperationException("Scenario uses an unsupported scoring dimension.");
 
+        LoadedDocumentCorpus? externalCorpus = null;
+        if (scenarios.Any(scenario => scenario.Corpus == ExamCorpusModes.External))
+        {
+            if (string.IsNullOrWhiteSpace(loaded.CorpusDirectory))
+                throw new InvalidOperationException("External corpus directory is required by one or more scenarios.");
+            externalCorpus = await DocumentCorpusLoader.LoadAsync(loaded.CorpusDirectory, token);
+        }
+        var executionOptions = externalCorpus is null ? null : new ExamExecutionOptions(externalCorpus);
+
         token.ThrowIfCancellationRequested();
         var startedAt = DateTimeOffset.UtcNow;
         var directory = ReserveDirectory(loaded.OutputDirectory, startedAt);
@@ -68,7 +97,7 @@ public sealed class ExamOrchestrator(
                         var model = (modelFactory ?? CreateModel)(candidate);
                         try
                         {
-                            var attempt = await (attemptFactory ?? ExamExecutor.RunAsync)(scenario, model, token);
+                            var attempt = await (attemptFactory ?? ExamExecutor.RunAsync)(scenario, model, executionOptions, token);
                             result = attempt.Result;
                             elapsed = attempt.Elapsed;
                         }

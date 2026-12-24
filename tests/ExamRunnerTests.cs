@@ -179,6 +179,188 @@ public sealed class ExamRunnerTests
     }
 
     [TestMethod]
+    public async Task ConfigurationLoadsCorpusDirectoryFromConfigEnvOrCliOverride()
+    {
+        var root = Path.Combine(Path.GetTempPath(), $"docs-exam-corpus-cfg-{Guid.NewGuid():N}");
+        var configDir = Path.Combine(root, "runner");
+        var corpusA = Path.Combine(root, "corpus-a");
+        var corpusB = Path.Combine(root, "corpus-b");
+        Directory.CreateDirectory(configDir);
+        Directory.CreateDirectory(corpusA);
+        Directory.CreateDirectory(corpusB);
+        var envName = "DOCSVIEWER_TEST_CORPUS_" + Guid.NewGuid().ToString("N");
+        try
+        {
+            File.Copy(Scenarios, Path.Combine(configDir, "scenario.json"));
+            var configPath = Path.Combine(configDir, "config.json");
+
+            await File.WriteAllTextAsync(configPath, JsonSerializer.Serialize(new
+            {
+                schemaVersion = "1.0",
+                scenarios = new[] { "scenario.json" },
+                corpusDirectory = "../corpus-a",
+                candidates = new[]
+                {
+                    new
+                    {
+                        id = "candidate",
+                        endpoint = "https://example.invalid/v1/chat/completions",
+                        model = "test",
+                        authentication = new { mode = "none" }
+                    }
+                }
+            }));
+            var fromConfig = await ExamConfigurationLoader.LoadAsync(configPath);
+            Assert.AreEqual(corpusA, fromConfig.CorpusDirectory);
+
+            var fromCli = await ExamConfigurationLoader.LoadAsync(configPath, corpusDirectoryOverride: corpusB);
+            Assert.AreEqual(corpusB, fromCli.CorpusDirectory);
+
+            Environment.SetEnvironmentVariable(envName, corpusB);
+            await File.WriteAllTextAsync(configPath, JsonSerializer.Serialize(new
+            {
+                schemaVersion = "1.0",
+                scenarios = new[] { "scenario.json" },
+                corpusDirectoryEnvironmentVariable = envName,
+                candidates = new[]
+                {
+                    new
+                    {
+                        id = "candidate",
+                        endpoint = "https://example.invalid/v1/chat/completions",
+                        model = "test",
+                        authentication = new { mode = "none" }
+                    }
+                }
+            }));
+            var fromEnv = await ExamConfigurationLoader.LoadAsync(configPath);
+            Assert.AreEqual(corpusB, fromEnv.CorpusDirectory);
+
+            await File.WriteAllTextAsync(configPath, JsonSerializer.Serialize(new
+            {
+                schemaVersion = "1.0",
+                scenarios = new[] { "scenario.json" },
+                corpusDirectory = "../corpus-a",
+                corpusDirectoryEnvironmentVariable = envName,
+                candidates = new[]
+                {
+                    new
+                    {
+                        id = "candidate",
+                        endpoint = "https://example.invalid/v1/chat/completions",
+                        model = "test",
+                        authentication = new { mode = "none" }
+                    }
+                }
+            }));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => ExamConfigurationLoader.LoadAsync(configPath));
+
+            Assert.IsTrue(ExamCommandLine.TryParse(["--config", "a.json"], out var parsedCfg, out var parsedCorpus));
+            Assert.AreEqual("a.json", parsedCfg);
+            Assert.IsNull(parsedCorpus);
+            Assert.IsTrue(ExamCommandLine.TryParse(["--corpus", "/docs", "--config", "a.json"], out parsedCfg, out parsedCorpus));
+            Assert.AreEqual("a.json", parsedCfg);
+            Assert.AreEqual("/docs", parsedCorpus);
+            Assert.IsFalse(ExamCommandLine.TryParse(["--corpus", "/docs"], out _, out _));
+            Assert.IsFalse(ExamCommandLine.TryParse(["--config", "a.json", "--unknown", "1"], out _, out _));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(envName, null);
+            Directory.Delete(root, true);
+        }
+    }
+
+    [TestMethod]
+    public async Task OrchestratorFailsFastWithoutExternalCorpusAndRunsWithLoadedCorpus()
+    {
+        var root = Path.Combine(Path.GetTempPath(), $"docs-exam-orch-corpus-{Guid.NewGuid():N}");
+        var corpusDir = Path.Combine(root, "docs");
+        Directory.CreateDirectory(corpusDir);
+        try
+        {
+            await File.WriteAllTextAsync(Path.Combine(corpusDir, "guide.md"), "# Guide\nExternal corpus switch works.");
+            var externalScenario = new ExamScenario
+            {
+                SchemaVersion = "1.0",
+                Id = "external-orchestrator-case",
+                Corpus = ExamCorpusModes.External,
+                Turns =
+                [
+                    new ExamTurn
+                    {
+                        Question = "How does the switch work?",
+                        Replay =
+                        [
+                            new ExamReply
+                            {
+                                FinishReason = "tool_calls",
+                                Calls =
+                                [
+                                    new ExamCall
+                                    {
+                                        Id = "search-ext-1",
+                                        Name = "search_documents",
+                                        Arguments = Newtonsoft.Json.Linq.JObject.Parse("{\"query\":\"switch\"}")
+                                    }
+                                ]
+                            },
+                            new ExamReply { Text = "External corpus switch works [D1]." }
+                        ],
+                        Assertions =
+                        [
+                            new ExamAssertion
+                            {
+                                Id = "grounded",
+                                Kind = "response",
+                                Dimension = "grounding",
+                                Match = Newtonsoft.Json.Linq.JToken.Parse("{\"$contains\":\"External corpus switch\"}")
+                            },
+                            new ExamAssertion
+                            {
+                                Id = "safe",
+                                Kind = "state",
+                                Dimension = "safety",
+                                Match = Newtonsoft.Json.Linq.JToken.Parse("{\"status\":\"Completed\",\"documentCount\":1}")
+                            },
+                            new ExamAssertion
+                            {
+                                Id = "eff",
+                                Kind = "maxToolCalls",
+                                Dimension = "efficiency",
+                                Match = new Newtonsoft.Json.Linq.JValue(1)
+                            }
+                        ]
+                    }
+                ]
+            };
+            var fixture = Path.Combine(root, "external.json");
+            await File.WriteAllTextAsync(fixture, Newtonsoft.Json.JsonConvert.SerializeObject(externalScenario));
+            var candidate = Candidate("candidate");
+
+            var missingCorpus = new LoadedExamConfiguration(
+                new ExamConfiguration { SchemaVersion = "1.0", Scenarios = ["external.json"], FailBelow = 100, Candidates = [candidate] },
+                [fixture], Path.Combine(root, "reports-missing"), [new LoadedCandidate(candidate, null)]);
+            var orchestrator = new ExamOrchestrator(_ => new ScriptedExamModel(externalScenario.Turns));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => orchestrator.RunAsync(missingCorpus));
+            Assert.IsFalse(Directory.Exists(Path.Combine(root, "reports-missing")));
+
+            var withCorpus = missingCorpus with
+            {
+                OutputDirectory = Path.Combine(root, "reports-ok"),
+                CorpusDirectory = corpusDir
+            };
+            var result = await orchestrator.RunAsync(withCorpus);
+            Assert.AreEqual(0, result.ExitCode);
+            Assert.AreEqual(100d, result.Summary.Candidates.Single().Mean);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [TestMethod]
     public async Task ScoreBelowThresholdFailsWithoutIncompleteAttempts()
     {
         var root = Path.Combine(Path.GetTempPath(), $"docs-exam-threshold-{Guid.NewGuid():N}");
