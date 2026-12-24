@@ -32,7 +32,7 @@ public static class ExamCommandLine
     {
         configurationPath = string.Empty;
         corpusDirectory = null;
-        if (args is null || args.Length == 0 || args.Length % 2 != 0)
+        if (args.Length == 0 || args.Length % 2 != 0)
             return false;
 
         string? config = null;
