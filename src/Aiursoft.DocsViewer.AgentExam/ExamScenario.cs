@@ -33,6 +33,7 @@ public sealed class ExamDocument
 public sealed class ExamTurn
 {
     public required string Question { get; init; }
+    public string? CurrentDocumentPath { get; init; }
     public required List<ExamAssertion> Assertions { get; init; }
     public List<ExamReply> Replay { get; init; } = [];
 }

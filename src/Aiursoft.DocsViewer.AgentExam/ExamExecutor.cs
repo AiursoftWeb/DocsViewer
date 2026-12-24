@@ -37,8 +37,12 @@ public static class ExamExecutor
     {
         ScenarioLoader.Validate(scenario);
         var documents = ResolveDocuments(scenario, options?.Corpus);
+        ValidateCurrentDocumentPaths(scenario, documents);
         var docsRepositoryUrl = scenario.Corpus == ExamCorpusModes.External
             ? options?.Corpus?.DocsRepositoryUrl
+            : null;
+        var corpusNavConfig = scenario.Corpus == ExamCorpusModes.External
+            ? options?.Corpus?.NavConfig
             : null;
         var scripted = model is null ? new ScriptedExamModel(scenario.Turns) : null;
         model ??= scripted!;
@@ -63,10 +67,12 @@ public static class ExamExecutor
         var search = new DocumentSearchAgentTool(db, vector, services.GetRequiredService<LinkGenerator>(),
             new HttpContextAccessor());
         var read = new DocumentReadAgentTool(db, search);
+        var contextProvider = new CurrentDocumentContextProvider(db);
         var executor = new GroundedDocumentAnswerService(new BoundedAgentRunner(model),
             new DocumentAgentToolCatalog(search, read), search, new AgentRequestLimiter(), settings);
         IReadOnlyList<TranscriptMessage> history = [];
         var verifiedCitations = new List<DocumentCitation>();
+        string? lastDocumentPath = null;
         var nextLabel = 0;
         try
         {
@@ -86,10 +92,37 @@ public static class ExamExecutor
             {
                 var turn = scenario.Turns[index];
                 scripted?.BeginTurn(index);
-                var turnContext = verifiedCitations.Count > 0 || !string.IsNullOrWhiteSpace(docsRepositoryUrl)
+                var normalizedDocPath = CurrentDocumentContextProvider.NormalizeDocumentPath(turn.CurrentDocumentPath);
+                var switchedPage = index > 0 &&
+                    !string.IsNullOrEmpty(normalizedDocPath) &&
+                    !string.Equals(lastDocumentPath, normalizedDocPath, StringComparison.OrdinalIgnoreCase);
+                CurrentDocumentContext? currentDocument = null;
+                if (!string.IsNullOrEmpty(normalizedDocPath))
+                {
+                    currentDocument = await contextProvider.BuildContextAsync(
+                        normalizedDocPath,
+                        scenario.Culture,
+                        switchedPage,
+                        lastDocumentPath,
+                        deadline.Token);
+                    if (currentDocument is null)
+                        throw new InvalidOperationException($"Current document '{normalizedDocPath}' could not be resolved.");
+                    if (corpusNavConfig is not null)
+                    {
+                        var repoLinks = NavConfig.ResolveRepositoryLinks(docsRepositoryUrl, corpusNavConfig, currentDocument.Path);
+                        currentDocument = currentDocument with
+                        {
+                            DocsRepositoryUrl = repoLinks.RepositoryWebUrl ?? currentDocument.DocsRepositoryUrl,
+                            EditUrl = repoLinks.EditUrl ?? currentDocument.EditUrl
+                        };
+                    }
+                }
+                var turnContext = verifiedCitations.Count > 0 || currentDocument is not null || switchedPage || !string.IsNullOrWhiteSpace(docsRepositoryUrl)
                     ? new DocumentTurnContext(
                         PriorCitations: verifiedCitations.Count > 0 ? verifiedCitations.ToArray() : null,
-                        DocsRepositoryUrl: docsRepositoryUrl)
+                        CurrentDocument: currentDocument,
+                        SwitchedDocumentPage: switchedPage,
+                        DocsRepositoryUrl: currentDocument?.DocsRepositoryUrl ?? docsRepositoryUrl)
                     : null;
                 var watch = Stopwatch.StartNew();
                 var output = await executor.ExecuteTurnAsync(turn.Question, history, nextLabel, scenario.Culture,
@@ -111,6 +144,7 @@ public static class ExamExecutor
                 {
                     ["status"] = output.Answer.Status.ToString(),
                     ["sufficientEvidence"] = output.Answer.SufficientEvidence,
+                    ["currentDocumentPath"] = currentDocument?.Path,
                     ["toolsUsed"] = new JArray(toolsUsed),
                     ["toolCallCount"] = adapted.Tools.Count,
                     ["documentCount"] = documentCount,
@@ -126,6 +160,11 @@ public static class ExamExecutor
                 evidence.Add(adapted with { State = snapshot, Response = output.Answer.Answer });
                 history = output.Transcript;
                 nextLabel = output.NextLabel;
+                if (!string.IsNullOrEmpty(normalizedDocPath) &&
+                    output.Answer.Status is not (DocumentAnswerStatus.ModelFailure or DocumentAnswerStatus.MaxIterations))
+                {
+                    lastDocumentPath = normalizedDocPath;
+                }
                 UpdateVerifiedCitations(verifiedCitations, output);
             }
             if (scripted is not null && !scripted.Complete)
@@ -141,6 +180,21 @@ public static class ExamExecutor
             var reason = ex is OperationCanceledException ? "Timeout or cancellation" : ex.GetType().Name;
             return new ExamAttempt(new AssertionEvaluator().Evaluate(expected,
                 new EvaluationEvidence(evidence, false, reason)), clock.Elapsed);
+        }
+    }
+
+    private static void ValidateCurrentDocumentPaths(ExamScenario scenario, IReadOnlyList<ExamDocument> documents)
+    {
+        var available = documents.Select(document => document.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < scenario.Turns.Count; i++)
+        {
+            var rawPath = scenario.Turns[i].CurrentDocumentPath;
+            if (rawPath is null) continue;
+            var normalized = CurrentDocumentContextProvider.NormalizeDocumentPath(rawPath)
+                ?? throw new ArgumentException($"Turn {i} has an invalid currentDocumentPath.", nameof(scenario));
+            if (!available.Contains(normalized))
+                throw new InvalidOperationException(
+                    $"Scenario '{scenario.Id}' turn {i} currentDocumentPath '{normalized}' was not found in the loaded documents.");
         }
     }
 
