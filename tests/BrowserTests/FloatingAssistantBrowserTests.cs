@@ -210,6 +210,11 @@ public class FloatingAssistantBrowserTests : BrowserTestBase
             await Expect(assistantMsg).ToBeVisibleAsync(new() { Timeout = 10_000 });
             await Expect(assistantMsg.Locator("strong")).ToHaveTextAsync("UEFI boot");
             await Expect(assistantMsg.Locator(".doc-inline-citation")).ToHaveTextAsync("D1");
+            await assistantMsg.Locator(".doc-inline-citation").HoverAsync();
+            var citationPopover = Page.Locator(".doc-citation-popover");
+            await Expect(citationPopover).ToBeVisibleAsync();
+            await Expect(citationPopover.Locator(".doc-citation-popover-title")).ToContainTextAsync($"{docKey} Installation Guide");
+            await Expect(citationPopover.Locator(".doc-citation-popover-path")).ToContainTextAsync($"guides/{docKey}-install.md");
             await Expect(assistantMsg.Locator(".doc-trail-summary")).ToContainTextAsync("Reviewed documents");
             await Expect(assistantMsg.Locator(".doc-trail-details")).Not.ToHaveAttributeAsync("open", "");
             await assistantMsg.Locator(".doc-trail-summary").ClickAsync();
