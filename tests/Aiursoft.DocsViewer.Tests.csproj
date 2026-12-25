@@ -26,7 +26,13 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="../src/Aiursoft.DocsViewer/wwwroot/scripts/agent-chat.js" TargetPath="wwwroot/scripts/agent-chat.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../src/Aiursoft.DocsViewer/wwwroot/scripts/auto-submit.js" TargetPath="wwwroot/scripts/auto-submit.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../src/Aiursoft.DocsViewer/wwwroot/scripts/clickable-row.js" TargetPath="wwwroot/scripts/clickable-row.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../src/Aiursoft.DocsViewer/wwwroot/scripts/delete-account.js" TargetPath="wwwroot/scripts/delete-account.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../src/Aiursoft.DocsViewer/wwwroot/scripts/document-outline.js" TargetPath="wwwroot/scripts/document-outline.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../src/Aiursoft.DocsViewer/wwwroot/scripts/file-upload.js" TargetPath="wwwroot/scripts/file-upload.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../src/Aiursoft.DocsViewer/wwwroot/scripts/jobs.js" TargetPath="wwwroot/scripts/jobs.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../src/Aiursoft.DocsViewer/wwwroot/scripts/system.js" TargetPath="wwwroot/scripts/system.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../src/Aiursoft.DocsViewer/wwwroot/scripts/uploader.js" TargetPath="wwwroot/scripts/uploader.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../src/Aiursoft.DocsViewer/wwwroot/styles/agent-widget.css" TargetPath="wwwroot/styles/agent-widget.css" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../src/Aiursoft.DocsViewer/wwwroot/styles/markdown-reader.css" TargetPath="wwwroot/styles/markdown-reader.css" CopyToOutputDirectory="PreserveNewest" />
