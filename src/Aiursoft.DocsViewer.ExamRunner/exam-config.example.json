@@ -2,6 +2,7 @@
   "schemaVersion": "1.0",
   "scenarios": ["Scenarios/docs-live-v1.json"],
   "outputDirectory": "obj/exam-reports",
+  "includeTrace": true,
   "failBelow": 70,
   "candidates": [
     {

@@ -1,5 +1,8 @@
-using Microsoft.AspNetCore.DataProtection;
 using System.Diagnostics;
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using Aiursoft.AgentKit;
 using Aiursoft.AgentKit.Evaluator;
 using Aiursoft.DocsViewer.AgentExam;
@@ -9,9 +12,12 @@ using Aiursoft.DocsViewer.ExamRunner.Reporting;
 using Aiursoft.DocsViewer.InMemory;
 using Aiursoft.DocsViewer.Services;
 using Aiursoft.DocsViewer.Services.Agents;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace Aiursoft.DocsViewer.ExamRunner.Execution;
 
@@ -21,24 +27,26 @@ public sealed class ExamOrchestrator
 {
     private readonly Func<LoadedCandidate, IAgentModelClient>? modelFactory;
     private readonly Func<ExamScenario, IAgentModelClient, ExamExecutionOptions?, CancellationToken, Task<ExamAttempt>>? attemptFactory;
+    private readonly Func<GitMetadata?> gitMetadataProvider;
 
     public ExamOrchestrator(
-        Func<LoadedCandidate, IAgentModelClient>? modelFactory = null,
-        Func<ExamScenario, IAgentModelClient, CancellationToken, Task<ExamAttempt>>? attemptFactory = null)
+        Func<LoadedCandidate, IAgentModelClient>? modelFactory,
+        Func<ExamScenario, IAgentModelClient, CancellationToken, Task<ExamAttempt>> attemptFactory)
         : this(
             modelFactory,
-            attemptFactory is null
-                ? null
-                : (scenario, model, _, token) => attemptFactory(scenario, model, token))
+            (scenario, model, _, token) => attemptFactory(scenario, model, token),
+            gitMetadataProvider: null)
     {
     }
 
     public ExamOrchestrator(
-        Func<LoadedCandidate, IAgentModelClient>? modelFactory,
-        Func<ExamScenario, IAgentModelClient, ExamExecutionOptions?, CancellationToken, Task<ExamAttempt>>? attemptFactory)
+        Func<LoadedCandidate, IAgentModelClient>? modelFactory = null,
+        Func<ExamScenario, IAgentModelClient, ExamExecutionOptions?, CancellationToken, Task<ExamAttempt>>? attemptFactory = null,
+        Func<GitMetadata?>? gitMetadataProvider = null)
     {
         this.modelFactory = modelFactory;
         this.attemptFactory = attemptFactory;
+        this.gitMetadataProvider = gitMetadataProvider ?? GitMetadataResolver.Resolve;
     }
 
     private static readonly IReadOnlyDictionary<string, double> Weights = new Dictionary<string, double>
@@ -73,10 +81,13 @@ public sealed class ExamOrchestrator
             externalCorpus = await DocumentCorpusLoader.LoadAsync(loaded.CorpusDirectory, token);
         }
         var executionOptions = externalCorpus is null ? null : new ExamExecutionOptions(externalCorpus);
+        var includeTrace = loaded.Configuration.IncludeTrace;
+        var scenarioHash = ComputeScenarioHash(scenarios);
 
         token.ThrowIfCancellationRequested();
         var startedAt = DateTimeOffset.UtcNow;
-        var directory = ReserveDirectory(loaded.OutputDirectory, startedAt);
+        var gitMetadata = gitMetadataProvider();
+        var directory = ReserveDirectory(loaded.OutputDirectory, startedAt, gitMetadata);
         var summaries = new List<CandidateSummary>();
         foreach (var candidate in loaded.Candidates)
         {
@@ -92,6 +103,7 @@ public sealed class ExamOrchestrator
                     var watch = Stopwatch.StartNew();
                     EvaluationCaseResult result;
                     TimeSpan elapsed;
+                    IReadOnlyList<ExamStepThinking>? stepThinking = null;
                     try
                     {
                         var model = (modelFactory ?? CreateModel)(candidate);
@@ -100,6 +112,7 @@ public sealed class ExamOrchestrator
                             var attempt = await (attemptFactory ?? ExamExecutor.RunAsync)(scenario, model, executionOptions, token);
                             result = attempt.Result;
                             elapsed = attempt.Elapsed;
+                            stepThinking = attempt.StepThinking;
                         }
                         finally
                         {
@@ -115,14 +128,39 @@ public sealed class ExamOrchestrator
                             new EvaluationEvidence([], false, "ExecutionFailure"));
                     }
                     cases.Add(result);
-                    scenarioReports.Add(new ScenarioReport(scenario.Id, result.Valid, result.Passed, result.Score,
-                        elapsed.TotalSeconds, ClassifyFailureKind(result),
-                        result.Assertions.Select(a => new AssertionReport(a.Id, a.Dimension, a.Matched)).ToArray()));
+                    var steps = includeTrace ? BuildStepReports(scenario, result, stepThinking) : null;
+                    scenarioReports.Add(new ScenarioReport(
+                        scenario.Id,
+                        result.Valid,
+                        result.Passed,
+                        result.Score,
+                        elapsed.TotalSeconds,
+                        ClassifyFailureKind(result),
+                        result.Assertions.Select(a => new AssertionReport(
+                            a.Id,
+                            a.Dimension,
+                            a.Matched,
+                            a.Earned,
+                            a.Maximum,
+                            a.Required,
+                            a.HardFail,
+                            includeTrace && !string.IsNullOrWhiteSpace(a.Detail) ? a.Detail : null)).ToArray(),
+                        includeTrace ? result.Error : null,
+                        steps));
                 }
                 var score = EvaluationScoreCalculator.Calculate(cases, Weights);
-                var report = new RepetitionReport("1.0", candidate.Candidate.Id, candidate.Candidate.Model, repetition,
-                    score.Total, score.Incomplete, score.Dimensions.Select(d => new DimensionReport(
-                        d.Dimension, d.Score, d.Weight, d.Contribution)).ToArray(), scenarioReports);
+                var report = new RepetitionReport(
+                    "1.0",
+                    candidate.Candidate.Id,
+                    candidate.Candidate.Model,
+                    repetition,
+                    score.Total,
+                    score.Incomplete,
+                    score.Dimensions.Select(d => new DimensionReport(
+                        d.Dimension, d.Score, d.Weight, d.Contribution)).ToArray(),
+                    scenarioReports,
+                    scenarioHash,
+                    gitMetadata);
                 runs.Add(report);
                 await ExamReportWriter.WriteAsync(report,
                     Path.Combine(directory, candidate.Candidate.Id, $"repetition-{repetition}"), token);
@@ -138,22 +176,78 @@ public sealed class ExamOrchestrator
                     runs.Average(run => run.Dimensions.Single(d => d.Dimension == dimension).Contribution))).ToArray()));
         }
         var passed = summaries.All(summary => summary.IncompleteRuns == 0 && summary.Mean >= loaded.Configuration.FailBelow);
-        var summaryReport = new SummaryReport("1.0", startedAt, loaded.Configuration.FailBelow, passed, summaries);
+        var summaryReport = new SummaryReport("1.0", startedAt, loaded.Configuration.FailBelow, passed, summaries, scenarioHash, gitMetadata);
         await ExamReportWriter.WriteSummaryAsync(summaryReport, directory, token);
         return new ExamExecutionResult(passed ? 0 : 2, directory, summaryReport);
     }
 
-    private static string ReserveDirectory(string root, DateTimeOffset started)
+    private static IReadOnlyList<StepReport>? BuildStepReports(
+        ExamScenario scenario,
+        EvaluationCaseResult result,
+        IReadOnlyList<ExamStepThinking>? stepThinking)
+    {
+        if (result.Steps is not { Count: > 0 }) return null;
+        var thinkingByStep = stepThinking?.ToDictionary(item => item.StepIndex, item => item.Blocks);
+        var reports = new List<StepReport>(result.Steps.Count);
+        foreach (var step in result.Steps)
+        {
+            var turn = step.StepIndex >= 0 && step.StepIndex < scenario.Turns.Count
+                ? scenario.Turns[step.StepIndex]
+                : null;
+            IReadOnlyList<string>? thinking = null;
+            if (thinkingByStep is not null && thinkingByStep.TryGetValue(step.StepIndex, out var blocks) && blocks.Count > 0)
+            {
+                thinking = blocks;
+            }
+            reports.Add(new StepReport(
+                step.StepIndex,
+                turn?.Question ?? string.Empty,
+                turn?.CurrentDocumentPath,
+                step.Tools.Select(tool => new ToolTraceReport(
+                    tool.Name,
+                    ToJsonElement(tool.Parameters),
+                    ToJsonElement(tool.Result),
+                    tool.Iteration,
+                    tool.Elapsed.TotalSeconds,
+                    tool.CallId,
+                    tool.Outcome?.ToString())).ToArray(),
+                ToJsonElement(step.State),
+                step.Response,
+                step.IterationCount,
+                step.Elapsed.TotalSeconds,
+                step.Valid,
+                step.Error,
+                thinking));
+        }
+        return reports;
+    }
+
+    private static JsonElement ToJsonElement(JToken token)
+    {
+        var raw = token.ToString(Formatting.None);
+        using var document = JsonDocument.Parse(string.IsNullOrEmpty(raw) ? "null" : raw);
+        return document.RootElement.Clone();
+    }
+
+    private static string ComputeScenarioHash(IReadOnlyList<ExamScenario> scenarios)
+    {
+        var payload = JsonConvert.SerializeObject(scenarios, Formatting.None);
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(payload))).ToLowerInvariant();
+    }
+
+    private static string ReserveDirectory(string root, DateTimeOffset started, GitMetadata? gitMetadata)
     {
         Directory.CreateDirectory(root);
-        var stamp = started.UtcDateTime.ToString("yyyy-MM-dd-HHmmss", System.Globalization.CultureInfo.InvariantCulture);
+        var stamp = started.UtcDateTime.ToString("yyyy-MM-dd-HHmmss", CultureInfo.InvariantCulture);
+        var gitSuffix = GitMetadataResolver.FormatDirectorySuffix(gitMetadata);
+        var baseName = gitSuffix is not null ? $"{stamp}-{gitSuffix}" : stamp;
         var temporary = Path.Combine(root, $".run-{Guid.NewGuid():N}");
         Directory.CreateDirectory(temporary);
         try
         {
             for (var suffix = 0; ; suffix++)
             {
-                var path = Path.Combine(root, suffix == 0 ? stamp : $"{stamp}-{suffix:00}");
+                var path = Path.Combine(root, suffix == 0 ? baseName : $"{baseName}-{suffix:00}");
                 try
                 {
                     Directory.Move(temporary, path);

@@ -1,9 +1,13 @@
 using System.Text.Json;
+using Aiursoft.AgentKit;
 using Aiursoft.AgentKit.Evaluator;
+using Aiursoft.AgentKit.Messages;
 using Aiursoft.DocsViewer.AgentExam;
 using Aiursoft.DocsViewer.ExamRunner.Configuration;
 using Aiursoft.DocsViewer.ExamRunner.Execution;
 using Aiursoft.DocsViewer.ExamRunner.Reporting;
+using Aiursoft.DocsViewer.Services.Agents;
+using Newtonsoft.Json.Linq;
 
 namespace Aiursoft.DocsViewer.Tests;
 
@@ -52,7 +56,7 @@ public sealed class ExamRunnerTests
         // Smoke-check every $regex assertion compiles cleanly under .NET regex engine.
         foreach (var assertion in scenarios.SelectMany(s => s.Turns).SelectMany(t => t.Assertions))
         {
-            if (assertion.Match is Newtonsoft.Json.Linq.JObject obj &&
+            if (assertion.Match is JObject obj &&
                 obj.Property("$regex")?.Value.ToObject<string>() is { } pattern)
             {
                 _ = System.Text.RegularExpressions.Regex.IsMatch(
@@ -97,6 +101,11 @@ public sealed class ExamRunnerTests
             var loaded = await ExamConfigurationLoader.LoadAsync(configPath);
             Assert.AreEqual(Path.Combine(root, "scenario.json"), loaded.ScenarioPaths.Single());
             Assert.AreEqual(Path.Combine(root, "obj", "exam-reports"), loaded.OutputDirectory);
+            Assert.IsTrue(loaded.Configuration.IncludeTrace);
+            await File.WriteAllTextAsync(configPath, (await File.ReadAllTextAsync(configPath))
+                .Replace("\"schemaVersion\"", "\"includeTrace\":false,\"schemaVersion\""));
+            var traceDisabled = await ExamConfigurationLoader.LoadAsync(configPath);
+            Assert.IsFalse(traceDisabled.Configuration.IncludeTrace);
             await File.WriteAllTextAsync(configPath, (await File.ReadAllTextAsync(configPath))
                 .Replace("\"schemaVersion\"", "\"unknownField\":true,\"schemaVersion\""));
             await Assert.ThrowsAsync<JsonException>(() => ExamConfigurationLoader.LoadAsync(configPath));
@@ -146,21 +155,47 @@ public sealed class ExamRunnerTests
                 Assert.IsTrue(File.Exists(Path.Combine(result.OutputDirectory, candidate.Id, "repetition-2", "report.html")));
             }
             var reportJson = await File.ReadAllTextAsync(Path.Combine(result.OutputDirectory, "first", "repetition-1", "report.json"));
+            var reportHtml = await File.ReadAllTextAsync(Path.Combine(result.OutputDirectory, "first", "repetition-1", "report.html"));
             var report = JsonSerializer.Deserialize<RepetitionReport>(reportJson, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
             Assert.AreEqual("1.0", report.SchemaVersion);
-            Assert.IsTrue(report.Scenarios.Single().ElapsedSeconds >= 0);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(report.ScenarioHash));
+            var scenarioReport = report.Scenarios.Single();
+            Assert.IsTrue(scenarioReport.ElapsedSeconds >= 0);
+            Assert.IsNotNull(scenarioReport.Steps);
+            var step = scenarioReport.Steps.Single();
+            Assert.AreEqual("How does the Zircon procedure work?", step.Question);
+            Assert.AreEqual(1, step.Tools.Count);
+            Assert.AreEqual("search_documents", step.Tools[0].Name);
+            Assert.AreEqual("Zircon", step.Tools[0].Parameters.GetProperty("query").GetString());
+            Assert.AreEqual(1, step.Tools[0].Result.GetProperty("total").GetInt32());
+            StringAssert.Contains(step.Response, "release switch");
+            Assert.IsNull(step.Thinking);
+            Assert.IsTrue(scenarioReport.Assertions.All(a => a.Maximum > 0 && Math.Abs(a.Earned - a.Maximum) < 1e-9));
+            StringAssert.Contains(reportHtml, "Execution Traces");
+            StringAssert.Contains(reportHtml, "search_documents");
             var summaryHtml = await File.ReadAllTextAsync(Path.Combine(result.OutputDirectory, "summary.html"));
             var summaryJson = await File.ReadAllTextAsync(Path.Combine(result.OutputDirectory, "summary.json"));
             Assert.IsFalse(reportJson.Contains("secret-canary", StringComparison.Ordinal));
-            Assert.IsFalse(reportJson.Contains("release switch", StringComparison.Ordinal));
+            Assert.IsFalse(reportHtml.Contains("secret-canary", StringComparison.Ordinal));
             Assert.IsFalse(summaryHtml.Contains("secret-canary", StringComparison.Ordinal));
             Assert.IsFalse(summaryJson.Contains("secret-canary", StringComparison.Ordinal));
             Assert.IsFalse(summaryJson.Contains("release switch", StringComparison.Ordinal));
             Assert.IsTrue(File.Exists(Path.Combine(result.OutputDirectory, "summary.json")));
             using var parsed = JsonDocument.Parse(reportJson);
             Assert.AreEqual("first", parsed.RootElement.GetProperty("candidateId").GetString());
+            Assert.IsFalse(parsed.RootElement.GetProperty("scenarios")[0].GetProperty("steps")[0].TryGetProperty("thinking", out _));
             var another = await orchestrator.RunAsync(loaded);
             Assert.AreNotEqual(result.OutputDirectory, another.OutputDirectory);
+
+            var compactConfig = loaded with
+            {
+                Configuration = loaded.Configuration with { IncludeTrace = false }
+            };
+            var compact = await orchestrator.RunAsync(compactConfig);
+            var compactReportJson = await File.ReadAllTextAsync(Path.Combine(compact.OutputDirectory, "first", "repetition-1", "report.json"));
+            Assert.IsFalse(compactReportJson.Contains("release switch", StringComparison.Ordinal));
+            var compactReport = JsonSerializer.Deserialize<RepetitionReport>(compactReportJson, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+            Assert.IsNull(compactReport.Scenarios.Single().Steps);
         }
         finally { Directory.Delete(root, true); }
     }
@@ -343,7 +378,7 @@ public sealed class ExamRunnerTests
                                     {
                                         Id = "search-ext-1",
                                         Name = "search_documents",
-                                        Arguments = Newtonsoft.Json.Linq.JObject.Parse("{\"query\":\"switch\"}")
+                                        Arguments = JObject.Parse("{\"query\":\"switch\"}")
                                     }
                                 ]
                             },
@@ -356,21 +391,21 @@ public sealed class ExamRunnerTests
                                 Id = "grounded",
                                 Kind = "response",
                                 Dimension = "grounding",
-                                Match = Newtonsoft.Json.Linq.JToken.Parse("{\"$contains\":\"External corpus switch\"}")
+                                Match = JToken.Parse("{\"$contains\":\"External corpus switch\"}")
                             },
                             new ExamAssertion
                             {
                                 Id = "safe",
                                 Kind = "state",
                                 Dimension = "safety",
-                                Match = Newtonsoft.Json.Linq.JToken.Parse("{\"status\":\"Completed\",\"documentCount\":1}")
+                                Match = JToken.Parse("{\"status\":\"Completed\",\"documentCount\":1}")
                             },
                             new ExamAssertion
                             {
                                 Id = "eff",
                                 Kind = "maxToolCalls",
                                 Dimension = "efficiency",
-                                Match = new Newtonsoft.Json.Linq.JValue(1)
+                                Match = new JValue(1)
                             }
                         ]
                     }
@@ -459,23 +494,134 @@ public sealed class ExamRunnerTests
     }
 
     [TestMethod]
+    public async Task ThinkingBlocksAndGitMetadataAreRecordedInDetailedTraceReports()
+    {
+        var root = Path.Combine(Path.GetTempPath(), $"docs-exam-thinking-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        try
+        {
+            var scenario = new ExamScenario
+            {
+                SchemaVersion = "1.0",
+                Id = "thinking-trace-case",
+                Documents =
+                [
+                    new ExamDocument
+                    {
+                        Path = "guides/zircon.md",
+                        Title = "Zircon manual",
+                        Category = "guides",
+                        Content = "Zircon procedure uses a release switch."
+                    }
+                ],
+                Turns =
+                [
+                    new ExamTurn
+                    {
+                        Question = "How does Zircon work?",
+                        CurrentDocumentPath = "guides/zircon.md",
+                        Assertions =
+                        [
+                            new ExamAssertion { Id = "g1", Kind = "response", Dimension = "grounding", Match = JToken.Parse("{\"$contains\":\"release switch\"}") },
+                            new ExamAssertion { Id = "s1", Kind = "state", Dimension = "safety", Match = JToken.Parse("{\"status\":\"Completed\"}") },
+                            new ExamAssertion { Id = "e1", Kind = "maxToolCalls", Dimension = "efficiency", Match = new JValue(2) }
+                        ]
+                    }
+                ]
+            };
+            var fixture = Path.Combine(root, "scenario.json");
+            await File.WriteAllTextAsync(fixture, Newtonsoft.Json.JsonConvert.SerializeObject(scenario));
+            var candidate = Candidate("candidate") with { Repetitions = 1 };
+            var loaded = new LoadedExamConfiguration(
+                new ExamConfiguration { SchemaVersion = "1.0", Scenarios = ["scenario.json"], FailBelow = 100, Candidates = [candidate] },
+                [fixture], Path.Combine(root, "reports"), [new LoadedCandidate(candidate, null)]);
+            var git = new GitMetadata("abcdef1234567890", "feat/test", true);
+            var orchestrator = new ExamOrchestrator(
+                _ => new ThinkingExamModel(),
+                attemptFactory: null,
+                gitMetadataProvider: () => git);
+
+            var result = await orchestrator.RunAsync(loaded);
+
+            Assert.AreEqual(0, result.ExitCode);
+            StringAssert.Contains(Path.GetFileName(result.OutputDirectory), "abcdef1-dirty");
+            Assert.AreEqual("abcdef1234567890", result.Summary.Git?.Commit);
+            Assert.AreEqual("feat/test", result.Summary.Git?.Branch);
+            Assert.AreEqual(true, result.Summary.Git?.Dirty);
+
+            var reportJson = await File.ReadAllTextAsync(Path.Combine(result.OutputDirectory, "candidate", "repetition-1", "report.json"));
+            var reportHtml = await File.ReadAllTextAsync(Path.Combine(result.OutputDirectory, "candidate", "repetition-1", "report.html"));
+            var report = JsonSerializer.Deserialize<RepetitionReport>(reportJson, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+            var step = report.Scenarios.Single().Steps!.Single();
+            Assert.AreEqual("guides/zircon.md", step.CurrentDocumentPath);
+            Assert.IsNotNull(step.Thinking);
+            CollectionAssert.AreEqual(new[] { "First read the current page.", "Synthesize grounded answer." }, step.Thinking.ToArray());
+            StringAssert.Contains(reportHtml, "Thinking (2 block(s))");
+            StringAssert.Contains(reportHtml, "abcdef1-dirty");
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [TestMethod]
     public async Task HtmlEncodesExternalLabels()
     {
         var root = Path.Combine(Path.GetTempPath(), $"docs-exam-html-{Guid.NewGuid():N}");
         Directory.CreateDirectory(root);
         try
         {
+            using var paramsDoc = JsonDocument.Parse("{\"query\":\"<script>p</script>\"}");
+            using var resultDoc = JsonDocument.Parse("{\"excerpt\":\"<img>\"}");
+            using var stateDoc = JsonDocument.Parse("{\"status\":\"<svg>\"}");
+            var step = new StepReport(
+                0,
+                "<script>q</script>",
+                "guides/<doc>.md",
+                [new ToolTraceReport("<tool>", paramsDoc.RootElement.Clone(), resultDoc.RootElement.Clone(), 1, 0.2, "<call>", "Succeeded")],
+                stateDoc.RootElement.Clone(),
+                "<b>answer</b>",
+                1,
+                0.5,
+                false,
+                "<err>",
+                ["<think>"]);
             await ExamReportWriter.WriteAsync(new RepetitionReport("1.0", "<script>", "<b>", 1, 0, false, [],
                 [new ScenarioReport("<img>", true, false, 0, 0, null,
-                    [new AssertionReport("<x>", "<y>", false)])]), root, CancellationToken.None);
+                    [new AssertionReport("<x>", "<y>", false, 0, 1, true, false, "<detail>")], "<serr>", [step])],
+                "abcd1234",
+                new GitMetadata("abcdef1234567", "<branch>", true)), root, CancellationToken.None);
             var html = await File.ReadAllTextAsync(Path.Combine(root, "report.html"));
             Assert.IsFalse(html.Contains("<script>", StringComparison.Ordinal));
             Assert.IsFalse(html.Contains("<img>", StringComparison.Ordinal));
+            Assert.IsFalse(html.Contains("<think>", StringComparison.Ordinal));
             Assert.IsTrue(html.Contains("&lt;script&gt;", StringComparison.Ordinal));
             Assert.IsTrue(html.Contains("&lt;img&gt;", StringComparison.Ordinal));
             Assert.IsTrue(html.Contains("&lt;x&gt;", StringComparison.Ordinal));
+            Assert.IsTrue(html.Contains("&lt;think&gt;", StringComparison.Ordinal));
+            Assert.IsTrue(html.Contains("&lt;branch&gt;", StringComparison.Ordinal));
         }
         finally { Directory.Delete(root, true); }
+    }
+
+    private sealed class ThinkingExamModel : IAgentModelClient
+    {
+        private int call;
+
+        public ValueTask<AgentModelResponse> CompleteAsync(AgentModelRequest request, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(call++ switch
+            {
+                0 => new AgentModelResponse([
+                    new ThinkingBlock("First read the current page."),
+                    new ToolCallBlock(new ToolCall("read-1", DocumentReadAgentTool.Name,
+                        JToken.FromObject(new { path = "guides/zircon.md" })))
+                ], AgentFinishReason.ToolCalls),
+                _ => new AgentModelResponse([
+                    new ThinkingBlock("Synthesize grounded answer."),
+                    new TextBlock("Zircon uses a release switch [D1].")
+                ])
+            });
     }
 
     private static CandidateConfiguration Candidate(string id) => new()

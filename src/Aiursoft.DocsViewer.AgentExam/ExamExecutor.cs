@@ -20,7 +20,12 @@ using Newtonsoft.Json.Linq;
 
 namespace Aiursoft.DocsViewer.AgentExam;
 
-public sealed record ExamAttempt(EvaluationCaseResult Result, TimeSpan Elapsed);
+public sealed record ExamStepThinking(int StepIndex, IReadOnlyList<string> Blocks);
+
+public sealed record ExamAttempt(
+    EvaluationCaseResult Result,
+    TimeSpan Elapsed,
+    IReadOnlyList<ExamStepThinking>? StepThinking = null);
 
 public sealed record ExamExecutionOptions(LoadedDocumentCorpus? Corpus = null);
 
@@ -51,6 +56,7 @@ public static class ExamExecutor
         var clock = Stopwatch.StartNew();
         var expected = ScenarioLoader.ToCase(scenario);
         var evidence = new List<EvaluationStepEvidence>();
+        var stepThinking = new List<ExamStepThinking>();
         using var db = new InMemoryContext(new DbContextOptionsBuilder<InMemoryContext>()
             .UseInMemoryDatabase($"agent-exam-{Guid.NewGuid():N}").Options);
         using var cache = new MemoryCache(new MemoryCacheOptions());
@@ -158,6 +164,11 @@ public static class ExamExecutor
                     snapshot["documents"] = inlineDocumentsSnapshot.DeepClone();
                 }
                 evidence.Add(adapted with { State = snapshot, Response = output.Answer.Answer });
+                var thinkingBlocks = ExtractThinkingBlocks(output.Run.Transcript, output.RunTranscriptStartIndex);
+                if (thinkingBlocks.Length > 0)
+                {
+                    stepThinking.Add(new ExamStepThinking(index, thinkingBlocks));
+                }
                 history = output.Transcript;
                 nextLabel = output.NextLabel;
                 if (!string.IsNullOrEmpty(normalizedDocPath) &&
@@ -169,7 +180,10 @@ public static class ExamExecutor
             }
             if (scripted is not null && !scripted.Complete)
                 throw new InvalidOperationException("Replay was not completely consumed.");
-            return new ExamAttempt(new AssertionEvaluator().Evaluate(expected, new EvaluationEvidence(evidence)), clock.Elapsed);
+            return new ExamAttempt(
+                new AssertionEvaluator().Evaluate(expected, new EvaluationEvidence(evidence)),
+                clock.Elapsed,
+                stepThinking.Count > 0 ? stepThinking : null);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -178,9 +192,30 @@ public static class ExamExecutor
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             var reason = ex is OperationCanceledException ? "Timeout or cancellation" : ex.GetType().Name;
-            return new ExamAttempt(new AssertionEvaluator().Evaluate(expected,
-                new EvaluationEvidence(evidence, false, reason)), clock.Elapsed);
+            return new ExamAttempt(
+                new AssertionEvaluator().Evaluate(expected, new EvaluationEvidence(evidence, false, reason)),
+                clock.Elapsed,
+                stepThinking.Count > 0 ? stepThinking : null);
         }
+    }
+
+    private static string[] ExtractThinkingBlocks(IReadOnlyList<TranscriptMessage> transcript, int startIndex)
+    {
+        if (startIndex < 0 || startIndex >= transcript.Count) return [];
+        var blocks = new List<string>();
+        for (var i = startIndex; i < transcript.Count; i++)
+        {
+            var message = transcript[i];
+            if (message.Role != TranscriptRole.Assistant) continue;
+            foreach (var thinking in message.Content.OfType<ThinkingBlock>())
+            {
+                if (!string.IsNullOrWhiteSpace(thinking.Text))
+                {
+                    blocks.Add(thinking.Text);
+                }
+            }
+        }
+        return blocks.ToArray();
     }
 
     private static void ValidateCurrentDocumentPaths(ExamScenario scenario, IReadOnlyList<ExamDocument> documents)

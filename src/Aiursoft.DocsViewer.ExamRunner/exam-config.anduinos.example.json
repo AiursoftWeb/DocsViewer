@@ -3,6 +3,7 @@
   "scenarios": ["Scenarios/anduinos-docs-live-v1.json"],
   "corpusDirectoryEnvironmentVariable": "ANDUINOS_DOCS_DIR",
   "outputDirectory": "obj/exam-reports",
+  "includeTrace": true,
   "failBelow": 80,
   "candidates": [
     {

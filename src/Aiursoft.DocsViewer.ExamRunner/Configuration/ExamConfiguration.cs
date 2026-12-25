@@ -7,6 +7,7 @@ public sealed record ExamConfiguration
     public string OutputDirectory { get; init; } = "obj/exam-reports";
     public string? CorpusDirectory { get; init; }
     public string? CorpusDirectoryEnvironmentVariable { get; init; }
+    public bool IncludeTrace { get; init; } = true;
     public double FailBelow { get; init; } = 70;
     public required CandidateConfiguration[] Candidates { get; init; }
 }
