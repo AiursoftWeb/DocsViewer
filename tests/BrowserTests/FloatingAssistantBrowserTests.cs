@@ -418,12 +418,185 @@ public class FloatingAssistantBrowserTests : BrowserTestBase
         }
     }
 
+    [TestMethod]
+    public async Task FloatingAssistantDarkModeGroupedCitationsOpenTimelineAndTightMobileRenderCleanly()
+    {
+        var docKey = $"DarkGuard{Guid.NewGuid():N}";
+        var callCounter = 0;
+        var pageErrors = new List<string>();
+        Page.PageError += (_, error) => pageErrors.Add(error);
+        var screenshotDir = Environment.GetEnvironmentVariable("CAPTURE_ASSISTANT_SCREENSHOTS_DIR");
+        if (!string.IsNullOrWhiteSpace(screenshotDir))
+        {
+            Directory.CreateDirectory(screenshotDir);
+        }
+
+        async Task MaybeScreenshotAsync(string fileName)
+        {
+            if (!string.IsNullOrWhiteSpace(screenshotDir))
+            {
+                await Page.ScreenshotAsync(new PageScreenshotOptions
+                {
+                    Path = Path.Combine(screenshotDir, fileName)
+                });
+            }
+        }
+
+        var providerBuilder = WebApplication.CreateSlimBuilder();
+        providerBuilder.WebHost.UseUrls("http://127.0.0.1:0");
+        await using var provider = providerBuilder.Build();
+        provider.MapPost("/v1/chat/completions", async ctx =>
+        {
+            var step = Interlocked.Increment(ref callCounter);
+            ctx.Response.ContentType = "text/event-stream; charset=utf-8";
+            if (step == 1)
+            {
+                var argsJson = JsonSerializer.Serialize(new { query = $"{docKey} stability" });
+                var escapedArgs = JsonSerializer.Serialize(argsJson);
+                await ctx.Response.WriteAsync(
+                    $"data: {{\"choices\":[{{\"delta\":{{\"tool_calls\":[{{\"index\":0,\"id\":\"dark-rag-1\",\"type\":\"function\",\"function\":{{\"name\":\"search_documents\",\"arguments\":{escapedArgs}}}}}]}},\"finish_reason\":null}}]}}\n\n");
+                await ctx.Response.WriteAsync(
+                    "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"tool_calls\"}]}\n\n");
+                await ctx.Response.WriteAsync("data: [DONE]\n\n");
+                await ctx.Response.Body.FlushAsync();
+                return;
+            }
+
+            // Stream a realistic answer combining grouped citations [D1, D2], an ordinary Markdown link [Debian](...),
+            // and ordinary brackets [Desktop] — verifying !274 does NOT wipe out the final answer.
+            await ctx.Response.WriteAsync(
+                "data: {\"choices\":[{\"delta\":{\"role\":\"assistant\",\"content\":\"Built on [Debian](https://www.debian.org) [Desktop] with verified stability \"},\"finish_reason\":null}]}\n\n");
+            await ctx.Response.WriteAsync(
+                "data: {\"choices\":[{\"delta\":{\"content\":\"across releases [D1, D2].\"},\"finish_reason\":null}]}\n\n");
+            await ctx.Response.WriteAsync(
+                "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}\n\n");
+            await ctx.Response.WriteAsync("data: [DONE]\n\n");
+            await ctx.Response.Body.FlushAsync();
+        });
+        await provider.StartAsync();
+
+        try
+        {
+            using (var scope = Server!.Services.CreateScope())
+            {
+                var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentInstance, $"{provider.Urls.Single()}/v1/chat/completions");
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentModel, "dark-browser-model");
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentApiToken, string.Empty);
+                await settings.UpdateSettingAsync(SettingsMap.EnableEmbeddingBasedSearch, "False");
+                await settings.UpdateSettingAsync(SettingsMap.RequireLoginToRead, "False");
+                await settings.UpdateSettingAsync(SettingsMap.AllowAnonymousAgent, "True");
+
+                var db = scope.ServiceProvider.GetRequiredService<DocsViewerDbContext>();
+                db.Documents.AddRange(
+                    new Document
+                    {
+                        FilePath = $"guides/{docKey}-stability.md",
+                        Title = $"{docKey} Stability Architecture",
+                        Content = $"# {docKey} Stability Architecture\n\n{docKey} stability relies on Debian LTS packages.",
+                        Category = "guides",
+                        SourceCulture = "en-US",
+                        FileLastModified = DateTime.UtcNow
+                    },
+                    new Document
+                    {
+                        FilePath = $"guides/{docKey}-updates.md",
+                        Title = $"{docKey} Update Policy",
+                        Content = $"# {docKey} Update Policy\n\n{docKey} stability is preserved via unattended security updates.",
+                        Category = "guides",
+                        SourceCulture = "en-US",
+                        FileLastModified = DateTime.UtcNow
+                    });
+                await db.SaveChangesAsync();
+            }
+
+            await Page.SetViewportSizeAsync(1280, 820);
+            await Page.GotoAsync($"/guides/{docKey}-stability.html");
+            // Activate real server-persisted dark theme cookie & reload
+            var darkRes = await Page.EvaluateAsync<int>(
+                "async () => (await fetch('/api/switch-theme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: 'dark' }) })).status");
+            Assert.AreEqual(200, darkRes);
+            await Page.ReloadAsync();
+            await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-bs-theme", "dark");
+
+            await Page.Locator("#doc-assistant-toggle").ClickAsync();
+            await Page.Locator("#doc-assistant-input").FillAsync($"Is {docKey} stability reliable?");
+            await Page.Locator("#doc-assistant-send").ClickAsync();
+
+            var assistantMsg = Page.Locator(".doc-msg-assistant");
+            await Expect(assistantMsg).ToBeVisibleAsync(new() { Timeout = 10_000 });
+            await Expect(Page.Locator(".doc-msg-streaming")).ToHaveCountAsync(0, new() { Timeout = 10_000 });
+
+            // Final answer must NOT be wiped out; grouped [D1, D2] must normalize into 2 clickable badges,
+            // [Debian](...) remains a real external link, and [Desktop] stays intact.
+            await Expect(assistantMsg).Not.ToContainTextAsync("Hi, I am a document assistant");
+            await Expect(assistantMsg).ToContainTextAsync("[Desktop]");
+            await Expect(assistantMsg.Locator("a[href='https://www.debian.org/']")).ToHaveTextAsync("Debian");
+            await Expect(assistantMsg.Locator(".doc-inline-citation")).ToHaveCountAsync(2);
+            await Expect(assistantMsg.Locator(".doc-inline-citation").Nth(0)).ToHaveTextAsync("D1");
+            await Expect(assistantMsg.Locator(".doc-inline-citation").Nth(1)).ToHaveTextAsync("D2");
+
+            // Expand panel on desktop, open the research timeline, click copy button, and hover [D1] in dark mode
+            var expandBtn = Page.Locator("#doc-assistant-expand");
+            await expandBtn.ClickAsync();
+            await Page.WaitForFunctionAsync("() => document.getElementById('doc-assistant-panel').getBoundingClientRect().width >= 660");
+            await assistantMsg.Locator(".doc-trail-summary").ClickAsync();
+            await Expect(assistantMsg.Locator(".doc-trail-details")).ToHaveAttributeAsync("open", "");
+            await Expect(assistantMsg.Locator(".doc-trail-details .doc-timeline-step.is-done").First).ToBeVisibleAsync();
+
+            await assistantMsg.Locator(".doc-msg-copy-btn").ClickAsync();
+            await Expect(assistantMsg.Locator(".doc-msg-copy-btn")).ToHaveClassAsync(new Regex("\\bis-copied\\b"));
+            await assistantMsg.Locator(".doc-inline-citation").First.HoverAsync();
+            var citationPopover = Page.Locator(".doc-citation-popover");
+            await Expect(citationPopover).ToBeVisibleAsync();
+            var popBox = await citationPopover.BoundingBoxAsync();
+            Assert.IsNotNull(popBox);
+            Assert.IsTrue(popBox.X >= 0 && popBox.X + popBox.Width <= 1280,
+                $"Citation popover overflowed desktop viewport: x={popBox.X}, width={popBox.Width}");
+
+            await AssertAllAssistantSvgsBoundedAndNoOverflowAsync("dark-desktop-expanded-open-timeline");
+            await MaybeScreenshotAsync("dark-01-desktop-expanded-open-timeline.png");
+
+            // Navigate to Document B and verify isExpanded persists across page navigation automatically
+            await Page.GotoAsync($"/guides/{docKey}-updates.html");
+            await Expect(Page.Locator("html")).ToHaveAttributeAsync("data-bs-theme", "dark");
+            await Expect(Page.Locator("#doc-assistant-widget")).ToHaveClassAsync(new Regex("\\bis-expanded\\b"));
+            await Page.WaitForFunctionAsync("() => document.getElementById('doc-assistant-panel').getBoundingClientRect().width >= 660");
+            await Expect(Page.Locator(".doc-msg-assistant .doc-inline-citation")).ToHaveCountAsync(2, new() { Timeout = 10_000 });
+            await MaybeScreenshotAsync("dark-02-desktop-expanded-persisted.png");
+
+            // Tight Android mobile viewport (360x800) in dark mode with OPEN research timeline
+            await Page.SetViewportSizeAsync(360, 800);
+            await Expect(Page.Locator("#doc-assistant-expand")).ToBeHiddenAsync();
+            await Page.WaitForFunctionAsync("() => document.getElementById('doc-assistant-panel').getBoundingClientRect().width <= 360");
+            await Page.Locator(".doc-msg-assistant .doc-trail-summary").ClickAsync();
+            await Expect(Page.Locator(".doc-msg-assistant .doc-trail-details")).ToHaveAttributeAsync("open", "");
+            await AssertAllAssistantSvgsBoundedAndNoOverflowAsync("dark-mobile-360-open-timeline");
+            await MaybeScreenshotAsync("dark-03-mobile-360-open-timeline.png");
+
+            Assert.AreEqual(0, pageErrors.Count, $"Unexpected browser page errors: {string.Join(" | ", pageErrors)}");
+        }
+        finally
+        {
+            using (var scope = Server!.Services.CreateScope())
+            {
+                var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentInstance, string.Empty);
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentModel, string.Empty);
+                await settings.UpdateSettingAsync(SettingsMap.RequireLoginToRead, "False");
+                await settings.UpdateSettingAsync(SettingsMap.AllowAnonymousAgent, "True");
+            }
+            await provider.StopAsync();
+        }
+    }
+
     private async Task AssertAllAssistantSvgsBoundedAndNoOverflowAsync(string stageLabel)
     {
         var violations = await Page.EvaluateAsync<string[]>(@"() => {
             const problems = [];
             const widget = document.getElementById('doc-assistant-widget');
             const panel = document.getElementById('doc-assistant-panel');
+            const viewport = document.getElementById('doc-assistant-viewport');
             if (!widget || !panel) {
                 return ['Missing #doc-assistant-widget or #doc-assistant-panel'];
             }
@@ -432,6 +605,16 @@ public class FloatingAssistantBrowserTests : BrowserTestBase
             }
             if (panel.scrollWidth > panel.clientWidth + 1) {
                 problems.push(`Panel horizontal overflow: scrollWidth=${panel.scrollWidth} > clientWidth=${panel.clientWidth}`);
+            }
+            if (viewport && viewport.scrollWidth > viewport.clientWidth + 1) {
+                problems.push(`Viewport horizontal overflow: scrollWidth=${viewport.scrollWidth} > clientWidth=${viewport.clientWidth}`);
+            }
+            const panelRect = panel.getBoundingClientRect();
+            for (const bubble of panel.querySelectorAll('.doc-msg-bubble')) {
+                const bRect = bubble.getBoundingClientRect();
+                if (bRect.width > 0 && (bRect.left < panelRect.left - 1 || bRect.right > panelRect.right + 1)) {
+                    problems.push(`Bubble clipped outside panel: bubble=[${Math.round(bRect.left)}..${Math.round(bRect.right)}] vs panel=[${Math.round(panelRect.left)}..${Math.round(panelRect.right)}]`);
+                }
             }
             for (const svg of widget.querySelectorAll('svg')) {
                 const style = window.getComputedStyle(svg);
