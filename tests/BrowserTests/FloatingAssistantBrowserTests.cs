@@ -260,4 +260,117 @@ public class FloatingAssistantBrowserTests : BrowserTestBase
             await provider.StopAsync();
         }
     }
+
+    [TestMethod]
+    public async Task FloatingAssistantStreamsTokensProgressivelyAndCleanlyFinalizes()
+    {
+        var docKey = $"LiveSse{Guid.NewGuid():N}";
+        var firstChunkSent = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseRest = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var callCounter = 0;
+        var pageErrors = new List<string>();
+        Page.PageError += (_, error) => pageErrors.Add(error);
+
+        var providerBuilder = WebApplication.CreateSlimBuilder();
+        providerBuilder.WebHost.UseUrls("http://127.0.0.1:0");
+        await using var provider = providerBuilder.Build();
+        provider.MapPost("/v1/chat/completions", async ctx =>
+        {
+            var step = Interlocked.Increment(ref callCounter);
+            ctx.Response.ContentType = "text/event-stream; charset=utf-8";
+            if (step == 1)
+            {
+                var argsJson = JsonSerializer.Serialize(new { query = $"{docKey} UEFI" });
+                var escapedArgs = JsonSerializer.Serialize(argsJson);
+                await ctx.Response.WriteAsync(
+                    $"data: {{\"choices\":[{{\"delta\":{{\"tool_calls\":[{{\"index\":0,\"id\":\"sse-browser-1\",\"type\":\"function\",\"function\":{{\"name\":\"search_documents\",\"arguments\":{escapedArgs}}}}}]}},\"finish_reason\":null}}]}}\n\n");
+                await ctx.Response.WriteAsync(
+                    "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"tool_calls\"}]}\n\n");
+                await ctx.Response.WriteAsync("data: [DONE]\n\n");
+                await ctx.Response.Body.FlushAsync();
+                return;
+            }
+
+            await ctx.Response.WriteAsync(
+                "data: {\"choices\":[{\"delta\":{\"role\":\"assistant\",\"content\":\"Enable **UEFI \"},\"finish_reason\":null}]}\n\n");
+            await ctx.Response.Body.FlushAsync();
+            firstChunkSent.TrySetResult();
+
+            await releaseRest.Task.WaitAsync(TimeSpan.FromSeconds(15));
+            await ctx.Response.WriteAsync(
+                "data: {\"choices\":[{\"delta\":{\"content\":\"boot** [D1].\"},\"finish_reason\":null}]}\n\n");
+            await ctx.Response.WriteAsync(
+                "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}\n\n");
+            await ctx.Response.WriteAsync("data: [DONE]\n\n");
+            await ctx.Response.Body.FlushAsync();
+        });
+        await provider.StartAsync();
+
+        try
+        {
+            using (var scope = Server!.Services.CreateScope())
+            {
+                var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentInstance, $"{provider.Urls.Single()}/v1/chat/completions");
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentModel, "sse-browser-model");
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentApiToken, string.Empty);
+                await settings.UpdateSettingAsync(SettingsMap.EnableEmbeddingBasedSearch, "False");
+                await settings.UpdateSettingAsync(SettingsMap.RequireLoginToRead, "False");
+                await settings.UpdateSettingAsync(SettingsMap.AllowAnonymousAgent, "True");
+
+                var db = scope.ServiceProvider.GetRequiredService<DocsViewerDbContext>();
+                db.Documents.Add(new Document
+                {
+                    FilePath = $"guides/{docKey}-stream.md",
+                    Title = $"{docKey} Stream Guide",
+                    Content = $"# {docKey} Stream Guide\n\nEnable UEFI boot before installing.",
+                    Category = "guides",
+                    SourceCulture = "en-US",
+                    FileLastModified = DateTime.UtcNow
+                });
+                await db.SaveChangesAsync();
+            }
+
+            await Page.SetViewportSizeAsync(1280, 820);
+            await Page.GotoAsync($"/guides/{docKey}-stream.html");
+            await Page.Locator("#doc-assistant-toggle").ClickAsync();
+            await Page.Locator("#doc-assistant-input").FillAsync($"How do I enable {docKey} UEFI?");
+            await Page.Locator("#doc-assistant-send").ClickAsync();
+
+            await firstChunkSent.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+            // Mid-stream: progressive streaming bubble MUST be visible with proper styled bubble + partial text.
+            var streamingBubble = Page.Locator(".doc-msg-streaming .doc-msg-bubble .doc-assistant-markdown");
+            await Expect(streamingBubble).ToBeVisibleAsync(new() { Timeout = 10_000 });
+            await Expect(streamingBubble).ToContainTextAsync("Enable");
+            await Expect(streamingBubble).ToContainTextAsync("UEFI");
+
+            // Release remaining chunks and verify clean replacement with zero duplicate bubbles.
+            releaseRest.TrySetResult();
+            await Expect(Page.Locator(".doc-msg-streaming")).ToHaveCountAsync(0, new() { Timeout = 10_000 });
+            var assistantMessages = Page.Locator(".doc-msg-assistant");
+            await Expect(assistantMessages).ToHaveCountAsync(1);
+            await Expect(assistantMessages.First.Locator("strong")).ToHaveTextAsync("UEFI boot");
+            await Expect(assistantMessages.First.Locator(".doc-inline-citation")).ToHaveTextAsync("D1");
+
+            // Also verify standalone /Agent reset button throws zero JS errors.
+            await Page.GotoAsync("/Agent");
+            await Page.Locator("#agent-new").ClickAsync();
+
+            Assert.AreEqual(0, pageErrors.Count, $"Unexpected browser page errors: {string.Join(" | ", pageErrors)}");
+        }
+        finally
+        {
+            releaseRest.TrySetResult();
+            using (var scope = Server!.Services.CreateScope())
+            {
+                var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentInstance, string.Empty);
+                await settings.UpdateSettingAsync(SettingsMap.OpenAiAgentModel, string.Empty);
+                await settings.UpdateSettingAsync(SettingsMap.RequireLoginToRead, "False");
+                await settings.UpdateSettingAsync(SettingsMap.AllowAnonymousAgent, "True");
+            }
+            await provider.StopAsync();
+        }
+    }
 }
