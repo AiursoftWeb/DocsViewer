@@ -173,14 +173,22 @@ public static partial class SeoMetadataExtractor
             return null;
         }
 
-        var safeUrl = SettingsMap.TryNormalizeSafeUrl(configuredValue);
+        var trimmed = configuredValue.Trim();
+        var safeUrl = SettingsMap.TryNormalizeSafeUrl(trimmed);
         if (!string.IsNullOrWhiteSpace(safeUrl))
         {
-            return safeUrl;
+            return IsRasterImageUrl(safeUrl) ? safeUrl : null;
         }
 
-        var resolved = resolveStoragePath(configuredValue.Trim());
-        return string.IsNullOrWhiteSpace(resolved) ? null : resolved;
+        if (trimmed.StartsWith("//", StringComparison.Ordinal) ||
+            trimmed.Contains(':', StringComparison.Ordinal) ||
+            !IsRasterImageUrl(trimmed))
+        {
+            return null;
+        }
+
+        var resolved = resolveStoragePath(trimmed);
+        return string.IsNullOrWhiteSpace(resolved) || !IsRasterImageUrl(resolved) ? null : resolved;
     }
 
     public static SocialMetaViewModel BuildSocialMeta(

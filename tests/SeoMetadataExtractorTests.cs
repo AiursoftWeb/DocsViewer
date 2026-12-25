@@ -214,6 +214,26 @@ public class SeoMetadataExtractorTests
         Assert.IsNull(
             SeoMetadataExtractor.ResolveConfiguredImageUrl(
                 "//evil.example/card.png",
-                _ => string.Empty));
+                _ => throw new AssertFailedException("Should reject protocol-relative URLs without invoking storage resolver.")));
+        Assert.IsNull(
+            SeoMetadataExtractor.ResolveConfiguredImageUrl(
+                "javascript:alert(1)",
+                _ => throw new AssertFailedException("Should reject non-http schemes without invoking storage resolver.")));
+        Assert.IsNull(
+            SeoMetadataExtractor.ResolveConfiguredImageUrl(
+                "data:image/png;base64,AAAA",
+                _ => throw new AssertFailedException("Should reject data URIs without invoking storage resolver.")));
+        Assert.IsNull(
+            SeoMetadataExtractor.ResolveConfiguredImageUrl(
+                "ftp://evil.example/card.png",
+                _ => throw new AssertFailedException("Should reject ftp URLs without invoking storage resolver.")));
+        Assert.IsNull(
+            SeoMetadataExtractor.ResolveConfiguredImageUrl(
+                "https://evil.example/logo.svg",
+                _ => throw new AssertFailedException("Should reject SVG URLs without invoking storage resolver.")));
+        Assert.IsNull(
+            SeoMetadataExtractor.ResolveConfiguredImageUrl(
+                "social-image/logo.svg",
+                _ => throw new AssertFailedException("Should reject SVG storage paths without invoking storage resolver.")));
     }
 }
