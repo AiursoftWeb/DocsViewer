@@ -18,8 +18,8 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-  <data name="Documents similar to &quot;{0}&quot;" xml:space="preserve">
-    <value>Documentos semelhantes a "{0}"</value>
+      <data name="Documents similar to &quot;{0}&quot;" xml:space="preserve">
+    <value>Documentos semelhantes a &quot;{0}&quot;</value>
   </data>
   <data name="Home" xml:space="preserve">
     <value>Início</value>
@@ -30,4 +30,5 @@
   <data name="Similar Documents" xml:space="preserve">
     <value>Documentos semelhantes</value>
   </data>
+
 </root>

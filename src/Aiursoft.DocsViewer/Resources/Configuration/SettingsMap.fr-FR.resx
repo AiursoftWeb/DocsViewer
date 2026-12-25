@@ -63,6 +63,12 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Codes de langue BCP-47 séparés par des virgules pour traduire les documents, par ex. en-US, ja-JP, ko-KR, fr-FR, zh-CN. Laissez vide ou définissez sur une seule langue pour désactiver la traduction IA.</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>Image sociale par défaut</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>Image d&apos;aperçu par défaut utilisée pour les cartes OpenGraph et Twitter lorsqu&apos;une page ne contient aucune image intégrée. Taille recommandée : 1200x630 PNG ou JPG.</value>
+  </data>
   <data name="Docs Repository Access Token" xml:space="preserve">
     <value>Jeton d&apos;accès du dépôt de documentation</value>
   </data>
@@ -107,6 +113,9 @@
   </data>
   <data name="Localization Model" xml:space="preserve">
     <value>Modèle de localisation</value>
+  </data>
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Interrupteur principal pour la recherche sémantique (vectorielle). Lorsqu&apos;elle est activée et que le modèle d&apos;embedding est configuré, les résultats de recherche affichent un badge vert « Recherche basée sur l&apos;IA (Base de données vectorielle) » et utilisent le classement par similarité cosinus. Lorsqu&apos;elle est désactivée ou non configurée, la recherche revient silencieusement à la correspondance par mots-clés. Nécessite le point de terminaison d&apos;embedding et le modèle d&apos;embedding.</value>
   </data>
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green \&quot;Search based on AI (Vector Database)\&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>Interrupteur principal pour la recherche sémantique (basée sur des vecteurs). Lorsqu&apos;il est activé et que le modèle d&apos;insertion est configuré, les résultats de la recherche affichent un badge vert « Recherche basée sur l&apos;IA (Base de données vectorielle) » et utilisent le classement par similarité cosinus. S&apos;il est désactivé ou non configuré, la recherche revient silencieusement à la correspondance de mots-clés. Nécessite le Point de terminaison d&apos;insertion et le Modèle d&apos;insertion.</value>
@@ -214,13 +223,4 @@
     <value>Lorsqu&apos;elle est activée, les visiteurs doivent se connecter avant de lire des documents, d&apos;effectuer des recherches, de consulter des images de documents ou de parcourir l&apos;arborescence de la documentation.</value>
   </data>
 
-  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
-    <value>Interrupteur principal pour la recherche sémantique (vectorielle). Lorsqu'elle est activée et que le modèle d'embedding est configuré, les résultats de recherche affichent un badge vert « Recherche basée sur l'IA (Base de données vectorielle) » et utilisent le classement par similarité cosinus. Lorsqu'elle est désactivée ou non configurée, la recherche revient silencieusement à la correspondance par mots-clés. Nécessite le point de terminaison d'embedding et le modèle d'embedding.</value>
-  </data>
-  <data name="Default Social Image" xml:space="preserve">
-    <value>Image sociale par défaut</value>
-  </data>
-  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
-    <value>Image d&apos;aperçu par défaut utilisée pour les cartes OpenGraph et Twitter lorsqu&apos;une page ne contient aucune image intégrée. Taille recommandée : 1200x630 PNG ou JPG.</value>
-  </data>
 </root>

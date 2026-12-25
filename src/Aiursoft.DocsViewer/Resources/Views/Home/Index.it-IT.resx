@@ -696,6 +696,9 @@
   <data name="Supports both environment variables and database-backed settings, with automatic priority given to environment variables for seamless overrides." xml:space="preserve">
     <value>Supporta sia le variabili di ambiente che le impostazioni basate sul database, con priorità automatica alle variabili di ambiente per sovrascritture seamless.</value>
   </data>
+  <data name="Sync your Git repository containing markdown files to get started." xml:space="preserve">
+    <value>Sincronizza il tuo repository Git contenente file Markdown per iniziare.</value>
+  </data>
   <data name="Task Runner" xml:space="preserve">
     <value>Runner di attività</value>
   </data>
@@ -762,6 +765,9 @@
   <data name="Welcome" xml:space="preserve">
     <value>Benvenuto</value>
   </data>
+  <data name="Welcome to DocsViewer" xml:space="preserve">
+    <value>Benvenuto in DocsViewer</value>
+  </data>
   <data name="What do I need to get started?" xml:space="preserve">
     <value>Di cosa ho bisogno per iniziare?</value>
   </data>
@@ -814,10 +820,4 @@
     <value>API java.time disponibile</value>
   </data>
 
-  <data name="Welcome to DocsViewer" xml:space="preserve">
-    <value>Benvenuto in DocsViewer</value>
-  </data>
-  <data name="Sync your Git repository containing markdown files to get started." xml:space="preserve">
-    <value>Sincronizza il tuo repository Git contenente file Markdown per iniziare.</value>
-  </data>
 </root>

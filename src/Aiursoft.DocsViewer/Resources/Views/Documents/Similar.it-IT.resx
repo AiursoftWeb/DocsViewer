@@ -18,16 +18,17 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-  <data name="Documents similar to &quot;{0}&quot;" xml:space="preserve">
-    <value>Documenti simili a "{0}"</value>
+      <data name="Documents similar to &quot;{0}&quot;" xml:space="preserve">
+    <value>Documenti simili a &quot;{0}&quot;</value>
   </data>
   <data name="Home" xml:space="preserve">
     <value>Home</value>
   </data>
   <data name="No similar documents found. Check back after more documents are indexed." xml:space="preserve">
-    <value>Nessun documento simile trovato. Riprova dopo l'indicizzazione di altri documenti.</value>
+    <value>Nessun documento simile trovato. Riprova dopo l&apos;indicizzazione di altri documenti.</value>
   </data>
   <data name="Similar Documents" xml:space="preserve">
     <value>Documenti simili</value>
   </data>
+
 </root>

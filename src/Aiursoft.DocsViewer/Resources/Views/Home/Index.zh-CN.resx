@@ -699,6 +699,9 @@
   <data name="Supports both environment variables and database-backed settings, with automatic priority given to environment variables for seamless overrides." xml:space="preserve">
     <value>支持环境变量与数据库配置双重驱动，环境变量自动拥有更高优先级，实现无缝覆盖。</value>
   </data>
+  <data name="Sync your Git repository containing markdown files to get started." xml:space="preserve">
+    <value>同步包含 Markdown 文件的 Git 仓库以开始使用。</value>
+  </data>
   <data name="Task Runner" xml:space="preserve">
     <value>任务运行器</value>
   </data>
@@ -765,6 +768,9 @@
   <data name="Welcome" xml:space="preserve">
     <value>欢迎</value>
   </data>
+  <data name="Welcome to DocsViewer" xml:space="preserve">
+    <value>欢迎使用 DocsViewer</value>
+  </data>
   <data name="What do I need to get started?" xml:space="preserve">
     <value>我需要准备什么才能开始？</value>
   </data>
@@ -817,10 +823,4 @@
     <value>提供 java.time API</value>
   </data>
 
-  <data name="Welcome to DocsViewer" xml:space="preserve">
-    <value>欢迎使用 DocsViewer</value>
-  </data>
-  <data name="Sync your Git repository containing markdown files to get started." xml:space="preserve">
-    <value>同步包含 Markdown 文件的 Git 仓库以开始使用。</value>
-  </data>
 </root>

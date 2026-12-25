@@ -63,6 +63,12 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Kode bahasa BCP-47 yang dipisahkan koma untuk menerjemah dokumen, misal. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Kosongkan atau atur ke satu bahasa tunggal untuk menonaktifkan terjemahan AI.</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>Gambar Sosial Default</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>Gambar pratinjau default yang digunakan untuk kartu OpenGraph dan Twitter saat halaman tidak memiliki gambar tersemat. Ukuran yang disarankan: 1200x630 PNG atau JPG.</value>
+  </data>
   <data name="Docs Repository Access Token" xml:space="preserve">
     <value>Token Akses Repositori Dokumen</value>
   </data>
@@ -107,6 +113,9 @@
   </data>
   <data name="Localization Model" xml:space="preserve">
     <value>Model Lokalisasi</value>
+  </data>
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Sakelar utama untuk pencarian semantik (berbasis vektor). Saat diaktifkan dan model embedding dikonfigurasi, hasil pencarian menampilkan lencana hijau &quot;Pencarian berbasis AI (Basis Data Vektor)&quot; dan menggunakan peringkat kemiripan kosinus. Saat dinonaktifkan atau belum dikonfigurasi, pencarian otomatis kembali ke pencocokan kata kunci. Memerlukan Embedding Endpoint dan Embedding Model.</value>
   </data>
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green \&quot;Search based on AI (Vector Database)\&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>Saklar utama untuk pencarian semantik (berbasis vektor). Saat diaktifkan dan model embedding telah dikonfigurasi, hasil pencarian menampilkan lencana hijau &quot;Pencarian berbasis AI (Database Vektor)&quot; dan menggunakan peringkat kesamaan kosinus. Saat dinonaktifkan atau belum dikonfigurasi, pencarian secara diam-diam beralih ke pencocokan kata kunci. Memerlukan Titik Akhir Embedding dan Model Embedding.</value>
@@ -214,13 +223,4 @@
     <value>Ketika diaktifkan, pengunjung harus masuk sebelum membaca dokumen, mencari, melihat gambar dokumen, atau menjelajahi pohon dokumentasi.</value>
   </data>
 
-  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
-    <value>Sakelar utama untuk pencarian semantik (berbasis vektor). Saat diaktifkan dan model embedding dikonfigurasi, hasil pencarian menampilkan lencana hijau "Pencarian berbasis AI (Basis Data Vektor)" dan menggunakan peringkat kemiripan kosinus. Saat dinonaktifkan atau belum dikonfigurasi, pencarian otomatis kembali ke pencocokan kata kunci. Memerlukan Embedding Endpoint dan Embedding Model.</value>
-  </data>
-  <data name="Default Social Image" xml:space="preserve">
-    <value>Gambar Sosial Default</value>
-  </data>
-  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
-    <value>Gambar pratinjau default yang digunakan untuk kartu OpenGraph dan Twitter saat halaman tidak memiliki gambar tersemat. Ukuran yang disarankan: 1200x630 PNG atau JPG.</value>
-  </data>
 </root>

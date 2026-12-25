@@ -63,6 +63,12 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Kodów językowych BCP-47 oddzielonych przecinkami, do których należy tłumaczyć dokumenty, np. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Pozostaw puste lub ustaw na pojedynczy język, aby wyłączyć tłumaczenie AI.</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>Domyślny obraz udostępniania</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>Domyślny obraz podglądu używany w kartach OpenGraph i Twitter, gdy strona nie zawiera osadzonego obrazu. Zalecany rozmiar: 1200x630 PNG lub JPG.</value>
+  </data>
   <data name="Docs Repository Access Token" xml:space="preserve">
     <value>Token dostępu do repozytorium dokumentacji</value>
   </data>
@@ -107,6 +113,9 @@
   </data>
   <data name="Localization Model" xml:space="preserve">
     <value>Model lokalizacji</value>
+  </data>
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Główny przełącznik wyszukiwania semantycznego (wektorowego). Gdy jest włączony i model osadzania jest skonfigurowany, wyniki wyszukiwania wyświetlają zieloną plakietkę „Wyszukiwanie oparte na AI (Baza wektorowa)” i używają rankingu podobieństwa kosinusowego. Gdy jest wyłączony lub nieskonfigurowany, wyszukiwanie po cichu wraca do dopasowywania słów kluczowych. Wymaga punktu końcowego osadzania i modelu osadzania.</value>
   </data>
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green \&quot;Search based on AI (Vector Database)\&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>Główny przełącznik wyszukiwania semantycznego (opartego wektorowo). Po włączeniu i skonfigurowaniu modelu osadzania, wyniki wyszukiwania wyświetlają zielony odznakę „Wyszukiwanie oparte na AI (Baza wektorowa)” i używają rangowania przy użyciu podobieństwa kosinusowego. Wyłączony lub nieskonfigurowany – wyszukiwanie w sposób niewidoczny powraca do dopasowania słów kluczowych. Wymaga konfiguracji Punktu końcowego osadzania (Embedding Endpoint) i modelu osadzania (Embedding Model).</value>
@@ -214,13 +223,4 @@
     <value>Po włączeniu, odwiedzający muszą się zalogować przed czytaniem dokumentów, wyszukiwaniem, przeglądaniem obrazów dokumentów lub przeglądaniem drzewa dokumentacji.</value>
   </data>
 
-  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
-    <value>Główny przełącznik wyszukiwania semantycznego (wektorowego). Gdy jest włączony i model osadzania jest skonfigurowany, wyniki wyszukiwania wyświetlają zieloną plakietkę „Wyszukiwanie oparte na AI (Baza wektorowa)” i używają rankingu podobieństwa kosinusowego. Gdy jest wyłączony lub nieskonfigurowany, wyszukiwanie po cichu wraca do dopasowywania słów kluczowych. Wymaga punktu końcowego osadzania i modelu osadzania.</value>
-  </data>
-  <data name="Default Social Image" xml:space="preserve">
-    <value>Domyślny obraz udostępniania</value>
-  </data>
-  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
-    <value>Domyślny obraz podglądu używany w kartach OpenGraph i Twitter, gdy strona nie zawiera osadzonego obrazu. Zalecany rozmiar: 1200x630 PNG lub JPG.</value>
-  </data>
 </root>

@@ -63,6 +63,12 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Κωδικοί γλωσσών BCP-47, διαχωρισμένοι με κόμμα, προς μετάφραση εγγράφων, π.χ. en-US, ja-JP, ko-KR, fr-FR, zh-CN. Αφήστε το κενό ή ορίστε μία μόνο γλώσσα για να απενεργοποιήσετε τη μετάφραση με AI.</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>Προεπιλεγμένη εικόνα κοινωνικής κοινοποίησης</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>Προεπιλεγμένη εικόνα προεπισκόπησης για κάρτες OpenGraph και Twitter όταν μια σελίδα δεν περιέχει ενσωματωμένη εικόνα. Προτεινόμενο μέγεθος: 1200x630 PNG ή JPG.</value>
+  </data>
   <data name="Docs Repository Access Token" xml:space="preserve">
     <value>Σημείο πρόσβασης αποθετηρίου εγγράφων</value>
   </data>
@@ -107,6 +113,9 @@
   </data>
   <data name="Localization Model" xml:space="preserve">
     <value>Μοντέλο Εντοπισμού</value>
+  </data>
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Κύριος διακόπτης για σημασιολογική (διανυσματική) αναζήτηση. Όταν είναι ενεργοποιημένος και έχει ρυθμιστεί το μοντέλο ενσωμάτωσης, τα αποτελέσματα εμφανίζουν ένα πράσινο σήμα «Αναζήτηση βάσει AI (Διανυσματική βάση δεδομένων)» και χρησιμοποιούν κατάταξη ομοιότητας συνημιτόνου. Όταν είναι απενεργοποιημένος ή δεν έχει ρυθμιστεί, η αναζήτηση επανέρχεται αθόρυβα στην αντιστοίχιση λέξεων-κλειδιών. Απαιτεί τελικό σημείο ενσωμάτωσης και μοντέλο ενσωμάτωσης.</value>
   </data>
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green \&quot;Search based on AI (Vector Database)\&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>Κενικός διακόπτης για την ημιανθρωπιστική (βασισμένη σε διανύσματα) αναζήτηση. Όταν είναι ενεργοποιημένος και το μοντέλο εμφώλευσης έχει ρυθμιστεί, τα αποτελέσματα αναζήτησης εμφανίζουν ένα πράσινο σήμα «Αναζήτηση βασισμένη σε ΤΕ (Βάση Δεδομένων Διανυσμάτων)» και χρησιμοποιούν κατάταξη με βάση την ομοιότητα συνημιτόνου. Όταν είναι απενεργοποιημένος ή δεν έχει ρυθμιστεί, η αναζήτηση σιωπηρά επιστρέφει σε αντιστοίχιση λέξεων-κλειδιών. Απαιτεί Τελικό Σημείο Εμφώλευσης και Μοντέλο Εμφώλευσης.</value>
@@ -214,13 +223,4 @@
     <value>Όταν είναι ενεργοποιημένο, οι επισκέπτες πρέπει να συνδεθούν πριν διαβάσουν έγγραφα, αναζητήσουν, προβάλουν εικόνες εγγράφων ή περιηγηθούν στο δέντρο τεκμηρίωσης.</value>
   </data>
 
-  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
-    <value>Κύριος διακόπτης για σημασιολογική (διανυσματική) αναζήτηση. Όταν είναι ενεργοποιημένος και έχει ρυθμιστεί το μοντέλο ενσωμάτωσης, τα αποτελέσματα εμφανίζουν ένα πράσινο σήμα «Αναζήτηση βάσει AI (Διανυσματική βάση δεδομένων)» και χρησιμοποιούν κατάταξη ομοιότητας συνημιτόνου. Όταν είναι απενεργοποιημένος ή δεν έχει ρυθμιστεί, η αναζήτηση επανέρχεται αθόρυβα στην αντιστοίχιση λέξεων-κλειδιών. Απαιτεί τελικό σημείο ενσωμάτωσης και μοντέλο ενσωμάτωσης.</value>
-  </data>
-  <data name="Default Social Image" xml:space="preserve">
-    <value>Προεπιλεγμένη εικόνα κοινωνικής κοινοποίησης</value>
-  </data>
-  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
-    <value>Προεπιλεγμένη εικόνα προεπισκόπησης για κάρτες OpenGraph και Twitter όταν μια σελίδα δεν περιέχει ενσωματωμένη εικόνα. Προτεινόμενο μέγεθος: 1200x630 PNG ή JPG.</value>
-  </data>
 </root>
