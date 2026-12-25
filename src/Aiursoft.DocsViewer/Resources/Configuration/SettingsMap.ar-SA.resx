@@ -217,4 +217,10 @@
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>المفتاح الرئيسي للبحث الدلالي (القائم على المتجهات). عند التمكين وتكوين نموذج التضمين، تعرض نتائج البحث شارة خضراء "البحث المعتمد على الذكاء الاصطناعي (قاعدة بيانات متجهة)" وتستخدم ترتيب تشابه جيب التمام. عند التعطيل أو عدم التكوين، يعود البحث تلقائيًا إلى مطابقة الكلمات المفتاحية. يتطلب نقطة نهاية التضمين ونموذج التضمين.</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>صورة المشاركة الاجتماعية الافتراضية</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>صورة المعاينة الافتراضية المستخدمة لبطاقات OpenGraph و Twitter عندما لا تحتوي الصفحة على صورة مضمنة. الحجم الموصى به: 1200x630 بصيغة PNG أو JPG.</value>
+  </data>
 </root>

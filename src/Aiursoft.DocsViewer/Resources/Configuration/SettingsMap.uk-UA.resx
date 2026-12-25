@@ -217,4 +217,10 @@
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>Головний перемикач семантичного (векторного) пошуку. Коли його ввімкнено та налаштовано модель ембедингів, результати пошуку відображають зелений значок «Пошук на основі ШІ (Векторна база даних)» і використовують ранжування за косинусною подібністю. Коли вимкнено або не налаштовано, пошук автоматично повертається до пошуку за ключовими словами. Потрібні кінцева точка ембедингів і модель ембедингів.</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>Зображення для соцмереж за замовчуванням</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>Зображення попереднього перегляду за замовчуванням для карток OpenGraph і Twitter, якщо на сторінці немає вбудованого зображення. Рекомендований розмір: 1200x630 PNG або JPG.</value>
+  </data>
 </root>

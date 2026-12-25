@@ -217,4 +217,10 @@
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>Comutator principal pentru căutarea semantică (bazată pe vectori). Când este activat și modelul de embedding este configurat, rezultatele afișează o insignă verde „Căutare bazată pe AI (Bază de date vectorială)” și folosesc clasarea prin similaritate cosinus. Când este dezactivat sau neconfigurat, căutarea revine automat la potrivirea cuvintelor cheie. Necesită Embedding Endpoint și Embedding Model.</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>Imagine socială implicită</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>Imagine de previzualizare implicită utilizată pentru cardurile OpenGraph și Twitter atunci când o pagină nu are nicio imagine încorporată. Dimensiune recomandată: 1200x630 PNG sau JPG.</value>
+  </data>
 </root>

@@ -354,6 +354,81 @@ public partial class SeoControllerTests : TestBase
         }
     }
 
+    [TestMethod]
+    public async Task DefaultSocialImageAppliesLargeCardToPagesWithoutEmbeddedImages()
+    {
+        var slug = $"social-fallback-{Guid.NewGuid():N}";
+        var uploadedLogicalPath = $"social-image/test-{Guid.NewGuid():N}.png";
+        string physicalPath;
+        int seededDocId;
+
+        using (var scope = Server!.Services.CreateScope())
+        {
+            var storage = scope.ServiceProvider.GetRequiredService<StorageService>();
+            physicalPath = storage.GetFilePhysicalPath(uploadedLogicalPath, isVault: false);
+            Directory.CreateDirectory(Path.GetDirectoryName(physicalPath)!);
+            await File.WriteAllBytesAsync(physicalPath, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+
+            var settings = scope.ServiceProvider.GetRequiredService<GlobalSettingsService>();
+            await settings.UpdateSettingAsync(SettingsMap.DefaultSocialImage, uploadedLogicalPath);
+
+            var db = scope.ServiceProvider.GetRequiredService<DocsViewerDbContext>();
+            var doc = new Document
+            {
+                Title = "Release Notes Without Image",
+                Category = "Release-Notes",
+                FilePath = $"Release-Notes/{slug}.md",
+                Content = "# Release Notes Without Image\n\nPlain text release notes.",
+                MetaDescription = "Plain text release notes summary.",
+                SourceCulture = "en-US",
+                FileLastModified = new DateTime(2026, 12, 25, 12, 0, 0, DateTimeKind.Utc),
+                IsDeleted = false
+            };
+            db.Documents.Add(doc);
+            await db.SaveChangesAsync();
+            seededDocId = doc.Id;
+        }
+
+        try
+        {
+            var expectedUrlFragment = $"/download/{uploadedLogicalPath}";
+
+            foreach (var route in new[] { "/", "/Documents/Index", $"/Release-Notes/{slug}.html" })
+            {
+                var response = await Http.GetAsync(route);
+                Assert.AreEqual(HttpStatusCode.OK, response.StatusCode, $"Expected 200 for {route}");
+                var html = await response.Content.ReadAsStringAsync();
+                Assert.Contains(expectedUrlFragment, html, StringComparison.Ordinal);
+                Assert.Contains("name=\"twitter:card\" content=\"summary_large_image\"", html, StringComparison.Ordinal);
+            }
+        }
+        finally
+        {
+            using var scope = Server!.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<DocsViewerDbContext>();
+            var setting = db.GlobalSettings.FirstOrDefault(s => s.Key == SettingsMap.DefaultSocialImage);
+            if (setting != null)
+            {
+                db.GlobalSettings.Remove(setting);
+            }
+
+            var doc = await db.Documents.FindAsync(seededDocId);
+            if (doc != null)
+            {
+                db.Documents.Remove(doc);
+            }
+
+            await db.SaveChangesAsync();
+            var cache = scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>();
+            cache.Remove($"global-setting-{SettingsMap.DefaultSocialImage}");
+
+            if (File.Exists(physicalPath))
+            {
+                File.Delete(physicalPath);
+            }
+        }
+    }
+
     private static List<JsonDocument> ExtractJsonLdBlocks(string html)
     {
         return JsonLdScriptRegex()

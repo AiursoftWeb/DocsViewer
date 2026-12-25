@@ -217,4 +217,10 @@
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>Công tắc chính cho tìm kiếm ngữ nghĩa (dựa trên vector). Khi bật và đã cấu hình mô hình embedding, kết quả tìm kiếm sẽ hiển thị huy hiệu màu xanh lá "Tìm kiếm dựa trên AI (Cơ sở dữ liệu vector)" và xếp hạng theo độ tương đồng cosin. Khi tắt hoặc chưa cấu hình, tìm kiếm sẽ tự động quay về khớp từ khóa. Yêu cầu Embedding Endpoint và Embedding Model.</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>Ảnh chia sẻ mạng xã hội mặc định</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>Ảnh xem trước mặc định dùng cho thẻ OpenGraph và Twitter khi trang không có ảnh nhúng. Kích thước khuyến nghị: 1200x630 PNG hoặc JPG.</value>
+  </data>
 </root>

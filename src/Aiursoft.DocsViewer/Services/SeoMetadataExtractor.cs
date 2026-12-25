@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Aiursoft.DocsViewer.Configuration;
 using Aiursoft.DocsViewer.Models;
 using Markdig;
 
@@ -165,6 +166,23 @@ public static partial class SeoMetadataExtractor
         return $"{normalizedBase}/{trimmed}";
     }
 
+    public static string? ResolveConfiguredImageUrl(string? configuredValue, Func<string, string> resolveStoragePath)
+    {
+        if (string.IsNullOrWhiteSpace(configuredValue))
+        {
+            return null;
+        }
+
+        var safeUrl = SettingsMap.TryNormalizeSafeUrl(configuredValue);
+        if (!string.IsNullOrWhiteSpace(safeUrl))
+        {
+            return safeUrl;
+        }
+
+        var resolved = resolveStoragePath(configuredValue.Trim());
+        return string.IsNullOrWhiteSpace(resolved) ? null : resolved;
+    }
+
     public static SocialMetaViewModel BuildSocialMeta(
         string type,
         string title,
@@ -173,7 +191,8 @@ public static partial class SeoMetadataExtractor
         string? siteName,
         string? renderedHtml,
         string? configuredLogoUrl,
-        string baseUrl)
+        string baseUrl,
+        string? defaultSocialImageUrl = null)
     {
         var contentImage = ExtractFirstImageUrlFromHtml(renderedHtml, baseUrl);
         if (!string.IsNullOrWhiteSpace(contentImage))
@@ -188,6 +207,24 @@ public static partial class SeoMetadataExtractor
                 ImageUrl = contentImage,
                 TwitterCard = "summary_large_image"
             };
+        }
+
+        if (IsRasterImageUrl(defaultSocialImageUrl))
+        {
+            var resolvedDefaultImage = ResolveAbsoluteUrl(defaultSocialImageUrl, baseUrl);
+            if (!string.IsNullOrWhiteSpace(resolvedDefaultImage))
+            {
+                return new SocialMetaViewModel
+                {
+                    Type = type,
+                    Title = title,
+                    Description = description,
+                    Url = url,
+                    SiteName = siteName,
+                    ImageUrl = resolvedDefaultImage,
+                    TwitterCard = "summary_large_image"
+                };
+            }
         }
 
         var fallbackImage = IsRasterImageUrl(configuredLogoUrl)

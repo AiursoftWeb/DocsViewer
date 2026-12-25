@@ -217,4 +217,10 @@
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>语义（基于向量）搜索的总开关。启用并配置嵌入模型后，搜索结果将显示绿色的“基于 AI 搜索（向量数据库）”徽章并使用余弦相似度排序。禁用或未配置时，搜索将静默回退到关键词匹配。需要配置嵌入端点和嵌入模型。</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>默认社交分享图</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>当页面没有内嵌图片时，用于 OpenGraph 和 Twitter 卡片的默认预览图。推荐尺寸：1200x630 PNG 或 JPG。</value>
+  </data>
 </root>
