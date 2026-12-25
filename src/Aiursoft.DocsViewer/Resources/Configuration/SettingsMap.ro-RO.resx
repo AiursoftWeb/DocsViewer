@@ -214,4 +214,7 @@
     <value>Când este activat, vizitatorii trebuie să se autentifice înainte de a citi documente, a căuta, a vizualiza imagini de documente sau a parcurge arborele de documentație.</value>
   </data>
 
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Comutator principal pentru căutarea semantică (bazată pe vectori). Când este activat și modelul de embedding este configurat, rezultatele afișează o insignă verde „Căutare bazată pe AI (Bază de date vectorială)” și folosesc clasarea prin similaritate cosinus. Când este dezactivat sau neconfigurat, căutarea revine automat la potrivirea cuvintelor cheie. Necesită Embedding Endpoint și Embedding Model.</value>
+  </data>
 </root>

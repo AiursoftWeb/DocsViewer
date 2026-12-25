@@ -214,4 +214,7 @@
     <value>Etkinleştirildiğinde, ziyaretçilerin belgeleri okumadan, arama yapmadan, belge görüntülerini görüntülemeden veya belgeleme ağacını gezmeden önce oturum açması gerekir.</value>
   </data>
 
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Anlamsal (vektör tabanlı) arama için ana anahtar. Etkinleştirildiğinde ve gömme modeli yapılandırıldığında, arama sonuçları yeşil bir "Yapay Zeka Tabanlı Arama (Vektör Veritabanı)" rozeti gösterir ve kosinüs benzerliği sıralamasını kullanır. Devre dışı bırakıldığında veya yapılandırılmadığında arama sessizce anahtar kelime eşleştirmesine döner. Gömme Uç Noktası ve Gömme Modeli gerektirir.</value>
+  </data>
 </root>

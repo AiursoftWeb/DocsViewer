@@ -31,7 +31,7 @@
     <value>Задайте вопрос по проиндексированной документации. Ответы содержат ссылки на документы; проверяйте важные детали в источниках.</value>
   </data>
   <data name="Ask the documentation" xml:space="preserve">
-    <value>Запросить документацию</value>
+    <value>Спросить у документации</value>
   </data>
   <data name="Connection interrupted. Retrying…" xml:space="preserve">
     <value>Соединение прервано. Повторная попытка…</value>

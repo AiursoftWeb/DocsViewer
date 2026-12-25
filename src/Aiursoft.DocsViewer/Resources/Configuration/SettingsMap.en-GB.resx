@@ -214,4 +214,7 @@
     <value>When enabled, visitors must sign in before reading documents, searching, viewing document images, or browsing the documentation tree.</value>
   </data>
 
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green "Search based on AI (Vector Database)" badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model.</value>
+  </data>
 </root>

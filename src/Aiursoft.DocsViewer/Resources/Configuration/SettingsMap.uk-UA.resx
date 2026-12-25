@@ -214,4 +214,7 @@
     <value>Якщо ввімкнено, відвідувачі повинні увійти в систему перед читанням документів, пошуком, переглядом зображень документів або переглядом дерева документації.</value>
   </data>
 
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Головний перемикач семантичного (векторного) пошуку. Коли його ввімкнено та налаштовано модель ембедингів, результати пошуку відображають зелений значок «Пошук на основі ШІ (Векторна база даних)» і використовують ранжування за косинусною подібністю. Коли вимкнено або не налаштовано, пошук автоматично повертається до пошуку за ключовими словами. Потрібні кінцева точка ембедингів і модель ембедингів.</value>
+  </data>
 </root>

@@ -25,7 +25,7 @@
     <value>添加新用户</value>
   </data>
   <data name="Allows approving, rejecting, and replying to comments." xml:space="preserve">
-    <value>允许审核、拒绝和回复评论。</value>
+    <value>允许批准、拒绝和回复评论。</value>
   </data>
   <data name="Allows assigning or removing roles for any user." xml:space="preserve">
     <value>允许为任何用户分配或移除角色。</value>

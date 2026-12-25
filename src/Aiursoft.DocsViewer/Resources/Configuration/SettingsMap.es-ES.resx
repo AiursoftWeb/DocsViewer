@@ -82,13 +82,13 @@
     <value>Token de API para incrustaciones</value>
   </data>
   <data name="Embedding Endpoint" xml:space="preserve">
-    <value>Punto final de inserción</value>
+    <value>Punto de conexión de embeddings</value>
   </data>
   <data name="Embedding Model" xml:space="preserve">
     <value>Modelo de incrustación</value>
   </data>
   <data name="Embedding Query Cache Limit" xml:space="preserve">
-    <value>Límite de la caché de consultas de inserción</value>
+    <value>Límite de la caché de consultas de embeddings</value>
   </data>
   <data name="Enable Comments" xml:space="preserve">
     <value>Habilitar comentarios</value>
@@ -145,7 +145,7 @@
     <value>Requiere inicio de sesión para leer</value>
   </data>
   <data name="The ICP license number for China mainland users. Leave empty to hide." xml:space="preserve">
-    <value>El número de licencia ICP para usuarios de la región principal de China. Deje en blanco para ocultarlo.</value>
+    <value>El número de licencia ICP para usuarios de la China continental. Deje en blanco para ocultarlo.</value>
   </data>
   <data name="The LLM model name used for translating documents, e.g. qwen3.5:27b-q8_0, gpt-4o, or deepseek-chat. Must be available at the OpenAI Chat Endpoint above. Unrelated to embedding/vector search." xml:space="preserve">
     <value>El nombre del modelo LLM utilizado para traducir documentos, por ejemplo, qwen3.5:27b-q8_0, gpt-4o o deepseek-chat. Debe estar disponible en el punto de conexión de chat de OpenAI anterior. No está relacionado con la búsqueda de embeddings/vectores.</value>
@@ -178,7 +178,7 @@
     <value>El token bearer para el punto de finalización de traducción y la búsqueda de incrustación de respaldo. Déjelo vacío si ese punto de finalización no requiere autenticación. No se envía al punto de finalización del Asistente de Documentos.</value>
   </data>
   <data name="The bearer token sent only to the Agent Endpoint. Leave empty if that endpoint does not require authentication." xml:space="preserve">
-    <value>El token de titular enviado solo al punto de acceso del agente. Déjelo vacío si ese punto de acceso no requiere autenticación.</value>
+    <value>El token bearer enviado solo al punto de acceso del agente. Déjelo vacío si ese punto de acceso no requiere autenticación.</value>
   </data>
   <data name="The brand name displayed in the footer." xml:space="preserve">
     <value>El nombre de la marca mostrado en el pie de página.</value>
@@ -214,4 +214,7 @@
     <value>Cuando está habilitado, los visitantes deben iniciar sesión antes de leer documentos, buscar, ver imágenes de documentos o explorar el árbol de documentación.</value>
   </data>
 
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Interruptor principal para la búsqueda semántica (basada en vectores). Cuando está habilitada y el modelo de embeddings está configurado, los resultados de búsqueda muestran una insignia verde «Búsqueda basada en IA (Base de datos vectorial)» y utilizan clasificación por similitud del coseno. Cuando está deshabilitada o no configurada, la búsqueda recurre silenciosamente a la coincidencia de palabras clave. Requiere el punto de conexión de embeddings y el modelo de embeddings.</value>
+  </data>
 </root>

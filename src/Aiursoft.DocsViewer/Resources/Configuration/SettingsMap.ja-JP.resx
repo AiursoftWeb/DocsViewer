@@ -31,7 +31,7 @@
     <value>エージェント API トークン</value>
   </data>
   <data name="Agent Custom Instructions" xml:space="preserve">
-    <value>エージェントの自定义指示</value>
+    <value>エージェントのカスタム指示</value>
   </data>
   <data name="Agent Endpoint" xml:space="preserve">
     <value>エージェントエンドポイント</value>
@@ -61,7 +61,7 @@
     <value>ブランド名</value>
   </data>
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
-    <value>ドキュメントに翻訳するためのカンマ区切りのBCP-47言語コード。例：en-US,ja-JP,ko-KR,fr-FR,zh-CN。AI翻訳を無効にするには、空白のままにするか、単一の言語に設定してください。</value>
+    <value>ドキュメントを翻訳するためのカンマ区切りのBCP-47言語コード。例：en-US,ja-JP,ko-KR,fr-FR,zh-CN。AI翻訳を無効にするには、空白のままにするか、単一の言語に設定してください。</value>
   </data>
   <data name="Docs Repository Access Token" xml:space="preserve">
     <value>ドキュメントリポジトリのアクセストークン</value>
@@ -103,7 +103,7 @@
     <value>ICP番号</value>
   </data>
   <data name="Localization Languages" xml:space="preserve">
-    <value>言語のローカライズ</value>
+    <value>ローカライズ言語</value>
   </data>
   <data name="Localization Model" xml:space="preserve">
     <value>ローカライズモデル</value>
@@ -124,7 +124,7 @@
     <value>OpenAI チャットエンドポイント</value>
   </data>
   <data name="Optional access token or &apos;username:token&apos; credential used to clone a private HTTPS docs repository (for example, a GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, or a GitLab deploy token). Leave empty for public repositories." xml:space="preserve">
-    <value>プライベートなHTTPSドキュメントリポジトリをクローンするために使用する、任意のアクセストークンまたは&apos;user name:token&apos;認証情報（例：GitHub PAT、&apos;oauth2:&lt;token&gt;&apos;、GitLabデプロイトークンなど）。パブリックリポジトリの場合は空欄のままにしてください。</value>
+    <value>プライベートなHTTPSドキュメントリポジトリをクローンするために使用する、任意のアクセストークンまたは&apos;username:token&apos;認証情報（例：GitHub PAT、&apos;oauth2:&lt;token&gt;&apos;、GitLabデプロイトークンなど）。パブリックリポジトリの場合は空欄のままにしてください。</value>
   </data>
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>ドキュメントアシスタント用の任意の管理者ガイダンスです。スタイルや範囲の調整は可能ですが、根拠に基づく回答、引用、または安全ルールを上書きすることはできません。</value>
@@ -148,7 +148,7 @@
     <value>中国本土ユーザー向けのICPライセンス番号。空欄のままにすると非表示になります。</value>
   </data>
   <data name="The LLM model name used for translating documents, e.g. qwen3.5:27b-q8_0, gpt-4o, or deepseek-chat. Must be available at the OpenAI Chat Endpoint above. Unrelated to embedding/vector search." xml:space="preserve">
-    <value>文書の変換に使用するLLMモデル名。例：qwen3.5:27b-q8_0、gpt-4o、deepseek-chat。上記のOpenAIチャットエンドポイントで利用可能である必要があります。埋め込み/ベクトル検索とは無関係です。</value>
+    <value>文書の翻訳に使用するLLMモデル名。例：qwen3.5:27b-q8_0、gpt-4o、deepseek-chat。上記のOpenAIチャットエンドポイントで利用可能である必要があります。埋め込み/ベクトル検索とは無関係です。</value>
   </data>
   <data name="The Ollama API base URL used specifically for generating document and query embeddings (vector search). Only the host is used — /api/embed is appended automatically. Falls back to the OpenAI Chat Endpoint when empty. E.g. https://ollama.example.com" xml:space="preserve">
     <value>文書およびクエリの埋め込み（ベクトル検索）生成に特化したOllama APIのベースURL。ホスト部分のみが使用され、/api/embedは自動的に付加されます。空の場合はOpenAIチャットエンドポイントにフォールバックします。例：https://ollama.example.com</value>
@@ -214,4 +214,7 @@
     <value>有効にすると、訪問者はドキュメントの閲覧、検索、ドキュメント画像の表示、またはドキュメントツリーのブラウジングの前にサインインする必要があります。</value>
   </data>
 
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>セマンティック（ベクトルベース）検索のマスタースイッチです。有効化され、埋め込みモデルが設定されている場合、検索結果には緑色の「AI ベースの検索（ベクトルデータベース）」バッジが表示され、コサイン類似度でランキングされます。無効または未設定の場合、検索は自動的にキーワード一致にフォールバックします。埋め込みエンドポイントと埋め込みモデルが必要です。</value>
+  </data>
 </root>

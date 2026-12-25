@@ -214,4 +214,7 @@
     <value>Wanneer ingeschakeld, moeten bezoekers zich aanmelden voordat ze documenten lezen, zoeken, documentafbeeldingen bekijken of de documentatiestructuur doorlopen.</value>
   </data>
 
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Hoofdschakelaar voor semantisch (vectorgebaseerd) zoeken. Wanneer ingeschakeld en het embedding-model is geconfigureerd, tonen zoekresultaten een groene badge "Zoeken op basis van AI (Vectordatabase)" en gebruiken ze cosinusgelijkenis. Wanneer uitgeschakeld of niet geconfigureerd, valt zoeken stil terug op trefwoordovereenkomst. Vereist Embedding Endpoint en Embedding Model.</value>
+  </data>
 </root>

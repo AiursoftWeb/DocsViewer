@@ -61,7 +61,7 @@
     <value>브랜드 이름</value>
   </data>
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
-    <value>문서를 번역할 대역으로 사용할 쉼표로 구분된 BCP-47 언어 코드(예: en-US,ja-JP,ko-KR,fr-FR,zh-CN). AI 번역을 비활성화하려면 빈 상태로 두거나 단일 언어로 설정하세요.</value>
+    <value>문서를 번역할 대상 언어로 사용할 쉼표로 구분된 BCP-47 언어 코드(예: en-US,ja-JP,ko-KR,fr-FR,zh-CN). AI 번역을 비활성화하려면 빈 상태로 두거나 단일 언어로 설정하세요.</value>
   </data>
   <data name="Docs Repository Access Token" xml:space="preserve">
     <value>문서 저장소 액세스 토큰</value>
@@ -214,4 +214,7 @@
     <value>활성화되면, 방문자는 문서를 읽거나, 검색하거나, 문서 이미지를 보거나, 문서 트리를 탐색하기 전에 로그인해야 합니다.</value>
   </data>
 
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>시맨틱(벡터 기반) 검색의 마스터 스위치입니다. 활성화되고 임베딩 모델이 구성되면 검색 결과에 녹색 "AI 기반 검색(벡터 데이터베이스)" 배지가 표시되고 코사인 유사도 순위가 사용됩니다. 비활성화되거나 구성되지 않은 경우 검색은 자동으로 키워드 일치로 대체됩니다. 임베딩 엔드포인트와 임베딩 모델이 필요합니다.</value>
+  </data>
 </root>

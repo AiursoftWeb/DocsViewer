@@ -67,13 +67,13 @@
     <value>Filtr</value>
   </data>
   <data name="Keyword" xml:space="preserve">
-    <value>Keyword</value>
+    <value>Słowo kluczowe</value>
   </data>
   <data name="Next" xml:space="preserve">
     <value>Następna</value>
   </data>
   <data name="No comments match the current filters." xml:space="preserve">
-    <value>Brak komentarzy odpowiadających bieżącym filtrам.</value>
+    <value>Brak komentarzy odpowiadających bieżącym filtrom.</value>
   </data>
   <data name="Pending" xml:space="preserve">
     <value>Oczekujące</value>

@@ -28,7 +28,7 @@
     <value>測試用的虛擬數字。</value>
   </data>
   <data name="Agent API Token" xml:space="preserve">
-    <value>Agent API Token</value>
+    <value>代理 API 金鑰</value>
   </data>
   <data name="Agent Custom Instructions" xml:space="preserve">
     <value>代理自訂指示</value>
@@ -196,7 +196,7 @@
     <value>用戶每日可發表的評論數量上限。</value>
   </data>
   <data name="The model name used for grounded document answers. It must be available at the Agent Endpoint." xml:space="preserve">
-    <value>用於文件接地回答的模型名稱。它必須在 Agent Endpoint 上可用。</value>
+    <value>用於基於文件內容回答的模型名稱。它必須在 Agent Endpoint 上可用。</value>
   </data>
   <data name="The model name used for grounded document answers. Unrelated to translation." xml:space="preserve">
     <value>用於基於文件內容回答的模型名稱。與翻譯功能無關。</value>
@@ -214,4 +214,7 @@
     <value>啟用後，訪客必須先登入才能閱讀文件、搜尋、檢視文件圖片或瀏覽文件樹。</value>
   </data>
 
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>語意（向量）搜尋的總開關。啟用並設定嵌入模型後，搜尋結果將顯示綠色的「基於 AI 搜尋（向量資料庫）」徽章並使用餘弦相似度排序。停用或未設定時，搜尋將靜默回退至關鍵字比對。需要設定嵌入端點和嵌入模型。</value>
+  </data>
 </root>

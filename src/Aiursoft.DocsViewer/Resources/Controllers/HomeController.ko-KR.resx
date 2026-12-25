@@ -22,7 +22,7 @@
     <value>문서</value>
   </data>
   <data name="No properdocs.yml found, or the first document could not be located. Please check your repository configuration." xml:space="preserve">
-    <value>적합한 properdocs.yml을 찾을 수 없거나 첫 번째 문서를 찾을 수 없습니다. 리포지토리 구성을 확인하십시오.</value>
+    <value>properdocs.yml을 찾을 수 없거나 첫 번째 문서를 찾을 수 없습니다. 리포지토리 구성을 확인하십시오.</value>
   </data>
 
 </root>

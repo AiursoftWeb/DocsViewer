@@ -28,7 +28,7 @@
     <value>Απάντηση</value>
   </data>
   <data name="Ask a question about the indexed documentation. Answers include document references; verify important details in the sources." xml:space="preserve">
-    <value>Ρωτήστε μια ερώτηση σχετικά με τα κατακεραιωμένα έγγραφα. Οι απαντήσεις περιλαμβάνουν αναφορές σε έγγραφα· επαληθεύστε τα σημαντικά στοιχεία στις πηγές.</value>
+    <value>Ρωτήστε μια ερώτηση σχετικά με τα ευρετηριασμένη τεκμηρίωση. Οι απαντήσεις περιλαμβάνουν αναφορές σε έγγραφα· επαληθεύστε τα σημαντικά στοιχεία στις πηγές.</value>
   </data>
   <data name="Ask the documentation" xml:space="preserve">
     <value>Ρωτήστε τη τεκμηρίωση</value>
@@ -55,7 +55,7 @@
     <value>Λειτουργία επισκέπτη: έως 4 ερωτήσεις κάθε 15 λεπτά.</value>
   </data>
   <data name="Matching documents" xml:space="preserve">
-    <value>Συμбатούντα έγγραφα</value>
+    <value>Αντίστοιχα έγγραφα</value>
   </data>
   <data name="New conversation" xml:space="preserve">
     <value>Νέα συνομιλία</value>
