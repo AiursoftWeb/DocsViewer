@@ -82,8 +82,8 @@ public class LocalizationQualityTests
         {
             foreach (var (key, value) in entries)
             {
-                var keyPlaceholders = PlaceholderRegex.Matches(key).Select(m => m.Value).OrderBy(x => x).ToList();
-                var valuePlaceholders = PlaceholderRegex.Matches(value).Select(m => m.Value).OrderBy(x => x).ToList();
+                var keyPlaceholders = PlaceholderRegex.Matches(key).Select(m => m.Value).OrderBy(x => x, StringComparer.Ordinal).ToList();
+                var valuePlaceholders = PlaceholderRegex.Matches(value).Select(m => m.Value).OrderBy(x => x, StringComparer.Ordinal).ToList();
                 if (!keyPlaceholders.SequenceEqual(valuePlaceholders))
                 {
                     errors.Add($"{relativePath} [{culture}]: placeholder mismatch in '{key}' => '{value}'");
