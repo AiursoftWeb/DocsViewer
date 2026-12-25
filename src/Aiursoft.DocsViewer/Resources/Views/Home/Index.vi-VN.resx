@@ -814,4 +814,10 @@
     <value>Có sẵn API java.time</value>
   </data>
 
+  <data name="Welcome to DocsViewer" xml:space="preserve">
+    <value>Chào mừng đến với DocsViewer</value>
+  </data>
+  <data name="Sync your Git repository containing markdown files to get started." xml:space="preserve">
+    <value>Đồng bộ kho Git chứa các tệp Markdown của bạn để bắt đầu.</value>
+  </data>
 </root>

@@ -22,7 +22,7 @@
     <value>दस्तावेज़ीकरण</value>
   </data>
   <data name="No properdocs.yml found, or the first document could not be located. Please check your repository configuration." xml:space="preserve">
-    <value>कोई उचित docs.yml नहीं मिला, या पहला दस्तावेज़ नहीं खोजा जा सका। कृपया अपने रिपाजिटरी कॉन्फ़िगरेशन की जाँच करें।</value>
+    <value>कोई properdocs.yml नहीं मिला, या पहला दस्तावेज़ नहीं खोजा जा सका। कृपया अपने रिपाजिटरी कॉन्फ़िगरेशन की जाँच करें।</value>
   </data>
 
 </root>

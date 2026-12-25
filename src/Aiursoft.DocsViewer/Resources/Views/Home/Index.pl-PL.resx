@@ -550,7 +550,7 @@
     <value>Wymaga ręcznej konfiguracji</value>
   </data>
   <data name="Needs third-party plugins" xml:space="preserve">
-    <value>Wymaga wtyczek сторонних dostawców</value>
+    <value>Wymaga wtyczek firm trzecich</value>
   </data>
   <data name="No dependency on any cloud vendor. Run anywhere, any time." xml:space="preserve">
     <value>Brak zależności od żadnego dostawcy chmury. Uruchamiaj wszędzie, kiedy chcesz.</value>
@@ -814,4 +814,10 @@
     <value>Dostępne API java.time</value>
   </data>
 
+  <data name="Welcome to DocsViewer" xml:space="preserve">
+    <value>Witamy w DocsViewer</value>
+  </data>
+  <data name="Sync your Git repository containing markdown files to get started." xml:space="preserve">
+    <value>Zsynchronizuj swoje repozytorium Git z plikami Markdown, aby rozpocząć.</value>
+  </data>
 </root>

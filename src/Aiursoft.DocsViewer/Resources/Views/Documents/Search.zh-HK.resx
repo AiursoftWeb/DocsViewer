@@ -28,7 +28,7 @@
     <value>第一頁</value>
   </data>
   <data name="Found {0} documents matching your query." xml:space="preserve">
-    <value>搵到 {0} 份符合您查詢嘅文件。</value>
+    <value>找到 {0} 份符合您查詢的文件。</value>
   </data>
   <data name="Keyword Search" xml:space="preserve">
     <value>關鍵字搜尋</value>

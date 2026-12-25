@@ -814,4 +814,10 @@
     <value>java.time API उपलब्ध है</value>
   </data>
 
+  <data name="Welcome to DocsViewer" xml:space="preserve">
+    <value>DocsViewer में आपका स्वागत है</value>
+  </data>
+  <data name="Sync your Git repository containing markdown files to get started." xml:space="preserve">
+    <value>शुरू करने के लिए Markdown फ़ाइलों वाले अपने Git रिपॉज़िटरी को सिंक करें।</value>
+  </data>
 </root>

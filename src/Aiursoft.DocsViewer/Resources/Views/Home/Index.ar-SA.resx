@@ -814,4 +814,10 @@
     <value>توفر واجهة برمجة التطبيقات java.time</value>
   </data>
 
+  <data name="Welcome to DocsViewer" xml:space="preserve">
+    <value>مرحبًا بك في DocsViewer</value>
+  </data>
+  <data name="Sync your Git repository containing markdown files to get started." xml:space="preserve">
+    <value>قم بمزامنة مستودع Git الذي يحتوي على ملفات Markdown للبدء.</value>
+  </data>
 </root>

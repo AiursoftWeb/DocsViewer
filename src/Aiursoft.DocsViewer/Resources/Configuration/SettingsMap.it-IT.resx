@@ -214,4 +214,7 @@
     <value>Quando abilitato, i visitatori devono effettuare l&apos;accesso prima di leggere i documenti, effettuare ricerche, visualizzare le immagini dei documenti o sfogliare l&apos;albero della documentazione.</value>
   </data>
 
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Interruttore principale per la ricerca semantica (basata su vettori). Quando è abilitato e il modello di embedding è configurato, i risultati di ricerca mostrano un badge verde "Ricerca basata su IA (Database vettoriale)" e utilizzano la classificazione per similarità del coseno. Quando è disabilitato o non configurato, la ricerca torna silenziosamente alla corrispondenza per parole chiave. Richiede Endpoint di embedding e Modello di embedding.</value>
+  </data>
 </root>

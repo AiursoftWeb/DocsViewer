@@ -214,4 +214,7 @@
     <value>Kun käytössä, vieraita vaaditaan kirjautumaan sisään ennen dokumenttien lukemista, hakuja, dokumenttikuvien katselua tai dokumentaatiopuun selailua.</value>
   </data>
 
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Pääkytkin semanttiselle (vektoripohjaiselle) haulle. Kun tämä on käytössä ja upotusmalli on määritetty, hakutulokset näyttävät vihreän "Tekoälypohjainen haku (vektoritietokanta)" -merkin ja käyttävät kosinisamankaltaisuusjärjestystä. Kun se ei ole käytössä tai sitä ei ole määritetty, haku palaa huomaamatta avainsanahakuun. Vaatii upotuspäätepisteen ja upotusmallin.</value>
+  </data>
 </root>

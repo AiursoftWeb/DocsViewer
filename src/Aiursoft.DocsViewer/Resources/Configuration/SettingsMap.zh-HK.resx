@@ -115,7 +115,7 @@
     <value>每人每日最多留言數</value>
   </data>
   <data name="Maximum number of cached query embeddings in the database. When exceeded, the least recently accessed entries are evicted (LRU). Default 2000. Adjust based on your database capacity and expected query diversity." xml:space="preserve">
-    <value>數據庫中可緩存的查詢嵌入數量的最大值。超出此限制時，將淘汰最不常訪問的條目（LRU）。預設值為 2000。請根據您的數據庫容量和預期的查詢多樣性進行調整。</value>
+    <value>數據庫中可緩存的查詢嵌入數量的最大值。超出此限制時，將淘汰最近最少存取的條目（LRU）。預設值為 2000。請根據您的數據庫容量和預期的查詢多樣性進行調整。</value>
   </data>
   <data name="OpenAI API Token" xml:space="preserve">
     <value>OpenAI API 令牌</value>
@@ -124,7 +124,7 @@
     <value>OpenAI 聊天終端</value>
   </data>
   <data name="Optional access token or &apos;username:token&apos; credential used to clone a private HTTPS docs repository (for example, a GitHub PAT, &apos;oauth2:&lt;token&gt;&apos;, or a GitLab deploy token). Leave empty for public repositories." xml:space="preserve">
-    <value>選填嘅存取權杖或 &apos;username:token&apos; 憑證，用於複製私人 HTTPS 文件儲存庫（例如 GitHub PAT、&apos;oauth2:&lt;token&gt;&apos; 或 GitLab 部署權杖）。如為公開儲存庫，請留空。</value>
+    <value>選填的存取權杖或 'username:token' 憑證，用於複製私人 HTTPS 文件儲存庫（例如 GitHub PAT、'oauth2:&lt;token&gt;' 或 GitLab 部署權杖）。如為公開儲存庫，請留空。</value>
   </data>
   <data name="Optional administrator guidance for the Document Assistant. It can refine style or scope, but cannot override grounded-answer, citation, or safety rules." xml:space="preserve">
     <value>文件助理的選用管理員指引。可調整風格或範圍，但不可覆寫基於事實的答案、引用或安全規則。</value>
@@ -142,13 +142,13 @@
     <value>需要評論審核</value>
   </data>
   <data name="Require Login to Read" xml:space="preserve">
-    <value>需要登入先可以睇</value>
+    <value>需要登入方可閱讀</value>
   </data>
   <data name="The ICP license number for China mainland users. Leave empty to hide." xml:space="preserve">
     <value>適用於中國內地用戶的ICP許可證編號。留空則隱藏。</value>
   </data>
   <data name="The LLM model name used for translating documents, e.g. qwen3.5:27b-q8_0, gpt-4o, or deepseek-chat. Must be available at the OpenAI Chat Endpoint above. Unrelated to embedding/vector search." xml:space="preserve">
-    <value>用於翻譯文件的 LLM 模型名稱，例如 qwen3.5:27b-q8_0、gpt-4o 或 deepseek-chat。必須在上述 OpenAI 聊天端點中可用。與嵌入/向量搜索無關。</value>
+    <value>用於翻譯文件的 LLM 模型名稱，例如 qwen3.5:27b-q8_0、gpt-4o 或 deepseek-chat。必須在上述 OpenAI 聊天端點中可用。與嵌入/向量搜尋無關。</value>
   </data>
   <data name="The Ollama API base URL used specifically for generating document and query embeddings (vector search). Only the host is used — /api/embed is appended automatically. Falls back to the OpenAI Chat Endpoint when empty. E.g. https://ollama.example.com" xml:space="preserve">
     <value>專用於生成文檔和查詢嵌入向量（向量搜尋）的 Ollama API 基本網址。僅使用主機部分 — /api/embed 會自動附加於後。若為空，則回退至 OpenAI Chat Endpoint。例如 https://ollama.example.com</value>
@@ -175,7 +175,7 @@
     <value>用於與 OpenAI Chat Endpoint 進行身份驗證的 bearer token，例如 sk-abc123... 或 5a0fbdefa19f.... 如果該 endpoint 不需要身份驗證，請留空。</value>
   </data>
   <data name="The bearer token for the Translation Endpoint and embedding fallback. Leave empty if that endpoint does not require authentication. It is not sent to the Document Assistant endpoint." xml:space="preserve">
-    <value>翻譯端點及嵌入式搜尋後備方案所使用的持有人權杖。如果該端點不需要驗證，請留空。此權杖不會傳送至文件助理端點。</value>
+    <value>翻譯端點及嵌入式搜尋後備方案所使用的Bearer 權杖。如果該端點不需要驗證，請留空。此權杖不會傳送至文件助理端點。</value>
   </data>
   <data name="The bearer token sent only to the Agent Endpoint. Leave empty if that endpoint does not require authentication." xml:space="preserve">
     <value>Bearer token 只會傳送至 Agent Endpoint。如該端點不需要身份驗證，請留空。</value>
@@ -214,4 +214,7 @@
     <value>啟用後，訪客必須先登入，才能閱讀文件、搜尋、檢視文件圖片或瀏覽文件樹。</value>
   </data>
 
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>語意（向量）搜尋的總開關。啟用並設定嵌入模型後，搜尋結果將顯示綠色的「基於 AI 搜尋（向量資料庫）」徽章並使用餘弦相似度排序。停用或未設定時，搜尋將靜默回退至關鍵字比對。需要設定嵌入端點和嵌入模型。</value>
+  </data>
 </root>

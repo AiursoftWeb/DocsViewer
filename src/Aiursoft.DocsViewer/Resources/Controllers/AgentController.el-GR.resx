@@ -58,7 +58,7 @@
     <value>Η αίτηση δεν μπόρεσε να ξεκινήσει. Περιμένετε μια στιγμή ή ξεκινήστε μια νέα συνομιλία.</value>
   </data>
   <data name="Too many questions. Please wait a minute before trying again." xml:space="preserve">
-    <value>Πολύ多的 ερωτήσεις. Παρακαλώ περιμένετε ένα λεπτό πριν δοκιμάσετε ξανά.</value>
+    <value>Πάρα πολλές ερωτήσεις. Παρακαλώ περιμένετε ένα λεπτό πριν δοκιμάσετε ξανά.</value>
   </data>
   <data name="You can ask up to 20 questions every 15 minutes. Try again in {0} min." xml:space="preserve">
     <value>Μπορείτε να κάνετε έως και 20 ερωτήσεις κάθε 15 λεπτά. Δοκιμάστε ξανά σε {0} λεπτά.</value>

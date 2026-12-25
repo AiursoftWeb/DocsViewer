@@ -154,7 +154,7 @@
     <value>Базовый URL Ollama API, используемый специально для генерации эмбеддингов документов и запросов (векторный поиск). Используется только хост — к нему автоматически добавляется /api/embed. Если значение пустое, используется конечная точка OpenAI Chat. Например, https://ollama.example.com</value>
   </data>
   <data name="The OpenAI-compatible chat completions endpoint used for document translation and as the fallback for embedding search. Must be the full URL including /v1/chat/completions. It is not used by the Document Assistant." xml:space="preserve">
-    <value>Совместимый с OpenAI конечный пункт для чат-дополнений, используемый для перевода документов и в качестве резервного варианта для поиска вложений. Должен быть полным URL, включая /v1/chat/completions. Не используется помощником по документации.</value>
+    <value>Совместимый с OpenAI конечный пункт для чат-дополнений, используемый для перевода документов и в качестве резервного варианта для поиска по эмбеддингам. Должен быть полным URL, включая /v1/chat/completions. Не используется помощником по документации.</value>
   </data>
   <data name="The OpenAI-compatible chat completions endpoint used for document translation. Must be the full URL including /v1/chat/completions, e.g. https://ollama.example.com/v1/chat/completions or https://api.openai.com/v1/chat/completions. Unrelated to embedding/vector search." xml:space="preserve">
     <value>Эндпоинт OpenAI-compatible для завершения чата, используемый для перевода документов. Должен содержать полный URL с указанием /v1/chat/completions, например, https://ollama.example.com/v1/chat/completions или https://api.openai.com/v1/chat/completions. Не связано с поиском по векторам/эмбеддингами.</value>
@@ -166,10 +166,10 @@
     <value>URL репозитория Git, содержащего markdown-документы.</value>
   </data>
   <data name="The backup URL of the git repository. Used if the primary URL fails." xml:space="preserve">
-    <value>Резервная URL-адрес git-репозитория. Используется, если основной URL недоступен.</value>
+    <value>Резервный URL-адрес git-репозитория. Используется, если основной URL недоступен.</value>
   </data>
   <data name="The bearer token for authenticating with the Embedding Endpoint, e.g. 5a0fbdefa19f.... Falls back to OpenAI API Token when empty." xml:space="preserve">
-    <value>Маркер носителя для аутентификации с концевой точкой встраивания, например 5a0fbdefa19f.... При пустом значении используется токон OpenAI API.</value>
+    <value>Маркер носителя для аутентификации с концевой точкой встраивания, например 5a0fbdefa19f.... При пустом значении используется токен OpenAI API.</value>
   </data>
   <data name="The bearer token for authenticating with the OpenAI Chat Endpoint, e.g. sk-abc123... or 5a0fbdefa19f.... Leave empty if the endpoint does not require authentication." xml:space="preserve">
     <value>Токен носителя для аутентификации на конечной точке чата OpenAI, например sk-abc123... или 5a0fbdefa19f.... Оставьте пустым, если конечная точка не требует аутентификации.</value>
@@ -184,7 +184,7 @@
     <value>Название бренда, отображаемое в подвале.</value>
   </data>
   <data name="The embedding model name for vector search, e.g. bge-m3:latest. Must be available at the Embedding Endpoint. Only used for vector search, not for translation." xml:space="preserve">
-    <value>Название модели встраивания для поиска по векторам, например bge-m3:latest. Должно быть доступно на конце точки встраивания. Используется только для поиска по векторам, а не для перевода.</value>
+    <value>Название модели встраивания для поиска по векторам, например bge-m3:latest. Должно быть доступно в конечной точке встраивания. Используется только для поиска по векторам, а не для перевода.</value>
   </data>
   <data name="The link to the privacy policy displayed in the footer and AI assistant. Leave empty to hide." xml:space="preserve">
     <value>Ссылка на политику конфиденциальности, отображаемая в подвале и ИИ-ассистенте. Оставьте пустым, чтобы скрыть.</value>
@@ -214,4 +214,7 @@
     <value>При включении посетители должны войти в систему перед чтением документов, поиском, просмотром изображений документов или навигацией по дереву документации.</value>
   </data>
 
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Главный переключатель семантического (векторного) поиска. Когда он включён и настроена модель эмбеддингов, результаты поиска отображают зелёный значок «Поиск на основе ИИ (Векторная база данных)» и используют ранжирование по косинусному сходству. Когда отключён или не настроен, поиск автоматически возвращается к поиску по ключевым словам. Требуются конечная точка эмбеддингов и модель эмбеддингов.</value>
+  </data>
 </root>

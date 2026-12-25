@@ -817,4 +817,10 @@
     <value>提供 java.time API</value>
   </data>
 
+  <data name="Welcome to DocsViewer" xml:space="preserve">
+    <value>欢迎使用 DocsViewer</value>
+  </data>
+  <data name="Sync your Git repository containing markdown files to get started." xml:space="preserve">
+    <value>同步包含 Markdown 文件的 Git 仓库以开始使用。</value>
+  </data>
 </root>

@@ -31,7 +31,7 @@
     <value>सूचीबद्ध दस्तावेज़ीकरण के बारे में एक प्रश्न पूछें। उत्तरों में दस्तावेज़ संदर्भ शामिल हैं; स्रोतों में महत्वपूर्ण विवरणों की पुष्टि करें।</value>
   </data>
   <data name="Ask the documentation" xml:space="preserve">
-    <value>दस्तावेज़ीज़ से पूछें</value>
+    <value>दस्तावेज़ीकरण से पूछें</value>
   </data>
   <data name="Connection interrupted. Retrying…" xml:space="preserve">
     <value>कनेक्शन बंद हो गया। पुनः प्रयास कर रहे हैं…</value>

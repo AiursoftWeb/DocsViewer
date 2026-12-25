@@ -121,7 +121,7 @@
     <value>雙語教學指南</value>
   </data>
   <data name="Build once, run anywhere. Fully containerized architecture." xml:space="preserve">
-    <value>一次建置，随处執行。完全容器化架構。</value>
+    <value>一次建置，隨處執行。完全容器化架構。</value>
   </data>
   <data name="Build your next big thing," xml:space="preserve">
     <value>打造你的下一個大事業，</value>
@@ -565,7 +565,7 @@
     <value>離線可用</value>
   </data>
   <data name="One Click Start" xml:space="preserve">
-    <value>一键啟動</value>
+    <value>一鍵啟動</value>
   </data>
   <data name="Open Source" xml:space="preserve">
     <value>開放原始碼</value>
@@ -814,4 +814,10 @@
     <value>提供 java.time API</value>
   </data>
 
+  <data name="Welcome to DocsViewer" xml:space="preserve">
+    <value>歡迎使用 DocsViewer</value>
+  </data>
+  <data name="Sync your Git repository containing markdown files to get started." xml:space="preserve">
+    <value>同步包含 Markdown 檔案的 Git 儲存庫以開始使用。</value>
+  </data>
 </root>

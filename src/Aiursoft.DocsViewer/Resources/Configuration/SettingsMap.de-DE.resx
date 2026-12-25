@@ -52,7 +52,7 @@
     <value>Benutzern erlauben, ihren Spitznamen auf der Seite zur Profilverwaltung anzupassen.</value>
   </data>
   <data name="Allow visitors who are not signed in to use the Document Assistant with stricter rate limits (up to 4 questions per 15 minutes per IP and a site-wide anonymous budget). Automatically disabled whenever Require Login to Read is enabled." xml:space="preserve">
-    <value>Ermöglicht Besuchern, die nicht angemeldet sind, die Nutzung des Dokumentenassistenten mit strengeren Ratenbeschränkungen (maximal 4 Fragen pro 15 Minuten pro IP und ein sitzwweites anonymes Kontingent). Wird automatisch deaktiviert, wenn „Anmeldung zum Lesen erforderlich“ aktiviert ist.</value>
+    <value>Ermöglicht Besuchern, die nicht angemeldet sind, die Nutzung des Dokumentenassistenten mit strengeren Ratenbeschränkungen (maximal 4 Fragen pro 15 Minuten pro IP und ein websiteweites anonymes Kontingent). Wird automatisch deaktiviert, wenn „Anmeldung zum Lesen erforderlich“ aktiviert ist.</value>
   </data>
   <data name="Brand Home URL" xml:space="preserve">
     <value>Brand-Startseite-URL</value>
@@ -115,7 +115,7 @@
     <value>Maximale Anzahl von Kommentaren pro Tag und Benutzer</value>
   </data>
   <data name="Maximum number of cached query embeddings in the database. When exceeded, the least recently accessed entries are evicted (LRU). Default 2000. Adjust based on your database capacity and expected query diversity." xml:space="preserve">
-    <value>Maximale Anzahl zwischengespeicherter Query-Embeddings in der Datenbank. Bei Überschreitung werden die am wenigsten zuletzt zugriffenen Einträge entfernt (LRU). Standardwert: 2000. Passt diesen Wert basierend auf deiner Datenbankkapazität und der erwarteten Diversität der Queries an.</value>
+    <value>Maximale Anzahl zwischengespeicherter Query-Embeddings in der Datenbank. Bei Überschreitung werden die am längsten nicht abgerufenen Einträge entfernt (LRU). Standardwert: 2000. Passt diesen Wert basierend auf deiner Datenbankkapazität und der erwarteten Diversität der Queries an.</value>
   </data>
   <data name="OpenAI API Token" xml:space="preserve">
     <value>OpenAI-API-Token</value>
@@ -148,7 +148,7 @@
     <value>Die ICP-Lizenznummer für Nutzer in der Volksrepublik China. Leer lassen, um sie auszublenden.</value>
   </data>
   <data name="The LLM model name used for translating documents, e.g. qwen3.5:27b-q8_0, gpt-4o, or deepseek-chat. Must be available at the OpenAI Chat Endpoint above. Unrelated to embedding/vector search." xml:space="preserve">
-    <value>Der Name der für die Dokumentübersetzung verwendeten LLM-Modell, z. B. qwen3.5:27b-q8_0, gpt-4o oder deepseek-chat. Muss am oben genannten OpenAI Chat Endpoint verfügbar sein. Unrelated zu Embedding-/Vektorsuche.</value>
+    <value>Der Name der für die Dokumentübersetzung verwendeten LLM-Modell, z. B. qwen3.5:27b-q8_0, gpt-4o oder deepseek-chat. Muss am oben genannten OpenAI Chat Endpoint verfügbar sein. Unabhängig von der Embedding-/Vektorsuche.</value>
   </data>
   <data name="The Ollama API base URL used specifically for generating document and query embeddings (vector search). Only the host is used — /api/embed is appended automatically. Falls back to the OpenAI Chat Endpoint when empty. E.g. https://ollama.example.com" xml:space="preserve">
     <value>Die Ollama-API-Basis-URL, die speziell für die Generierung von Dokumenten- und Abfrage-Embeddings (Vektorsuche) verwendet wird. Es wird nur der Host verwendet — /api/embed wird automatisch angehängt. Falls leer, wird auf den OpenAI-Chat-Endpunkt zurückgegriffen. Z. B. https://ollama.example.com</value>
@@ -214,4 +214,7 @@
     <value>Wenn aktiviert, müssen sich Besucher anmelden, bevor sie Dokumente lesen, suchen, Dokumentbilder anzeigen oder den Dokumentationsbaum durchsuchen.</value>
   </data>
 
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Hauptschalter für die semantische (vektorbasierte) Suche. Wenn aktiviert und das Embedding-Modell konfiguriert ist, zeigen die Suchergebnisse ein grünes „Suche basiert auf KI (Vektordatenbank)“-Abzeichen an und verwenden Kosinus-Ähnlichkeits-Ranking. Wenn deaktiviert oder nicht konfiguriert, fällt die Suche stillschweigend auf die Schlüsselwortsuche zurück. Erfordert Embedding-Endpunkt und Embedding-Modell.</value>
+  </data>
 </root>

@@ -31,10 +31,10 @@
     <value>Είστε σίγουροι ότι θέλετε να επανεκκινήσετε την εφαρμογή; Αυτή η ενέργεια είναι μη αναστρέψιμη και θα τερματίσει όλες τις ενεργές συνδέσεις.</value>
   </data>
   <data name="CPU Architecture" xml:space="preserve">
-    <value>Αρχιτεκτονική ΚΕΔ</value>
+    <value>Αρχιτεκτονική CPU</value>
   </data>
   <data name="CPU Cores" xml:space="preserve">
-    <value>Πυρήνες ΚΕΔ</value>
+    <value>Πυρήνες CPU</value>
   </data>
   <data name="Cancel" xml:space="preserve">
     <value>Ακύρωση</value>
@@ -70,7 +70,7 @@
     <value>Λειτουργία GC</value>
   </data>
   <data name="Handle Count" xml:space="preserve">
-    <value>Αριθμός Χειριδίων</value>
+    <value>Αριθμός Λαβών</value>
   </data>
   <data name="Header" xml:space="preserve">
     <value>Κεφαλίδα</value>
@@ -139,7 +139,7 @@
     <value>Σειρές</value>
   </data>
   <data name="Scheme" xml:space="preserve">
-    <value>Πρωτόκολλο</value>
+    <value>Σχήμα</value>
   </data>
   <data name="Server &amp; Process Information" xml:space="preserve">
     <value>Πληροφορίες Διακομιστή &amp; Διεργασίας</value>
@@ -163,7 +163,7 @@
     <value>Αυτό θα τερματίσει την εφαρμογή με ασφάλεια. Αναμένεται ότι ένας διαχειριστής διεργασιών θα την επανεκκινήσει.</value>
   </data>
   <data name="Thread Count" xml:space="preserve">
-    <value>Αριθμός Διεργασιών</value>
+    <value>Αριθμός Νημάτων</value>
   </data>
   <data name="Uptime" xml:space="preserve">
     <value>Χρόνος λειτουργίας</value>

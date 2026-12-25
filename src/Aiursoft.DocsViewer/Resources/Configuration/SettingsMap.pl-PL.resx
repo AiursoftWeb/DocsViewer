@@ -61,7 +61,7 @@
     <value>Nazwa marki</value>
   </data>
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
-    <value>Kodów językowych BCP-47 oddzielonych przecinkami, do których należy tłumaczyć dokumenty, np. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Pozostaw puste lub ustaw na pojedynczy język, aby wyłączyć tłumczenie AI.</value>
+    <value>Kodów językowych BCP-47 oddzielonych przecinkami, do których należy tłumaczyć dokumenty, np. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Pozostaw puste lub ustaw na pojedynczy język, aby wyłączyć tłumaczenie AI.</value>
   </data>
   <data name="Docs Repository Access Token" xml:space="preserve">
     <value>Token dostępu do repozytorium dokumentacji</value>
@@ -82,7 +82,7 @@
     <value>Klucz API do Embeddingu</value>
   </data>
   <data name="Embedding Endpoint" xml:space="preserve">
-    <value>Punktu końcowy wbudowania</value>
+    <value>Punkt końcowy osadzania</value>
   </data>
   <data name="Embedding Model" xml:space="preserve">
     <value>Model osadzania</value>
@@ -94,7 +94,7 @@
     <value>Włącz komentarze</value>
   </data>
   <data name="Enable Embedding-Based Search" xml:space="preserve">
-    <value>Włącz wyszukiwanie osadzone w osadzaniu</value>
+    <value>Włącz wyszukiwanie oparte na osadzaniu</value>
   </data>
   <data name="Hold new comments and replies for moderator approval before publishing them." xml:space="preserve">
     <value>Zatrzymuj nowe komentarze i odpowiedzi do zatwierdzenia przez moderatora przed ich opublikowaniem.</value>
@@ -112,10 +112,10 @@
     <value>Główny przełącznik wyszukiwania semantycznego (opartego wektorowo). Po włączeniu i skonfigurowaniu modelu osadzania, wyniki wyszukiwania wyświetlają zielony odznakę „Wyszukiwanie oparte na AI (Baza wektorowa)” i używają rangowania przy użyciu podobieństwa kosinusowego. Wyłączony lub nieskonfigurowany – wyszukiwanie w sposób niewidoczny powraca do dopasowania słów kluczowych. Wymaga konfiguracji Punktu końcowego osadzania (Embedding Endpoint) i modelu osadzania (Embedding Model).</value>
   </data>
   <data name="Max Comments Per Day Per User" xml:space="preserve">
-    <value>Maksimum liczba komentarzy na dzień dla użytkownika</value>
+    <value>Maksymalna liczba komentarzy na dzień dla użytkownika</value>
   </data>
   <data name="Maximum number of cached query embeddings in the database. When exceeded, the least recently accessed entries are evicted (LRU). Default 2000. Adjust based on your database capacity and expected query diversity." xml:space="preserve">
-    <value>Maksymalna liczba buforowanych osadzonych zapytań w bazie danych. Po przekroczeniu tej wartości najmłodziej używane wpisy są usuwane (LRU). Domyślnie 2000. Dostosuj do pojemności bazy danych i przewidywanego zróżnicowania zapytań.</value>
+    <value>Maksymalna liczba buforowanych osadzonych zapytań w bazie danych. Po przekroczeniu tej wartości najdawniej używane wpisy są usuwane (LRU). Domyślnie 2000. Dostosuj do pojemności bazy danych i przewidywanego zróżnicowania zapytań.</value>
   </data>
   <data name="OpenAI API Token" xml:space="preserve">
     <value>Klucz API OpenAI</value>
@@ -190,7 +190,7 @@
     <value>Link do polityki prywatności wyświetlany w stopce i asystencie AI. Pozostaw puste, aby ukryć.</value>
   </data>
   <data name="The logo of the project displayed in the navbar and footer. Support jpg, png, svg." xml:space="preserve">
-    <value>Logo projektu wyświetlany w pasku nawigacyjnym i stopce. Obsługiwane formaty: jpg, png, svg.</value>
+    <value>Logo projektu wyświetlane w pasku nawigacyjnym i stopce. Obsługiwane formaty: jpg, png, svg.</value>
   </data>
   <data name="The maximum number of comments a user can post per day." xml:space="preserve">
     <value>Maksymalna liczba komentarzy, które użytkownik może opublikować w ciągu dnia.</value>
@@ -214,4 +214,7 @@
     <value>Po włączeniu, odwiedzający muszą się zalogować przed czytaniem dokumentów, wyszukiwaniem, przeglądaniem obrazów dokumentów lub przeglądaniem drzewa dokumentacji.</value>
   </data>
 
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Główny przełącznik wyszukiwania semantycznego (wektorowego). Gdy jest włączony i model osadzania jest skonfigurowany, wyniki wyszukiwania wyświetlają zieloną plakietkę „Wyszukiwanie oparte na AI (Baza wektorowa)” i używają rankingu podobieństwa kosinusowego. Gdy jest wyłączony lub nieskonfigurowany, wyszukiwanie po cichu wraca do dopasowywania słów kluczowych. Wymaga punktu końcowego osadzania i modelu osadzania.</value>
+  </data>
 </root>

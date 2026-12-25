@@ -22,7 +22,7 @@
     <value>Документация</value>
   </data>
   <data name="No properdocs.yml found, or the first document could not be located. Please check your repository configuration." xml:space="preserve">
-    <value>Не найден файл properdocs.yml или не удалось locate первый документ. Проверьте конфигурацию репозитория.</value>
+    <value>Не найден файл properdocs.yml или не удалось найти первый документ. Проверьте конфигурацию репозитория.</value>
   </data>
 
 </root>

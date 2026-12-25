@@ -22,7 +22,7 @@
     <value>文件</value>
   </data>
   <data name="No properdocs.yml found, or the first document could not be located. Please check your repository configuration." xml:space="preserve">
-    <value>未找到正確的 properdocs.yml，或無法定位第一個文檔。請檢查您的儲存庫配置。</value>
+    <value>找不到 properdocs.yml，或無法定位第一個文件。請檢查您的儲存庫設定。</value>
   </data>
 
 </root>

@@ -214,4 +214,7 @@
     <value>Ketika diaktifkan, pengunjung harus masuk sebelum membaca dokumen, mencari, melihat gambar dokumen, atau menjelajahi pohon dokumentasi.</value>
   </data>
 
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Sakelar utama untuk pencarian semantik (berbasis vektor). Saat diaktifkan dan model embedding dikonfigurasi, hasil pencarian menampilkan lencana hijau "Pencarian berbasis AI (Basis Data Vektor)" dan menggunakan peringkat kemiripan kosinus. Saat dinonaktifkan atau belum dikonfigurasi, pencarian otomatis kembali ke pencocokan kata kunci. Memerlukan Embedding Endpoint dan Embedding Model.</value>
+  </data>
 </root>
