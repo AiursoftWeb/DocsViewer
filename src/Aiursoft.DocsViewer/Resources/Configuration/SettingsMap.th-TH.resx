@@ -217,4 +217,10 @@
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>สวิตช์หลักสำหรับการค้นหาเชิงความหมาย (แบบเวกเตอร์) เมื่อเปิดใช้งานและตั้งค่าโมเดลการฝังแล้ว ผลลัพธ์การค้นหาจะแสดงป้ายสีเขียว "การค้นหาด้วย AI (ฐานข้อมูลเวกเตอร์)" และจัดอันดับด้วยความคล้ายคลึงแบบโคไซน์ หากปิดใช้งานหรือไม่ได้ตั้งค่า ระบบจะกลับไปใช้การจับคู่คำสำคัญโดยอัตโนมัติ ต้องตั้งค่า Embedding Endpoint และ Embedding Model</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>ภาพตัวอย่างโซเชียลเริ่มต้น</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>ภาพตัวอย่างเริ่มต้นที่ใช้สำหรับการ์ด OpenGraph และ Twitter เมื่อหน้าเว็บไม่มีภาพที่ฝังอยู่ ขนาดที่แนะนำ: 1200x630 PNG หรือ JPG</value>
+  </data>
 </root>

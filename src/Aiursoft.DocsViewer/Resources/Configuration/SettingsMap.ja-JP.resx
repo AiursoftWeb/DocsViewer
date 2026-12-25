@@ -217,4 +217,10 @@
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>セマンティック（ベクトルベース）検索のマスタースイッチです。有効化され、埋め込みモデルが設定されている場合、検索結果には緑色の「AI ベースの検索（ベクトルデータベース）」バッジが表示され、コサイン類似度でランキングされます。無効または未設定の場合、検索は自動的にキーワード一致にフォールバックします。埋め込みエンドポイントと埋め込みモデルが必要です。</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>デフォルトのソーシャル共有画像</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>ページに埋め込み画像がない場合に OpenGraph および Twitter カードで使用されるデフォルトのプレビュー画像です。推奨サイズ: 1200x630 の PNG または JPG。</value>
+  </data>
 </root>

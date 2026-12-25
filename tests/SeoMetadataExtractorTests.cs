@@ -145,4 +145,75 @@ public class SeoMetadataExtractorTests
         Assert.AreEqual("summary", svgLogoFallback.TwitterCard);
         Assert.AreEqual("https://docs.anduinos.com/apple-touch-icon.png", svgLogoFallback.ImageUrl);
     }
+
+    [TestMethod]
+    public void BuildSocialMeta_UsesDefaultSocialImageWithLargeCardWhenDocumentHasNoRasterImage()
+    {
+        var textOnlyWithDefault = SeoMetadataExtractor.BuildSocialMeta(
+            type: "article",
+            title: "Release Notes",
+            description: "Release notes summary",
+            url: "https://docs.anduinos.com/Release-Notes/2.0.8.html",
+            siteName: "AnduinOS Docs",
+            renderedHtml: "<p><img src=\"/download/doc-images/logo.svg\" />Text only</p>",
+            configuredLogoUrl: "/logo.svg",
+            baseUrl: "https://docs.anduinos.com",
+            defaultSocialImageUrl: "/download/social-image/og-docs.png");
+
+        Assert.AreEqual("summary_large_image", textOnlyWithDefault.TwitterCard);
+        Assert.AreEqual("https://docs.anduinos.com/download/social-image/og-docs.png", textOnlyWithDefault.ImageUrl);
+
+        var withDocScreenshot = SeoMetadataExtractor.BuildSocialMeta(
+            type: "article",
+            title: "Install Guide",
+            description: "Guide description",
+            url: "https://docs.anduinos.com/Install/Guide.html",
+            siteName: "AnduinOS Docs",
+            renderedHtml: "<p><img src=\"/download/doc-images/step1.png\" /></p>",
+            configuredLogoUrl: "/logo.svg",
+            baseUrl: "https://docs.anduinos.com",
+            defaultSocialImageUrl: "https://www.anduinos.com/images/og/og-home.png");
+
+        Assert.AreEqual("summary_large_image", withDocScreenshot.TwitterCard);
+        Assert.AreEqual("https://docs.anduinos.com/download/doc-images/step1.png", withDocScreenshot.ImageUrl);
+
+        var svgDefaultIgnored = SeoMetadataExtractor.BuildSocialMeta(
+            type: "website",
+            title: "AnduinOS Docs",
+            description: "Docs home",
+            url: "https://docs.anduinos.com/",
+            siteName: "AnduinOS Docs",
+            renderedHtml: "<p>Text only</p>",
+            configuredLogoUrl: "/logo.svg",
+            baseUrl: "https://docs.anduinos.com",
+            defaultSocialImageUrl: "/download/social-image/vector.svg");
+
+        Assert.AreEqual("summary", svgDefaultIgnored.TwitterCard);
+        Assert.AreEqual("https://docs.anduinos.com/apple-touch-icon.png", svgDefaultIgnored.ImageUrl);
+    }
+
+    [TestMethod]
+    public void ResolveConfiguredImageUrl_SupportsSafeExternalUrlsAndStorageRelativePaths()
+    {
+        Assert.IsNull(SeoMetadataExtractor.ResolveConfiguredImageUrl("   ", _ => "/download/unused"));
+        Assert.AreEqual(
+            "https://www.anduinos.com/images/og/og-home.png",
+            SeoMetadataExtractor.ResolveConfiguredImageUrl(
+                " https://www.anduinos.com/images/og/og-home.png ",
+                _ => throw new AssertFailedException("Should not invoke storage resolver for https URL.")));
+        Assert.AreEqual(
+            "/images/og-home.png",
+            SeoMetadataExtractor.ResolveConfiguredImageUrl(
+                "/images/og-home.png",
+                _ => throw new AssertFailedException("Should not invoke storage resolver for rooted URL.")));
+        Assert.AreEqual(
+            "https://docs.anduinos.com/download/social-image/card.png",
+            SeoMetadataExtractor.ResolveConfiguredImageUrl(
+                "social-image/card.png",
+                path => $"https://docs.anduinos.com/download/{path}"));
+        Assert.IsNull(
+            SeoMetadataExtractor.ResolveConfiguredImageUrl(
+                "//evil.example/card.png",
+                _ => string.Empty));
+    }
 }

@@ -217,4 +217,10 @@
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>Pääkytkin semanttiselle (vektoripohjaiselle) haulle. Kun tämä on käytössä ja upotusmalli on määritetty, hakutulokset näyttävät vihreän "Tekoälypohjainen haku (vektoritietokanta)" -merkin ja käyttävät kosinisamankaltaisuusjärjestystä. Kun se ei ole käytössä tai sitä ei ole määritetty, haku palaa huomaamatta avainsanahakuun. Vaatii upotuspäätepisteen ja upotusmallin.</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>Oletusarvoinen some-esikatselukuva</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>Oletusarvoinen esikatselukuva OpenGraph- ja Twitter-korteille, kun sivulla ei ole upotettua kuvaa. Suositeltu koko: 1200x630 PNG tai JPG.</value>
+  </data>
 </root>

@@ -9,6 +9,7 @@ public class SettingsMap
     public const string BrandHomeUrl = "BrandHomeUrl";
     public const string PrivacyPolicyUrl = "PrivacyPolicyUrl";
     public const string ProjectLogo = "ProjectLogo";
+    public const string DefaultSocialImage = "DefaultSocialImage";
     public const string AllowUserAdjustNickname = "Allow_User_Adjust_Nickname";
     public const string RequireLoginToRead = "RequireLoginToRead";
     public const string Icp = "Icp";
@@ -109,6 +110,17 @@ public class SettingsMap
             DefaultValue = "",
             Subfolder = "project-logo",
             AllowedExtensions = "jpg png svg",
+            MaxSizeInMb = 5
+        },
+        new GlobalSettingDefinition
+        {
+            Key = DefaultSocialImage,
+            Name = Localizer["Default Social Image"],
+            Description = Localizer["Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG."],
+            Type = SettingType.File,
+            DefaultValue = "",
+            Subfolder = "social-image",
+            AllowedExtensions = "jpg jpeg png webp",
             MaxSizeInMb = 5
         },
         new GlobalSettingDefinition

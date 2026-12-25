@@ -187,4 +187,10 @@
     <value>Kada je omogućeno, posjetitelji se moraju prijaviti prije čitanja dokumenata, pretraživanja, pregleda slika dokumenata ili pregleda stabla dokumentacije.</value>
   </data>
 
+  <data name="Default Social Image" xml:space="preserve">
+    <value>Zadana slika za društvene mreže</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>Zadana slika pregleda za OpenGraph i Twitter kartice kada stranica nema ugrađenu sliku. Preporučena veličina: 1200x630 PNG ili JPG.</value>
+  </data>
 </root>

@@ -82,6 +82,10 @@ public class DocumentsController(
             var logoUrl = !string.IsNullOrWhiteSpace(logoPath)
                 ? storageService.RelativePathToInternetUrl(logoPath, HttpContext)
                 : null;
+            var defaultSocialImageSetting = await globalSettingsService.GetSettingValueAsync(SettingsMap.DefaultSocialImage);
+            var defaultSocialImageUrl = SeoMetadataExtractor.ResolveConfiguredImageUrl(
+                defaultSocialImageSetting,
+                imagePath => storageService.RelativePathToInternetUrl(imagePath, HttpContext));
 
             seo = new UiStackSeoViewModel
             {
@@ -97,7 +101,8 @@ public class DocumentsController(
                 siteName: projectName,
                 renderedHtml: null,
                 configuredLogoUrl: logoUrl,
-                baseUrl: baseUrl);
+                baseUrl: baseUrl,
+                defaultSocialImageUrl: defaultSocialImageUrl);
         }
         else if (noIndex)
         {
@@ -363,6 +368,10 @@ public class DocumentsController(
             var logoUrl = !string.IsNullOrWhiteSpace(logoPath)
                 ? storageService.RelativePathToInternetUrl(logoPath, HttpContext)
                 : null;
+            var defaultSocialImageSetting = await globalSettingsService.GetSettingValueAsync(SettingsMap.DefaultSocialImage);
+            var defaultSocialImageUrl = SeoMetadataExtractor.ResolveConfiguredImageUrl(
+                defaultSocialImageSetting,
+                imagePath => storageService.RelativePathToInternetUrl(imagePath, HttpContext));
             var effectiveLanguage = localized != null
                 ? currentCulture
                 : !string.IsNullOrWhiteSpace(doc.SourceCulture)
@@ -415,7 +424,8 @@ public class DocumentsController(
                 siteName: projectName,
                 renderedHtml: html,
                 configuredLogoUrl: logoUrl,
-                baseUrl: baseUrl);
+                baseUrl: baseUrl,
+                defaultSocialImageUrl: defaultSocialImageUrl);
         }
 
         return this.StackView(new DetailViewModel

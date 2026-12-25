@@ -149,6 +149,10 @@ public class HomeController(
         var logoUrl = !string.IsNullOrWhiteSpace(logoPath)
             ? storageService.RelativePathToInternetUrl(logoPath, HttpContext)
             : null;
+        var defaultSocialImageSetting = await globalSettingsService.GetSettingValueAsync(SettingsMap.DefaultSocialImage);
+        var defaultSocialImageUrl = SeoMetadataExtractor.ResolveConfiguredImageUrl(
+            defaultSocialImageSetting,
+            imagePath => storageService.RelativePathToInternetUrl(imagePath, HttpContext));
 
         var seo = new UiStackSeoViewModel
         {
@@ -174,7 +178,8 @@ public class HomeController(
             siteName: projectName,
             renderedHtml: renderedHtml,
             configuredLogoUrl: logoUrl,
-            baseUrl: baseUrl);
+            baseUrl: baseUrl,
+            defaultSocialImageUrl: defaultSocialImageUrl);
 
         return (seo, socialMeta);
     }

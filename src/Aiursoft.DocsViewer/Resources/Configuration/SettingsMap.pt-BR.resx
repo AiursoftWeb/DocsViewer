@@ -217,4 +217,10 @@
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>Chave principal para pesquisa semântica (baseada em vetores). Quando ativada e o modelo de embedding estiver configurado, os resultados exibem um selo verde "Pesquisa baseada em IA (Banco de Dados Vetorial)" e usam classificação por similaridade de cosseno. Quando desativada ou não configurada, a pesquisa volta silenciosamente para correspondência de palavras-chave. Requer Endpoint de Embedding e Modelo de Embedding.</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>Imagem social padrão</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>Imagem de pré-visualização padrão usada em cartões OpenGraph e Twitter quando uma página não possui imagem incorporada. Tamanho recomendado: 1200x630 PNG ou JPG.</value>
+  </data>
 </root>
