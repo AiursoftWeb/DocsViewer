@@ -225,7 +225,35 @@ public class FloatingAssistantBrowserTests : BrowserTestBase
             await Expect(assistantMsg.Locator(".doc-trail-details .doc-timeline-step.is-done").First).ToContainTextAsync($"{docKey} UEFI");
             await assistantMsg.Locator(".doc-trail-summary").ClickAsync();
             await Expect(assistantMsg.Locator(".doc-assistant-sources .doc-source-chip")).ToContainTextAsync($"{docKey} Installation Guide");
+            await AssertAllAssistantSvgsBoundedAndNoOverflowAsync("desktop-normal-grounded-answer");
             await MaybeScreenshotAsync("04-desktop-grounded-answer.png");
+
+            // 6a. Desktop expand toggle widens the panel smoothly, shows active state, and toggles back cleanly
+            var expandBtn = Page.Locator("#doc-assistant-expand");
+            await Expect(expandBtn).ToBeVisibleAsync();
+            await Expect(expandBtn).ToHaveAttributeAsync("aria-pressed", "false");
+            var normalPanelBox = await Page.Locator("#doc-assistant-panel").BoundingBoxAsync();
+            Assert.IsNotNull(normalPanelBox);
+
+            await expandBtn.ClickAsync();
+            await Expect(Page.Locator("#doc-assistant-widget")).ToHaveClassAsync(new Regex("\\bis-expanded\\b"));
+            await Expect(expandBtn).ToHaveAttributeAsync("aria-pressed", "true");
+            await Page.WaitForFunctionAsync("() => document.getElementById('doc-assistant-panel').getBoundingClientRect().width >= 660");
+            var expandedPanelBox = await Page.Locator("#doc-assistant-panel").BoundingBoxAsync();
+            Assert.IsNotNull(expandedPanelBox);
+            Assert.IsGreaterThan(normalPanelBox.Width + 200, expandedPanelBox.Width,
+                $"Expected expanded desktop panel to be significantly wider than normal ({normalPanelBox.Width}px), got {expandedPanelBox.Width}px.");
+            await AssertAllAssistantSvgsBoundedAndNoOverflowAsync("desktop-expanded-grounded-answer");
+            await MaybeScreenshotAsync("04b-desktop-expanded-answer.png");
+
+            await expandBtn.ClickAsync();
+            await Expect(Page.Locator("#doc-assistant-widget")).Not.ToHaveClassAsync(new Regex("\\bis-expanded\\b"));
+            await Expect(expandBtn).ToHaveAttributeAsync("aria-pressed", "false");
+            await Page.WaitForFunctionAsync("() => document.getElementById('doc-assistant-panel').getBoundingClientRect().width <= 420");
+            var restoredPanelBox = await Page.Locator("#doc-assistant-panel").BoundingBoxAsync();
+            Assert.IsNotNull(restoredPanelBox);
+            Assert.IsLessThan(expandedPanelBox.Width - 200, restoredPanelBox.Width,
+                $"Expected restored panel width to shrink back from {expandedPanelBox.Width}px, got {restoredPanelBox.Width}px.");
 
             // 6b. Click '+' (New conversation), verify welcome state + badge '1', then switch back to old conversation via history popover!
             await Page.Locator("#doc-assistant-new").ClickAsync();
@@ -249,14 +277,17 @@ public class FloatingAssistantBrowserTests : BrowserTestBase
             StringAssert.Contains(systemPrompt, $"Title: {docKey} Installation Guide");
             StringAssert.Contains(systemPrompt, "## BIOS Preparation");
 
-            // 7. Mobile viewport (390x844): verify 75dvh Bottom Sheet geometry & zero horizontal overflow
+            // 7. Mobile viewport (390x844): verify expand button is hidden, 75dvh Bottom Sheet geometry holds even if expanded, and zero oversized SVGs or horizontal overflow
+            await expandBtn.ClickAsync();
+            await Expect(Page.Locator("#doc-assistant-widget")).ToHaveClassAsync(new Regex("\\bis-expanded\\b"));
             await Page.SetViewportSizeAsync(390, 844);
+            await Expect(expandBtn).ToBeHiddenAsync();
+            await Page.WaitForFunctionAsync("() => document.getElementById('doc-assistant-panel').getBoundingClientRect().width <= 390");
             var panelBox = await Page.Locator("#doc-assistant-panel").BoundingBoxAsync();
             Assert.IsNotNull(panelBox);
             Assert.IsTrue(panelBox.Width is >= 360 and <= 390, $"Expected mobile bottom sheet width within viewport, got {panelBox.Width}");
             Assert.IsTrue(panelBox.Height is >= 580 and <= 670, $"Expected ~75dvh (~633px) mobile bottom sheet height, got {panelBox.Height}");
-            var hasHorizontalOverflow = await Page.EvaluateAsync<bool>("() => document.documentElement.scrollWidth > window.innerWidth");
-            Assert.IsFalse(hasHorizontalOverflow, "Mobile bottom sheet must not cause horizontal page overflow.");
+            await AssertAllAssistantSvgsBoundedAndNoOverflowAsync("mobile-bottom-sheet");
             await MaybeScreenshotAsync("05-mobile-bottom-sheet.png");
         }
         finally
@@ -385,5 +416,41 @@ public class FloatingAssistantBrowserTests : BrowserTestBase
             }
             await provider.StopAsync();
         }
+    }
+
+    private async Task AssertAllAssistantSvgsBoundedAndNoOverflowAsync(string stageLabel)
+    {
+        var violations = await Page.EvaluateAsync<string[]>(@"() => {
+            const problems = [];
+            const widget = document.getElementById('doc-assistant-widget');
+            const panel = document.getElementById('doc-assistant-panel');
+            if (!widget || !panel) {
+                return ['Missing #doc-assistant-widget or #doc-assistant-panel'];
+            }
+            if (document.documentElement.scrollWidth > window.innerWidth + 1) {
+                problems.push(`Document horizontal overflow: scrollWidth=${document.documentElement.scrollWidth} > innerWidth=${window.innerWidth}`);
+            }
+            if (panel.scrollWidth > panel.clientWidth + 1) {
+                problems.push(`Panel horizontal overflow: scrollWidth=${panel.scrollWidth} > clientWidth=${panel.clientWidth}`);
+            }
+            for (const svg of widget.querySelectorAll('svg')) {
+                const style = window.getComputedStyle(svg);
+                if (style.display === 'none' || style.visibility === 'hidden') {
+                    continue;
+                }
+                const rect = svg.getBoundingClientRect();
+                if (rect.width === 0 && rect.height === 0) {
+                    continue;
+                }
+                if (rect.width > 36 || rect.height > 36) {
+                    const parentClass = svg.parentElement ? svg.parentElement.className : '';
+                    problems.push(`Oversized SVG (${Math.round(rect.width)}x${Math.round(rect.height)}) inside '${parentClass}'`);
+                }
+            }
+            return problems;
+        }");
+
+        Assert.AreEqual(0, violations.Length,
+            $"Visual layout violations at [{stageLabel}]: {string.Join("; ", violations)}");
     }
 }
