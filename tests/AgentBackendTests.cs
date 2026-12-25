@@ -382,7 +382,10 @@ public sealed class AgentBackendTests
 
     [TestMethod]
     [DataRow("Answer [D1] [D2]", true, true)]
+    [DataRow("Answer [D1, D2]", true, true)]
+    [DataRow("Based on [Debian](https://debian.org) and [Desktop] docs [D1] [D2]", true, true)]
     [DataRow("Answer [D99]", true, false)]
+    [DataRow("Answer [D1, D99]", true, false)]
     [DataRow("Answer without citations", true, false)]
     [DataRow("Answer [D1]", false, false)]
     public async Task AnswerChecksCitationProvenance(string text, bool search, bool accepted)

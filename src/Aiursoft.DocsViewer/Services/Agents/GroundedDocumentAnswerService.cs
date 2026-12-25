@@ -281,19 +281,41 @@ public sealed class GroundedDocumentAnswerService : IDocumentTurnExecutor
             }
         }
 
-        var used = Regex.Matches(result.FinalText, @"\[D[^\]\r\n]*\]", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1))
+        var normalizedText = NormalizeGroupedCitations(result.FinalText);
+        var used = Regex.Matches(normalizedText, @"\[D\d+\](?!\()", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1))
             .Select(match => match.Value)
             .Distinct(StringComparer.Ordinal)
             .ToArray();
         if (used.Length == 0 || used.Any(label => !availableByLabel.ContainsKey(label)))
+        {
+            logger?.LogWarning(
+                "Document agent answer rejected by citation validation. UsedLabels: {UsedLabels}; AvailableCount: {AvailableCount}; AnswerLength: {AnswerLength}.",
+                string.Join(",", used),
+                availableByLabel.Count,
+                normalizedText.Length);
             return Finish(new GroundedDocumentAnswer(insufficientText, [], false, DocumentAnswerStatus.InsufficientEvidence));
+        }
 
         var resolvedCitations = used.Select(label => availableByLabel[label]).ToArray();
         var committedTurnCitations = currentTurnSearched ? searchTool.Citations : [];
         return Finish(
-            new GroundedDocumentAnswer(result.FinalText, resolvedCitations, true),
+            new GroundedDocumentAnswer(normalizedText, resolvedCitations, true),
             committedTranscript ?? result.Transcript,
             committedTurnCitations);
+    }
+
+    private static string NormalizeGroupedCitations(string text)
+    {
+        return Regex.Replace(
+            text,
+            @"\[D(\d+(?:\s*[,，、;]\s*D?\d+)+)\](?!\()",
+            match =>
+            {
+                var ids = Regex.Matches(match.Groups[1].Value, @"\d+", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+                return string.Concat(ids.Select(id => $"[D{id.Value}]"));
+            },
+            RegexOptions.CultureInvariant,
+            TimeSpan.FromSeconds(1));
     }
 
     private void LogModelException(Exception exception, int iteration)

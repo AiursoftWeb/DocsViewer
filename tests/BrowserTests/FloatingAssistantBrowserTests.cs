@@ -216,6 +216,10 @@ public class FloatingAssistantBrowserTests : BrowserTestBase
             await Expect(citationPopover.Locator(".doc-citation-popover-title")).ToContainTextAsync($"{docKey} Installation Guide");
             await Expect(citationPopover.Locator(".doc-citation-popover-path")).ToContainTextAsync($"guides/{docKey}-install.md");
             await Expect(assistantMsg.Locator(".doc-trail-summary")).ToContainTextAsync("Reviewed documents");
+            var bookIconBox = await assistantMsg.Locator(".doc-trail-summary > svg").First.BoundingBoxAsync();
+            Assert.IsNotNull(bookIconBox, "Expected book icon SVG inside .doc-trail-summary.");
+            Assert.IsTrue(bookIconBox.Width <= 20 && bookIconBox.Height <= 20,
+                $"Expected compact book icon SVG (<=20px), but got {bookIconBox.Width}x{bookIconBox.Height}.");
             await Expect(assistantMsg.Locator(".doc-trail-details")).Not.ToHaveAttributeAsync("open", "");
             await assistantMsg.Locator(".doc-trail-summary").ClickAsync();
             await Expect(assistantMsg.Locator(".doc-trail-details .doc-timeline-step.is-done").First).ToContainTextAsync($"{docKey} UEFI");
