@@ -155,6 +155,47 @@ public class EmbeddingRetryTests
         StringAssert.Contains(input, "\n...\n");
     }
 
+    [TestMethod]
+    public async Task BackgroundEmbeddingIncludesMiddleHeadingsOnlyForLongDocuments()
+    {
+        _db.Documents.Remove(_item);
+        _db.Documents.AddRange(
+            new Document
+            {
+                Title = "Short Guide",
+                Category = "test",
+                FilePath = "test/short.md",
+                FileLastModified = DateTime.UtcNow,
+                Content = "## Intro\n\nShort body.\n\n### Details\n\nMore info."
+            },
+            new Document
+            {
+                Title = "System Tweaks",
+                Category = "test",
+                FilePath = "test/long.md",
+                FileLastModified = DateTime.UtcNow,
+                Content = "## Intro\n\n" + new string('a', 7000) +
+                          "\n\n### Why MGLRU `min_ttl_ms` stays at `0`\n\nDetailed rationale.\n\n" +
+                          new string('b', 7000) + "\n\n## End\n\nTail text."
+            });
+        await _db.SaveChangesAsync();
+
+        using var handler = new EmbeddingHandler { ContextLimit = 8192 };
+        var retry = new RetryEngine(NullLogger<RetryEngine>.Instance);
+        var job = new GenerateEmbeddingsJob(_db, _settings, handler, retry, NullLogger<GenerateEmbeddingsJob>.Instance);
+
+        await job.ExecuteAsync();
+
+        Assert.HasCount(2, handler.Inputs);
+        var shortInput = handler.Inputs.Single(x => x.StartsWith("Short Guide", StringComparison.Ordinal));
+        Assert.IsFalse(shortInput.Contains("Sections:", StringComparison.Ordinal));
+
+        var longInput = handler.Inputs.Single(x => x.StartsWith("System Tweaks", StringComparison.Ordinal));
+        StringAssert.Contains(longInput, "Sections:");
+        StringAssert.Contains(longInput, "Why MGLRU min_ttl_ms stays at 0");
+        Assert.IsTrue(longInput.Length <= 8192);
+    }
+
     private sealed class EmbeddingHandler : HttpMessageHandler, IHttpClientFactory
     {
         public List<string> Inputs { get; } = [];

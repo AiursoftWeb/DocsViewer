@@ -230,8 +230,23 @@ public sealed class DocumentSearchAgentTool(
             return Math.Clamp(exact - 150, 0, Math.Max(0, content.Length - ExcerptLength));
         }
 
-        var rawTokens = Regex.Split(query, @"[\s,.;:!?/\\|()\[\]{}""'`]+", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100))
-            .Where(token => token.Length >= 2)
+        var splitTokens = Regex.Split(query, @"[\s,.;:!?/\\|()\[\]{}""'`]+", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100))
+            .Where(token => token.Length >= 2);
+        var expandedTokens = new List<string>();
+        foreach (var token in splitTokens)
+        {
+            expandedTokens.Add(token);
+            // For unspaced mixed-script queries (e.g. "为什么不开MGLRU" or "设置min_ttl_ms"),
+            // also extract embedded ASCII technical identifiers so excerpt anchoring still hits.
+            if (token.Any(ch => ch > 0x7F))
+            {
+                foreach (Match match in Regex.Matches(token, @"[A-Za-z0-9][A-Za-z0-9._-]{1,}", RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100)))
+                {
+                    expandedTokens.Add(match.Value);
+                }
+            }
+        }
+        var rawTokens = expandedTokens
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Take(16)
             .ToArray();

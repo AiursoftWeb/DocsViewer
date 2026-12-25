@@ -3,6 +3,7 @@ using Aiursoft.Canon;
 using Aiursoft.Canon.BackgroundJobs;
 using Aiursoft.DocsViewer.Configuration;
 using Aiursoft.DocsViewer.Entities;
+using Aiursoft.DocsViewer.Services.Agents;
 using Aiursoft.WebTools;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
@@ -213,7 +214,29 @@ public class GenerateEmbeddingsJob(
         var sb = new StringBuilder();
         sb.AppendLine(doc.Title);
         if (!string.IsNullOrWhiteSpace(doc.Content))
+        {
+            // Long documents get head+tail truncated at MaxInputCharacters, which would otherwise
+            // drop middle section headings from the embedding vector. Prepend a bounded outline
+            // only when truncation will occur so short documents stay unchanged.
+            if (doc.Content.Length > MaxInputCharacters)
+            {
+                var headings = CurrentDocumentContextProvider.ExtractOutlineHeadings(
+                    doc.Content,
+                    maxHeadings: 32,
+                    prioritizeTopLevel: true);
+                if (headings.Count > 0)
+                {
+                    var outline = string.Join(" | ", headings.Select(h => h.TrimStart('#', ' ')));
+                    if (outline.Length > 1000)
+                    {
+                        outline = outline[..1000];
+                    }
+                    sb.Append("Sections: ");
+                    sb.AppendLine(outline);
+                }
+            }
             sb.Append(doc.Content);
+        }
         return sb.ToString();
     }
 

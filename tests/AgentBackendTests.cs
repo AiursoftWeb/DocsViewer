@@ -725,4 +725,37 @@ public sealed class AgentBackendTests
         cancellation.Cancel();
         await Assert.ThrowsAsync<OperationCanceledException>(() => service.AnswerAsync("user", "question", cancellation.Token));
     }
+
+    [TestMethod]
+    public async Task SearchAnchorsExcerptForMixedScriptUnspacedTechnicalQueries()
+    {
+        using var fixture = new Fixture(vectorEnabled: true);
+        var content = "# System Tweaks\n\nIntro prose.\n\n" +
+                      new string('x', 8000) +
+                      "\n\n### Why MGLRU `min_ttl_ms` stays at `0`\n\n" +
+                      "AnduinOS keeps min_ttl_ms at 0 to avoid single-PID kernel OOM regressions.\n\n" +
+                      new string('y', 2000);
+        fixture.Db.Documents.Add(new Document
+        {
+            Category = "Skills",
+            Title = "System Tweaks and Sysctl",
+            Content = content,
+            FilePath = "Skills/System-Management/System-Tweaks-and-Sysctl.md",
+            Embedding = BitConverter.GetBytes(1f).Concat(BitConverter.GetBytes(0f)).ToArray()
+        });
+        await fixture.Db.SaveChangesAsync();
+
+        var cache = new DocumentEmbeddingCache(NullLogger<DocumentEmbeddingCache>.Instance);
+        await cache.LoadAsync(fixture.Db);
+        using var http = new HttpClient(new Handler("{\"embeddings\":[[1,0]]}"));
+        var vector = new DocumentVectorSearchService(fixture.Db, cache, fixture.Settings, new Factory(http), NullLogger<DocumentVectorSearchService>.Instance);
+        using var services = new ServiceCollection().AddLogging().AddRouting().BuildServiceProvider();
+        var tool = new DocumentSearchAgentTool(fixture.Db, vector, services.GetRequiredService<LinkGenerator>(), new HttpContextAccessor());
+
+        await tool.ExecuteAsync(JToken.FromObject(new { query = "为什么不开MGLRU" }), CancellationToken.None);
+        StringAssert.Contains(tool.Citations.Last().Excerpt, "Why MGLRU `min_ttl_ms` stays at `0`");
+
+        await tool.ExecuteAsync(JToken.FromObject(new { query = "为什么不开启min_ttl_ms" }), CancellationToken.None);
+        StringAssert.Contains(tool.Citations.Last().Excerpt, "min_ttl_ms");
+    }
 }
