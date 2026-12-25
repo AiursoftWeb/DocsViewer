@@ -696,6 +696,9 @@
   <data name="Supports both environment variables and database-backed settings, with automatic priority given to environment variables for seamless overrides." xml:space="preserve">
     <value>Suportă atât variabilele de mediu, cât și setările stocate în baza de date, cu prioritate automată acordată variabilelor de mediu pentru actualizări fără probleme.</value>
   </data>
+  <data name="Sync your Git repository containing markdown files to get started." xml:space="preserve">
+    <value>Sincronizează depozitul tău Git cu fișiere Markdown pentru a începe.</value>
+  </data>
   <data name="Task Runner" xml:space="preserve">
     <value>Executor de sarcini</value>
   </data>
@@ -762,6 +765,9 @@
   <data name="Welcome" xml:space="preserve">
     <value>Bun venit</value>
   </data>
+  <data name="Welcome to DocsViewer" xml:space="preserve">
+    <value>Bun venit în DocsViewer</value>
+  </data>
   <data name="What do I need to get started?" xml:space="preserve">
     <value>De ce am nevoie pentru a începe?</value>
   </data>
@@ -814,10 +820,4 @@
     <value>API java.time disponibil</value>
   </data>
 
-  <data name="Welcome to DocsViewer" xml:space="preserve">
-    <value>Bun venit în DocsViewer</value>
-  </data>
-  <data name="Sync your Git repository containing markdown files to get started." xml:space="preserve">
-    <value>Sincronizează depozitul tău Git cu fișiere Markdown pentru a începe.</value>
-  </data>
 </root>

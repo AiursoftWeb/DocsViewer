@@ -18,10 +18,11 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
-  <data name="My Favorites" xml:space="preserve">
+      <data name="My Favorites" xml:space="preserve">
     <value>Τα αγαπημένα μου</value>
   </data>
-  <data name="You haven't favorited any documents yet." xml:space="preserve">
+  <data name="You haven&apos;t favorited any documents yet." xml:space="preserve">
     <value>Δεν έχετε προσθέσει ακόμη κανένα έγγραφο στα αγαπημένα.</value>
   </data>
+
 </root>

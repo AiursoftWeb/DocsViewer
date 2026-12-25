@@ -696,6 +696,9 @@
   <data name="Supports both environment variables and database-backed settings, with automatic priority given to environment variables for seamless overrides." xml:space="preserve">
     <value>Ortam değişkenleri ve veritabanı tabanlı ayarlar destekler, sorunsuz geçişler için ortam değişkenlerine otomatik öncelik verilir.</value>
   </data>
+  <data name="Sync your Git repository containing markdown files to get started." xml:space="preserve">
+    <value>Başlamak için Markdown dosyalarını içeren Git deponuzu senkronize edin.</value>
+  </data>
   <data name="Task Runner" xml:space="preserve">
     <value>Görev Çalıştırıcı</value>
   </data>
@@ -762,6 +765,9 @@
   <data name="Welcome" xml:space="preserve">
     <value>Hoş Geldiniz</value>
   </data>
+  <data name="Welcome to DocsViewer" xml:space="preserve">
+    <value>DocsViewer&apos;a Hoş Geldiniz</value>
+  </data>
   <data name="What do I need to get started?" xml:space="preserve">
     <value>Başlamak için neye ihtiyacım var?</value>
   </data>
@@ -814,10 +820,4 @@
     <value>java.time API mevcut</value>
   </data>
 
-  <data name="Welcome to DocsViewer" xml:space="preserve">
-    <value>DocsViewer'a Hoş Geldiniz</value>
-  </data>
-  <data name="Sync your Git repository containing markdown files to get started." xml:space="preserve">
-    <value>Başlamak için Markdown dosyalarını içeren Git deponuzu senkronize edin.</value>
-  </data>
 </root>

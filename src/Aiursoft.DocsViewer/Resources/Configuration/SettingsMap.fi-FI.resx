@@ -63,6 +63,12 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Pilkuilla erotellut BCP-47-kielikoodit, joihin dokumentit käännetään, esim. en-US, ja-JP, ko-KR, fr-FR, zh-CN. Jätä tyhjäksi tai aseta yksittäinen kieli, jos tekoälykäännös halutaan poistaa käytöstä.</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>Oletusarvoinen some-esikatselukuva</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>Oletusarvoinen esikatselukuva OpenGraph- ja Twitter-korteille, kun sivulla ei ole upotettua kuvaa. Suositeltu koko: 1200x630 PNG tai JPG.</value>
+  </data>
   <data name="Docs Repository Access Token" xml:space="preserve">
     <value>Dokumentaation varaston pääsyavain</value>
   </data>
@@ -107,6 +113,9 @@
   </data>
   <data name="Localization Model" xml:space="preserve">
     <value>Kontekstointimalli</value>
+  </data>
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Pääkytkin semanttiselle (vektoripohjaiselle) haulle. Kun tämä on käytössä ja upotusmalli on määritetty, hakutulokset näyttävät vihreän &quot;Tekoälypohjainen haku (vektoritietokanta)&quot; -merkin ja käyttävät kosinisamankaltaisuusjärjestystä. Kun se ei ole käytössä tai sitä ei ole määritetty, haku palaa huomaamatta avainsanahakuun. Vaatii upotuspäätepisteen ja upotusmallin.</value>
   </data>
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green \&quot;Search based on AI (Vector Database)\&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>Yleiskytkentä semanttiselle (vektoriin perustuvalle) haulle. Kun toiminto on käytössä ja upotusmalli on määritetty, hakutuloksissa näkyy vihreä \&quot;Tekoälyyn perustuva haku (vektoritietokanta)\&quot; -tunniste, ja tulokset järjestetään kosinimukavuuden mukaan. Kun toiminto ei ole käytössä tai sitä ei ole määritetty, haku siirtyy hiljaa sanamuotipohjaiseen hakemiseen. Vaatii upotuspalvelimen URL-osoitteen ja upotusmallin.</value>
@@ -214,13 +223,4 @@
     <value>Kun käytössä, vieraita vaaditaan kirjautumaan sisään ennen dokumenttien lukemista, hakuja, dokumenttikuvien katselua tai dokumentaatiopuun selailua.</value>
   </data>
 
-  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
-    <value>Pääkytkin semanttiselle (vektoripohjaiselle) haulle. Kun tämä on käytössä ja upotusmalli on määritetty, hakutulokset näyttävät vihreän "Tekoälypohjainen haku (vektoritietokanta)" -merkin ja käyttävät kosinisamankaltaisuusjärjestystä. Kun se ei ole käytössä tai sitä ei ole määritetty, haku palaa huomaamatta avainsanahakuun. Vaatii upotuspäätepisteen ja upotusmallin.</value>
-  </data>
-  <data name="Default Social Image" xml:space="preserve">
-    <value>Oletusarvoinen some-esikatselukuva</value>
-  </data>
-  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
-    <value>Oletusarvoinen esikatselukuva OpenGraph- ja Twitter-korteille, kun sivulla ei ole upotettua kuvaa. Suositeltu koko: 1200x630 PNG tai JPG.</value>
-  </data>
 </root>

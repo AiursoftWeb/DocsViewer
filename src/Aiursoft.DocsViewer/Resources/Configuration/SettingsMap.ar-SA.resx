@@ -63,6 +63,12 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>رموز لغة BCP-47 مفصولة بفواصل للترجمة المستندة إلى الوثائق، مثل en-US,ja-JP,ko-KR,fr-FR,zh-CN. اتركها فارغة أو اضبطها على لغة واحدة لتعطيل ترجمة الذكاء الاصطناعي.</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>صورة المشاركة الاجتماعية الافتراضية</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>صورة المعاينة الافتراضية المستخدمة لبطاقات OpenGraph و Twitter عندما لا تحتوي الصفحة على صورة مضمنة. الحجم الموصى به: 1200x630 بصيغة PNG أو JPG.</value>
+  </data>
   <data name="Docs Repository Access Token" xml:space="preserve">
     <value>رمز الوصول إلى مستودع المستندات</value>
   </data>
@@ -107,6 +113,9 @@
   </data>
   <data name="Localization Model" xml:space="preserve">
     <value>نموذج التوطين</value>
+  </data>
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>المفتاح الرئيسي للبحث الدلالي (القائم على المتجهات). عند التمكين وتكوين نموذج التضمين، تعرض نتائج البحث شارة خضراء &quot;البحث المعتمد على الذكاء الاصطناعي (قاعدة بيانات متجهة)&quot; وتستخدم ترتيب تشابه جيب التمام. عند التعطيل أو عدم التكوين، يعود البحث تلقائيًا إلى مطابقة الكلمات المفتاحية. يتطلب نقطة نهاية التضمين ونموذج التضمين.</value>
   </data>
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green \&quot;Search based on AI (Vector Database)\&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>المفتاح الرئيسي للبحث الدلالي (المستند إلى المتجهات). عند التمكين وتكوين نموذج التضمين، يعرض نتائج البحث شارة خضراء بعنوان &quot;البحث المدعوم بالذكاء الاصطناعي (قاعدة بيانات المتجهات)&quot; ويستخدم ترتيب تشابه جيب التمام. عند التعطيل أو عدم التكوين، يعود البحث بصمت إلى مطابقة الكلمات المفتاحية. يتطلب نقطة نهاية التضمين ونموذج التضمين.</value>
@@ -214,13 +223,4 @@
     <value>عند التفعيل، يجب على الزوار تسجيل الدخول قبل قراءة المستندات أو البحث أو عرض صور المستندات أو تصفح شجرة التوثيق.</value>
   </data>
 
-  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
-    <value>المفتاح الرئيسي للبحث الدلالي (القائم على المتجهات). عند التمكين وتكوين نموذج التضمين، تعرض نتائج البحث شارة خضراء "البحث المعتمد على الذكاء الاصطناعي (قاعدة بيانات متجهة)" وتستخدم ترتيب تشابه جيب التمام. عند التعطيل أو عدم التكوين، يعود البحث تلقائيًا إلى مطابقة الكلمات المفتاحية. يتطلب نقطة نهاية التضمين ونموذج التضمين.</value>
-  </data>
-  <data name="Default Social Image" xml:space="preserve">
-    <value>صورة المشاركة الاجتماعية الافتراضية</value>
-  </data>
-  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
-    <value>صورة المعاينة الافتراضية المستخدمة لبطاقات OpenGraph و Twitter عندما لا تحتوي الصفحة على صورة مضمنة. الحجم الموصى به: 1200x630 بصيغة PNG أو JPG.</value>
-  </data>
 </root>

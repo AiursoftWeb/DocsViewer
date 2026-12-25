@@ -63,6 +63,12 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Códigos de idioma BCP-47 separados por vírgulas para traduzir documentos, p. ex., en-US,ja-JP,ko-KR,fr-FR,zh-CN. Deixe vazio ou defina para um único idioma para desativar a tradução por IA.</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>Imagem social predefinida</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>Imagem de pré-visualização predefinida utilizada em cartões OpenGraph e Twitter quando uma página não tem imagem incorporada. Tamanho recomendado: 1200x630 PNG ou JPG.</value>
+  </data>
   <data name="Docs Repository Access Token" xml:space="preserve">
     <value>Token de Acesso do Repositório de Documentos</value>
   </data>
@@ -107,6 +113,9 @@
   </data>
   <data name="Localization Model" xml:space="preserve">
     <value>Modelo de Localização</value>
+  </data>
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Interruptor principal para pesquisa semântica (baseada em vetores). Quando ativado e o modelo de embedding estiver configurado, os resultados apresentam um emblema verde &quot;Pesquisa baseada em IA (Base de Dados Vetorial)&quot; e utilizam classificação por similaridade de cosseno. Quando desativado ou não configurado, a pesquisa regressa silenciosamente à correspondência de palavras-chave. Requer Endpoint de Embedding e Modelo de Embedding.</value>
   </data>
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green \&quot;Search based on AI (Vector Database)\&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>Interruptor mestre para pesquisa semântica (baseada em vetores). Quando ativado e o modelo de embedding estiver configurado, os resultados da pesquisa exibirão um selo verde &quot;Pesquisa baseada em IA (Base de Dados Vetorial)&quot; e utilizarão a ordenação por similaridade cosseno. Quando desativado ou não configurado, a pesquisa recua silenciosamente para a correspondência de palavras-chave. Requer o Ponto de Extremidade de Embedding e o Modelo de Embedding.</value>
@@ -214,13 +223,4 @@
     <value>Quando ativado, os visitantes devem iniciar sessão antes de ler documentos, pesquisar, visualizar imagens de documentos ou navegar na árvore de documentação.</value>
   </data>
 
-  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
-    <value>Interruptor principal para pesquisa semântica (baseada em vetores). Quando ativado e o modelo de embedding estiver configurado, os resultados apresentam um emblema verde "Pesquisa baseada em IA (Base de Dados Vetorial)" e utilizam classificação por similaridade de cosseno. Quando desativado ou não configurado, a pesquisa regressa silenciosamente à correspondência de palavras-chave. Requer Endpoint de Embedding e Modelo de Embedding.</value>
-  </data>
-  <data name="Default Social Image" xml:space="preserve">
-    <value>Imagem social predefinida</value>
-  </data>
-  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
-    <value>Imagem de pré-visualização predefinida utilizada em cartões OpenGraph e Twitter quando uma página não tem imagem incorporada. Tamanho recomendado: 1200x630 PNG ou JPG.</value>
-  </data>
 </root>

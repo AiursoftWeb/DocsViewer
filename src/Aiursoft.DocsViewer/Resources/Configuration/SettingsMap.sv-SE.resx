@@ -63,6 +63,12 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Kommaseparerade BCP-47-språkkoder för att översätta dokument till, t.ex. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Lämna tomt eller ange ett enda språk för att inaktivera AI-översättning.</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>Standardbild för social delning</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>Standardförhandsgranskningsbild för OpenGraph- och Twitter-kort när en sida saknar inbäddad bild. Rekommenderad storlek: 1200x630 PNG eller JPG.</value>
+  </data>
   <data name="Docs Repository Access Token" xml:space="preserve">
     <value>Dokumentlagrings åtkomsttoken</value>
   </data>
@@ -107,6 +113,9 @@
   </data>
   <data name="Localization Model" xml:space="preserve">
     <value>Lokaliseringsmodell</value>
+  </data>
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Huvudbrytare för semantisk (vektorbaserad) sökning. När den är aktiverad och embedding-modellen är konfigurerad visar sökresultaten en grön märkning &quot;AI-baserad sökning (Vektordatabas)&quot; och använder cosinuslikhetsrankning. När den är inaktiverad eller okonfigurerad faller sökningen tyst tillbaka på nyckelordsmatchning. Kräver Embedding Endpoint och Embedding Model.</value>
   </data>
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green \&quot;Search based on AI (Vector Database)\&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>Huvudströmbrytare för semantisk (vektorbaserad) sökning. När den är aktiverad och inbäddningsmodellen är konfigurerad visar sökresultaten ett grönt märke &quot;Sök baserad på AI (Vektordatabas)&quot; och använder rangordning med cosinuslikhet. När inaktiverad eller inte konfigurerad faller sökningen tyst tillbaka till nyordsmatchning. Kräver Inbäddningsändpunkt och Inbäddningsmodell.</value>
@@ -214,13 +223,4 @@
     <value>När aktiverat måste besökare logga in innan de läser dokument, söker, visar dokumentbilder eller bläddrar i dokumentationsträdet.</value>
   </data>
 
-  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
-    <value>Huvudbrytare för semantisk (vektorbaserad) sökning. När den är aktiverad och embedding-modellen är konfigurerad visar sökresultaten en grön märkning "AI-baserad sökning (Vektordatabas)" och använder cosinuslikhetsrankning. När den är inaktiverad eller okonfigurerad faller sökningen tyst tillbaka på nyckelordsmatchning. Kräver Embedding Endpoint och Embedding Model.</value>
-  </data>
-  <data name="Default Social Image" xml:space="preserve">
-    <value>Standardbild för social delning</value>
-  </data>
-  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
-    <value>Standardförhandsgranskningsbild för OpenGraph- och Twitter-kort när en sida saknar inbäddad bild. Rekommenderad storlek: 1200x630 PNG eller JPG.</value>
-  </data>
 </root>

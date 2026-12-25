@@ -63,6 +63,12 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Belgeleri tercüme etmek için virgülle ayrılmış BCP-47 dil kodları; örn. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Yapay zeka tercümesini devre dışı bırakmak için boş bırakın veya tek bir dile ayarlayın.</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>Varsayılan Sosyal Paylaşım Görseli</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>Bir sayfada gömülü görsel bulunmadığında OpenGraph ve Twitter kartları için kullanılan varsayılan önizleme görseli. Önerilen boyut: 1200x630 PNG veya JPG.</value>
+  </data>
   <data name="Docs Repository Access Token" xml:space="preserve">
     <value>Belge Deposu Erişim Belirteci</value>
   </data>
@@ -107,6 +113,9 @@
   </data>
   <data name="Localization Model" xml:space="preserve">
     <value>Yerelleştirme Modeli</value>
+  </data>
+  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
+    <value>Anlamsal (vektör tabanlı) arama için ana anahtar. Etkinleştirildiğinde ve gömme modeli yapılandırıldığında, arama sonuçları yeşil bir &quot;Yapay Zeka Tabanlı Arama (Vektör Veritabanı)&quot; rozeti gösterir ve kosinüs benzerliği sıralamasını kullanır. Devre dışı bırakıldığında veya yapılandırılmadığında arama sessizce anahtar kelime eşleştirmesine döner. Gömme Uç Noktası ve Gömme Modeli gerektirir.</value>
   </data>
   <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green \&quot;Search based on AI (Vector Database)\&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
     <value>Anlamsal (vektör tabanlı) arama için ana açma/kapama düğmesi. Etkinleştirildiğinde ve yerleştirme modeli yapılandırıldığında, arama sonuçları yeşil bir \&quot;Yapay Zeka (Vektör Veritabanı) Tabanlı Arama\&quot; rozeti gösterir ve kosinüs benzerliği sıralamasını kullanır. Devre dışı bırakıldığında veya yapılandırılmadığında, arama sessizce anahtar kelime eşlemeye geri döner. Gömme Uç Noktası ve Gömme Modeli gerektirir.</value>
@@ -214,13 +223,4 @@
     <value>Etkinleştirildiğinde, ziyaretçilerin belgeleri okumadan, arama yapmadan, belge görüntülerini görüntülemeden veya belgeleme ağacını gezmeden önce oturum açması gerekir.</value>
   </data>
 
-  <data name="Master switch for semantic (vector-based) search. When enabled and the embedding model is configured, search results display a green &quot;Search based on AI (Vector Database)&quot; badge and use cosine similarity ranking. When disabled or not configured, search silently falls back to keyword matching. Requires Embedding Endpoint and Embedding Model." xml:space="preserve">
-    <value>Anlamsal (vektör tabanlı) arama için ana anahtar. Etkinleştirildiğinde ve gömme modeli yapılandırıldığında, arama sonuçları yeşil bir "Yapay Zeka Tabanlı Arama (Vektör Veritabanı)" rozeti gösterir ve kosinüs benzerliği sıralamasını kullanır. Devre dışı bırakıldığında veya yapılandırılmadığında arama sessizce anahtar kelime eşleştirmesine döner. Gömme Uç Noktası ve Gömme Modeli gerektirir.</value>
-  </data>
-  <data name="Default Social Image" xml:space="preserve">
-    <value>Varsayılan Sosyal Paylaşım Görseli</value>
-  </data>
-  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
-    <value>Bir sayfada gömülü görsel bulunmadığında OpenGraph ve Twitter kartları için kullanılan varsayılan önizleme görseli. Önerilen boyut: 1200x630 PNG veya JPG.</value>
-  </data>
 </root>

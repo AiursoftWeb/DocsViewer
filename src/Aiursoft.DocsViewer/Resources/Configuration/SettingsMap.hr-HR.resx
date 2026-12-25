@@ -57,6 +57,12 @@
   <data name="Comma-separated BCP-47 language codes to translate documents into, e.g. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Leave empty or set to a single language to disable AI translation." xml:space="preserve">
     <value>Kodovi jezika BCP-47 odvojeni zarezima za prijevode dokumenata, npr. en-US,ja-JP,ko-KR,fr-FR,zh-CN. Ostavite prazno ili postavite na jedan jezik za onemogućavanje AI prijevoda.</value>
   </data>
+  <data name="Default Social Image" xml:space="preserve">
+    <value>Zadana slika za društvene mreže</value>
+  </data>
+  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
+    <value>Zadana slika pregleda za OpenGraph i Twitter kartice kada stranica nema ugrađenu sliku. Preporučena veličina: 1200x630 PNG ili JPG.</value>
+  </data>
   <data name="Docs Repository Access Token" xml:space="preserve">
     <value>Pristupni token repozitorija dokumentacije</value>
   </data>
@@ -187,10 +193,4 @@
     <value>Kada je omogućeno, posjetitelji se moraju prijaviti prije čitanja dokumenata, pretraživanja, pregleda slika dokumenata ili pregleda stabla dokumentacije.</value>
   </data>
 
-  <data name="Default Social Image" xml:space="preserve">
-    <value>Zadana slika za društvene mreže</value>
-  </data>
-  <data name="Default preview image used for OpenGraph and Twitter cards when a page has no embedded image. Recommended size: 1200x630 PNG or JPG." xml:space="preserve">
-    <value>Zadana slika pregleda za OpenGraph i Twitter kartice kada stranica nema ugrađenu sliku. Preporučena veličina: 1200x630 PNG ili JPG.</value>
-  </data>
 </root>
