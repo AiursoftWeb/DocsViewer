@@ -582,6 +582,12 @@ public sealed class DocumentConversationService : IDisposable
                 return ValueTask.CompletedTask;
 
             AddDiagnosticEvent(conversation, generation, agentEvent);
+            if (agentEvent.Kind is AgentRunEventKind.ToolCallProposed or AgentRunEventKind.ToolExecutionStarted &&
+                conversation.StreamingText.Length > 0)
+            {
+                conversation.StreamingText.Clear();
+                BroadcastLocked(conversation, new ConversationStreamEvent("delta", Reset: true));
+            }
             var mapped = MapPublicEvent(agentEvent);
             if (mapped is null) return ValueTask.CompletedTask;
             if (conversation.ActiveProcessEvents.Count >= 20) return ValueTask.CompletedTask;
@@ -602,7 +608,7 @@ public sealed class DocumentConversationService : IDisposable
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        if (string.IsNullOrEmpty(delta)) return ValueTask.CompletedTask;
+        if (string.IsNullOrEmpty(delta) && !reset) return ValueTask.CompletedTask;
         lock (sync)
         {
             if (generation != conversation.Generation || !ReferenceEquals(conversation.Run, run) ||
@@ -614,14 +620,14 @@ public sealed class DocumentConversationService : IDisposable
                 conversation.StreamingText.Clear();
             }
 
-            if (conversation.StreamingText.Length < 24_000)
+            if (!string.IsNullOrEmpty(delta) && conversation.StreamingText.Length < 24_000)
             {
                 var remaining = 24_000 - conversation.StreamingText.Length;
                 conversation.StreamingText.Append(delta.Length <= remaining ? delta : delta[..remaining]);
             }
 
             conversation.Updated = clock.GetUtcNow();
-            BroadcastLocked(conversation, new ConversationStreamEvent("delta", delta, reset));
+            BroadcastLocked(conversation, new ConversationStreamEvent("delta", string.IsNullOrEmpty(delta) ? null : delta, reset));
         }
         return ValueTask.CompletedTask;
     }

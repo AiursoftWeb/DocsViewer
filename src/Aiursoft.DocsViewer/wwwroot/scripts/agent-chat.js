@@ -355,6 +355,8 @@
             }
 
             const currentGeneration = ++generation;
+            closeStream();
+            clearStreamingBubble();
             window.clearTimeout(timer);
             conversationId = targetId;
             version = -1;
@@ -378,6 +380,8 @@
 
                 if (conversationId && targetId.toLowerCase() === conversationId.toLowerCase()) {
                     generation++;
+                    closeStream();
+                    clearStreamingBubble();
                     window.clearTimeout(timer);
                     conversationId = null;
                     version = -1;
@@ -673,6 +677,10 @@
         function syncMessages(serverMessages) {
             const stickToBottom = isNearBottom();
             const list = serverMessages || [];
+            const hadStreamingEl = Boolean(streamingEl && streamingEl.parentNode === messagesEl);
+            if (hadStreamingEl) {
+                streamingEl.remove();
+            }
 
             for (const optimistic of messagesEl.querySelectorAll('[data-optimistic="true"]')) {
                 optimistic.remove();
@@ -696,6 +704,10 @@
                 } else {
                     messagesEl.append(built);
                 }
+            }
+
+            if (hadStreamingEl && streamingEl && streamingText) {
+                messagesEl.append(streamingEl);
             }
 
             syncWelcomeVisibility();
@@ -846,16 +858,17 @@
 
         function ensureStreamingBubble() {
             if (streamingEl && streamingEl.isConnected) return streamingContentEl;
-            const row = document.createElement('div');
-            row.className = 'doc-msg doc-msg-assistant doc-msg-streaming';
-            const body = document.createElement('div');
-            body.className = 'doc-msg-body';
+            const wrapper = document.createElement('article');
+            wrapper.className = 'doc-msg doc-msg-assistant doc-msg-streaming';
+            wrapper.dataset.streaming = 'true';
+            const bubble = document.createElement('div');
+            bubble.className = 'doc-msg-bubble';
             const content = document.createElement('div');
-            content.className = 'doc-msg-content markdown-body';
-            body.append(content);
-            row.append(body);
-            messagesEl.append(row);
-            streamingEl = row;
+            content.className = 'markdown-content doc-assistant-markdown';
+            bubble.append(content);
+            wrapper.append(bubble);
+            messagesEl.append(wrapper);
+            streamingEl = wrapper;
             streamingContentEl = content;
             syncWelcomeVisibility();
             return content;
@@ -863,7 +876,10 @@
 
         function flushStreamingRender() {
             streamingRenderScheduled = false;
-            if (!streamingText) return;
+            if (!streamingText) {
+                clearStreamingBubble();
+                return;
+            }
             const stickToBottom = isNearBottom();
             const content = ensureStreamingBubble();
             renderMarkdownSafe(content, streamingText);
@@ -874,6 +890,10 @@
 
         function applyStreamingDelta(delta, reset) {
             if (reset) {
+                if (!delta) {
+                    clearStreamingBubble();
+                    return;
+                }
                 streamingText = '';
             }
             if (!delta) return;
@@ -1430,8 +1450,6 @@
                 return;
             }
             generation++;
-            closeStream();
-            clearStreamingBubble();
             window.clearTimeout(timer);
             id = null;
             version = -1;

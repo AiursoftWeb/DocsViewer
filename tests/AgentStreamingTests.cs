@@ -195,4 +195,55 @@ public class AgentStreamingTests
         Assert.AreEqual(1, received.Count);
         Assert.AreEqual("Fallback JSON reply [D1]", received[0]);
     }
+
+    [TestMethod]
+    public async Task OpenAiModelClient_ResetsStreamedPreambleWhenToolCallsArrive()
+    {
+        var settings = CreateSettings(nameof(OpenAiModelClient_ResetsStreamedPreambleWhenToolCallsArrive));
+        var ssePayload = string.Join("\n", [
+            "data: {\"choices\":[{\"delta\":{\"content\":\"Let me check...\"},\"finish_reason\":null}]}",
+            "",
+            "data: {\"choices\":[{\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_2\",\"type\":\"function\",\"function\":{\"name\":\"search_documents\",\"arguments\":\"{\\\"query\\\":\\\"uefi\\\"}\"}}]},\"finish_reason\":null}]}",
+            "",
+            "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"tool_calls\"}]}",
+            "",
+            "data: {\"choices\":[],\"usage\":{\"total_tokens\":42}}",
+            "",
+            "data: [DONE]",
+            ""
+        ]);
+
+        var handler = new CaptureHandler(_ =>
+        {
+            var msg = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(ssePayload, Encoding.UTF8)
+            };
+            msg.Content.Headers.ContentType = new MediaTypeHeaderValue("text/event-stream");
+            return Task.FromResult(msg);
+        });
+
+        var client = new OpenAiCompatibleAgentModelClient(
+            new StubHttpClientFactory(handler),
+            settings,
+            NullLogger<OpenAiCompatibleAgentModelClient>.Instance);
+
+        var received = new List<(string Text, bool Reset)>();
+        client.ConfigureTextDeltaObserver((delta, reset, _) =>
+        {
+            received.Add((delta, reset));
+            return ValueTask.CompletedTask;
+        });
+
+        var response = await client.CompleteAsync(
+            new AgentModelRequest([TranscriptMessage.User("UEFI?")], []),
+            CancellationToken.None);
+
+        Assert.AreEqual(AgentFinishReason.ToolCalls, response.FinishReason);
+        Assert.AreEqual(2, received.Count);
+        Assert.AreEqual(("Let me check...", true), received[0]);
+        Assert.AreEqual((string.Empty, true), received[1]);
+        var toolBlock = response.Content.OfType<ToolCallBlock>().Single();
+        Assert.AreEqual("search_documents", toolBlock.Call.Name);
+    }
 }

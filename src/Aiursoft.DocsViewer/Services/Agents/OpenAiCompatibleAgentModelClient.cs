@@ -140,6 +140,11 @@ public sealed class OpenAiCompatibleAgentModelClient(
 
             foreach (var tc in delta.ToolCalls ?? [])
             {
+                if (toolCalls.Count == 0 && emittedFirstDelta && textDeltaObserver is not null)
+                {
+                    await textDeltaObserver(string.Empty, true, cancellationToken);
+                    emittedFirstDelta = false;
+                }
                 var idx = tc.Index ?? 0;
                 if (!toolCalls.TryGetValue(idx, out var builder))
                 {
