@@ -189,10 +189,10 @@ public class FloatingAssistantBrowserTests : BrowserTestBase
             await Expect(Page.Locator(".doc-msg-user")).ToContainTextAsync("How should I configure BIOS on this page?");
             await synthesisEntered.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
-            // Live RAG stage displays query pill and matched document bookmark card [D1]
+            // Live RAG stage displays vertical research timeline and matched document bookmark card [D1]
             var liveStage = Page.Locator("#doc-assistant-live");
             await Expect(liveStage).ToBeVisibleAsync();
-            await Expect(liveStage.Locator(".doc-live-query-pill")).ToContainTextAsync($"{docKey} UEFI");
+            await Expect(liveStage.Locator(".doc-timeline-step").First).ToContainTextAsync($"{docKey} UEFI");
             await Expect(liveStage.Locator(".doc-live-doc-card").First).ToContainTextAsync($"{docKey} Installation Guide");
             await MaybeScreenshotAsync("03-desktop-live-rag-reading.png");
 
@@ -211,6 +211,10 @@ public class FloatingAssistantBrowserTests : BrowserTestBase
             await Expect(assistantMsg.Locator("strong")).ToHaveTextAsync("UEFI boot");
             await Expect(assistantMsg.Locator(".doc-inline-citation")).ToHaveTextAsync("D1");
             await Expect(assistantMsg.Locator(".doc-trail-summary")).ToContainTextAsync("Reviewed documents");
+            await Expect(assistantMsg.Locator(".doc-trail-details")).Not.ToHaveAttributeAsync("open", "");
+            await assistantMsg.Locator(".doc-trail-summary").ClickAsync();
+            await Expect(assistantMsg.Locator(".doc-trail-details .doc-timeline-step.is-done").First).ToContainTextAsync($"{docKey} UEFI");
+            await assistantMsg.Locator(".doc-trail-summary").ClickAsync();
             await Expect(assistantMsg.Locator(".doc-assistant-sources .doc-source-chip")).ToContainTextAsync($"{docKey} Installation Guide");
             await MaybeScreenshotAsync("04-desktop-grounded-answer.png");
 
