@@ -572,7 +572,25 @@ public class FloatingAssistantBrowserTests : BrowserTestBase
             await Page.Locator(".doc-msg-assistant .doc-trail-summary").ClickAsync();
             await Expect(Page.Locator(".doc-msg-assistant .doc-trail-details")).ToHaveAttributeAsync("open", "");
             await AssertAllAssistantSvgsBoundedAndNoOverflowAsync("dark-mobile-360-open-timeline");
+            var emptyOverflowY = await Page.EvaluateAsync<string>(
+                "() => getComputedStyle(document.getElementById('doc-assistant-input')).overflowY");
+            Assert.AreEqual("hidden", emptyOverflowY, $"Expected empty textarea overflow-y hidden on 360px mobile, got {emptyOverflowY}.");
             await MaybeScreenshotAsync("dark-03-mobile-360-open-timeline.png");
+
+            await Page.Locator("#doc-assistant-input").FillAsync("Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6\nLine 7\nLine 8");
+            var filledMetrics = await Page.EvaluateAsync<string>(@"() => {
+                const el = document.getElementById('doc-assistant-input');
+                return `${Math.round(el.getBoundingClientRect().height)}:${getComputedStyle(el).overflowY}`;
+            }");
+            var textareaParts = filledMetrics.Split(':');
+            var filledHeight = int.Parse(textareaParts[0]);
+            Assert.IsTrue(filledHeight is >= 96 and <= 112, $"Expected filled textarea height in [96, 112], got {filledMetrics}.");
+            Assert.AreEqual("auto", textareaParts[1], $"Expected filled textarea overflow-y auto, got {filledMetrics}.");
+
+            await Page.Locator("#doc-assistant-input").FillAsync(string.Empty);
+            var clearedOverflowY = await Page.EvaluateAsync<string>(
+                "() => getComputedStyle(document.getElementById('doc-assistant-input')).overflowY");
+            Assert.AreEqual("hidden", clearedOverflowY, $"Expected cleared textarea overflow-y hidden, got {clearedOverflowY}.");
 
             Assert.AreEqual(0, pageErrors.Count, $"Unexpected browser page errors: {string.Join(" | ", pageErrors)}");
         }
