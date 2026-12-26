@@ -34,7 +34,7 @@
     <value>Ανώνυμος</value>
   </data>
   <data name="Background Jobs" xml:space="preserve">
-    <value>Ημικυκλικές Εργασίες</value>
+    <value>Εργασίες παρασκηνίου</value>
   </data>
   <data name="Bad Request" xml:space="preserve">
     <value>Λάθος Αίτημα</value>
@@ -127,7 +127,7 @@
     <value>Διαχείριση</value>
   </data>
   <data name="My Favorites" xml:space="preserve">
-    <value>Οι Αγαπημένες μου</value>
+    <value>Τα αγαπημένα μου</value>
   </data>
   <data name="Not Found" xml:space="preserve">
     <value>Δεν βρέθηκε</value>
@@ -142,7 +142,7 @@
     <value>Προσωπικά</value>
   </data>
   <data name="Privacy" xml:space="preserve">
-    <value>Απορρήτωση</value>
+    <value>Απόρρητο</value>
   </data>
   <data name="Profile" xml:space="preserve">
     <value>Προφίλ</value>

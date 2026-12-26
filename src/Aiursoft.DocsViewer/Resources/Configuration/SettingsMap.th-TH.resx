@@ -178,7 +178,7 @@
     <value>URL สำรองของที่เก็บโค้ด git ใช้ในกรณีที่ URL หลักใช้งานไม่ได้</value>
   </data>
   <data name="The bearer token for authenticating with the Embedding Endpoint, e.g. 5a0fbdefa19f.... Falls back to OpenAI API Token when empty." xml:space="preserve">
-    <value>โทเค็น Bearerสำหรับใช้ตรวจสอบสิทธิ์กับจุดเข้าใช้งาน Embedding เช่น 5a0fbdefa19f.... จะกลับไปใช้โทเค็น API ของ OpenAI เมื่อฟิลด์นี้ว่างเปล่า</value>
+    <value>โทเค็น Bearer สำหรับใช้ตรวจสอบสิทธิ์กับจุดเข้าใช้งาน Embedding เช่น 5a0fbdefa19f.... จะกลับไปใช้โทเค็น API ของ OpenAI เมื่อฟิลด์นี้ว่างเปล่า</value>
   </data>
   <data name="The bearer token for authenticating with the OpenAI Chat Endpoint, e.g. sk-abc123... or 5a0fbdefa19f.... Leave empty if the endpoint does not require authentication." xml:space="preserve">
     <value>โทเคนแบบแบร์เออร์สำหรับยืนยันตัวตนกับ OpenAI Chat Endpoint เช่น sk-abc123... หรือ 5a0fbdefa19f.... ใส่ข้อมูลว่างหาก endpoint นั้นไม่จำเป็นต้องมีการยืนยันตัวตน</value>

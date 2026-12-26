@@ -31,7 +31,7 @@
     <value>就文件提出問題…</value>
   </data>
   <data name="Ask about this page or any document…" xml:space="preserve">
-    <value>就呢頁或任何文件發問…</value>
+    <value>就此頁面或任何文件提問…</value>
   </data>
   <data name="Automated AI assistant — answers may be inaccurate. Verify important details in the sources." xml:space="preserve">
     <value>自動 AI 助理 — 答案可能不準確。請在來源中核實重要細節。</value>
@@ -133,7 +133,7 @@
     <value>無法完成請求。請再試一次。</value>
   </data>
   <data name="This conversation expired. Start a new conversation to continue." xml:space="preserve">
-    <value>呢段對話已過期。請開始新對話以繼續。</value>
+    <value>此對話已過期。請開始新對話以繼續。</value>
   </data>
   <data name="Understanding your question with this page…" xml:space="preserve">
     <value>正在根據此頁面理解您的問題…</value>
@@ -145,10 +145,10 @@
     <value>最多 5 個最近對話</value>
   </data>
   <data name="What are the key steps or settings on this page?" xml:space="preserve">
-    <value>呢頁有咩主要步驟或者設定？</value>
+    <value>此頁面有哪些主要步驟或設定？</value>
   </data>
   <data name="What getting-started guides are available here?" xml:space="preserve">
-    <value>呢度有咩入門指南？</value>
+    <value>這裡有哪些入門指南？</value>
   </data>
   <data name="turns" xml:space="preserve">
     <value>回合</value>
