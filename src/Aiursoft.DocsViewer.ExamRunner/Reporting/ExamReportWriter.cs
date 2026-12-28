@@ -112,6 +112,11 @@ public static class ExamReportWriter
                         html.Append("</details>");
                     }
                     html.Append("<h4>Response</h4><pre>").Append(Encode(step.Response)).Append("</pre>");
+                    if (step.RawResponse is not null)
+                    {
+                        html.Append("<details open><summary>Raw Model Output (overridden by server)</summary><pre>")
+                            .Append(Encode(step.RawResponse)).Append("</pre></details>");
+                    }
                     html.Append("<details><summary>State Snapshot</summary><pre>")
                         .Append(Encode(FormatJson(step.State))).Append("</pre></details></div>");
                 }

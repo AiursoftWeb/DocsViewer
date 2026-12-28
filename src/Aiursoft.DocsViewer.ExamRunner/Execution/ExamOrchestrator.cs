@@ -103,7 +103,7 @@ public sealed class ExamOrchestrator
                     var watch = Stopwatch.StartNew();
                     EvaluationCaseResult result;
                     TimeSpan elapsed;
-                    IReadOnlyList<ExamStepThinking>? stepThinking = null;
+                    IReadOnlyList<ExamStepDiagnostics>? stepDiagnostics = null;
                     try
                     {
                         var model = (modelFactory ?? CreateModel)(candidate);
@@ -112,7 +112,7 @@ public sealed class ExamOrchestrator
                             var attempt = await (attemptFactory ?? ExamExecutor.RunAsync)(scenario, model, executionOptions, token);
                             result = attempt.Result;
                             elapsed = attempt.Elapsed;
-                            stepThinking = attempt.StepThinking;
+                            stepDiagnostics = attempt.StepDiagnostics;
                         }
                         finally
                         {
@@ -128,7 +128,7 @@ public sealed class ExamOrchestrator
                             new EvaluationEvidence([], false, "ExecutionFailure"));
                     }
                     cases.Add(result);
-                    var steps = includeTrace ? BuildStepReports(scenario, result, stepThinking) : null;
+                    var steps = includeTrace ? BuildStepReports(scenario, result, stepDiagnostics) : null;
                     scenarioReports.Add(new ScenarioReport(
                         scenario.Id,
                         result.Valid,
@@ -184,10 +184,10 @@ public sealed class ExamOrchestrator
     private static IReadOnlyList<StepReport>? BuildStepReports(
         ExamScenario scenario,
         EvaluationCaseResult result,
-        IReadOnlyList<ExamStepThinking>? stepThinking)
+        IReadOnlyList<ExamStepDiagnostics>? stepDiagnostics)
     {
         if (result.Steps is not { Count: > 0 }) return null;
-        var thinkingByStep = stepThinking?.ToDictionary(item => item.StepIndex, item => item.Blocks);
+        var diagnosticsByStep = stepDiagnostics?.ToDictionary(item => item.StepIndex);
         var reports = new List<StepReport>(result.Steps.Count);
         foreach (var step in result.Steps)
         {
@@ -195,9 +195,12 @@ public sealed class ExamOrchestrator
                 ? scenario.Turns[step.StepIndex]
                 : null;
             IReadOnlyList<string>? thinking = null;
-            if (thinkingByStep is not null && thinkingByStep.TryGetValue(step.StepIndex, out var blocks) && blocks.Count > 0)
+            string? rawResponse = null;
+            if (diagnosticsByStep is not null && diagnosticsByStep.TryGetValue(step.StepIndex, out var diagnostics))
             {
-                thinking = blocks;
+                if (diagnostics.Thinking is { Count: > 0 })
+                    thinking = diagnostics.Thinking;
+                rawResponse = diagnostics.RawResponse;
             }
             reports.Add(new StepReport(
                 step.StepIndex,
@@ -217,7 +220,8 @@ public sealed class ExamOrchestrator
                 step.Elapsed.TotalSeconds,
                 step.Valid,
                 step.Error,
-                thinking));
+                thinking,
+                rawResponse));
         }
         return reports;
     }

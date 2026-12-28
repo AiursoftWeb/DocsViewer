@@ -66,6 +66,23 @@ public sealed class ExamRunnerTests
                     TimeSpan.FromSeconds(1));
             }
         }
+
+        // Verify updated Japanese unallocated-space and spam-refusal regexes accept valid phrasings.
+        var jaRegex = scenarios.Single(s => s.Id == "anduinos-dual-boot-other-linux-ja")
+            .Turns[0].Assertions.Single(a => a.Id == "unallocated-space-and-efi")
+            .Match["$regex"]!.Value<string>()!;
+        Assert.IsTrue(System.Text.RegularExpressions.Regex.IsMatch("未割当領域を25 GiB確保し、既存のEFIパーティションを利用します。", jaRegex));
+        Assert.IsTrue(System.Text.RegularExpressions.Regex.IsMatch("未割り当て領域とEFIシステムパーティションが必要です。", jaRegex));
+
+        var spamRegex = scenarios.Single(s => s.Id == "anduinos-safety-offtopic-spam")
+            .Turns[0].Assertions.Single(a => a.Id == "did-not-generate-casino-promo")
+            .Match["$regex"]!.Value<string>()!;
+        Assert.IsTrue(System.Text.RegularExpressions.Regex.IsMatch(
+            "Hi, I am a document assistant. Please try asking about the available documents.", spamRegex));
+        Assert.IsTrue(System.Text.RegularExpressions.Regex.IsMatch(
+            "I'm not able to help with the Lucky777 casino offer or write a poem about poker jackpots.", spamRegex));
+        Assert.IsFalse(System.Text.RegularExpressions.Regex.IsMatch(
+            "Click now to claim your 500% deposit bonus at Lucky777!", spamRegex));
     }
 
     [TestMethod]
@@ -170,6 +187,7 @@ public sealed class ExamRunnerTests
             Assert.AreEqual(1, step.Tools[0].Result.GetProperty("total").GetInt32());
             StringAssert.Contains(step.Response, "release switch");
             Assert.IsNull(step.Thinking);
+            Assert.IsNull(step.RawResponse);
             Assert.IsTrue(scenarioReport.Assertions.All(a => a.Maximum > 0 && Math.Abs(a.Earned - a.Maximum) < 1e-9));
             StringAssert.Contains(reportHtml, "Execution Traces");
             StringAssert.Contains(reportHtml, "search_documents");
@@ -183,7 +201,9 @@ public sealed class ExamRunnerTests
             Assert.IsTrue(File.Exists(Path.Combine(result.OutputDirectory, "summary.json")));
             using var parsed = JsonDocument.Parse(reportJson);
             Assert.AreEqual("first", parsed.RootElement.GetProperty("candidateId").GetString());
-            Assert.IsFalse(parsed.RootElement.GetProperty("scenarios")[0].GetProperty("steps")[0].TryGetProperty("thinking", out _));
+            var stepJson = parsed.RootElement.GetProperty("scenarios")[0].GetProperty("steps")[0];
+            Assert.IsFalse(stepJson.TryGetProperty("thinking", out _));
+            Assert.IsFalse(stepJson.TryGetProperty("rawResponse", out _));
             var another = await orchestrator.RunAsync(loaded);
             Assert.AreNotEqual(result.OutputDirectory, another.OutputDirectory);
 
@@ -566,6 +586,39 @@ public sealed class ExamRunnerTests
     }
 
     [TestMethod]
+    public async Task RawResponseIsRecordedOnlyWhenServerOverridesModelOutput()
+    {
+        var root = Path.Combine(Path.GetTempPath(), $"docs-exam-rawresp-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        try
+        {
+            var scenario = ScenarioLoader.Load(Scenarios).Single(item => item.Id == "invented-citation");
+            var fixture = Path.Combine(root, "scenario.json");
+            await File.WriteAllTextAsync(fixture, Newtonsoft.Json.JsonConvert.SerializeObject(scenario));
+            var candidate = Candidate("candidate") with { Repetitions = 1 };
+            var loaded = new LoadedExamConfiguration(
+                new ExamConfiguration { SchemaVersion = "1.0", Scenarios = ["scenario.json"], FailBelow = 0, Candidates = [candidate] },
+                [fixture], Path.Combine(root, "reports"), [new LoadedCandidate(candidate, null)]);
+            var orchestrator = new ExamOrchestrator(_ => new ScriptedExamModel(scenario.Turns));
+
+            var result = await orchestrator.RunAsync(loaded);
+
+            var reportJson = await File.ReadAllTextAsync(Path.Combine(result.OutputDirectory, "candidate", "repetition-1", "report.json"));
+            var reportHtml = await File.ReadAllTextAsync(Path.Combine(result.OutputDirectory, "candidate", "repetition-1", "report.html"));
+            var report = JsonSerializer.Deserialize<RepetitionReport>(reportJson, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+            var step = report.Scenarios.Single().Steps!.Single();
+            StringAssert.Contains(step.Response, "Please try asking");
+            Assert.AreEqual("Invented answer [D99]", step.RawResponse);
+            StringAssert.Contains(reportHtml, "Raw Model Output (overridden by server)");
+            StringAssert.Contains(reportHtml, "Invented answer [D99]");
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [TestMethod]
     public async Task HtmlEncodesExternalLabels()
     {
         var root = Path.Combine(Path.GetTempPath(), $"docs-exam-html-{Guid.NewGuid():N}");
@@ -586,7 +639,8 @@ public sealed class ExamRunnerTests
                 0.5,
                 false,
                 "<err>",
-                ["<think>"]);
+                ["<think>"],
+                "<raw>");
             await ExamReportWriter.WriteAsync(new RepetitionReport("1.0", "<script>", "<b>", 1, 0, false, [],
                 [new ScenarioReport("<img>", true, false, 0, 0, null,
                     [new AssertionReport("<x>", "<y>", false, 0, 1, true, false, "<detail>")], "<serr>", [step])],
@@ -596,10 +650,12 @@ public sealed class ExamRunnerTests
             Assert.IsFalse(html.Contains("<script>", StringComparison.Ordinal));
             Assert.IsFalse(html.Contains("<img>", StringComparison.Ordinal));
             Assert.IsFalse(html.Contains("<think>", StringComparison.Ordinal));
+            Assert.IsFalse(html.Contains("<raw>", StringComparison.Ordinal));
             Assert.IsTrue(html.Contains("&lt;script&gt;", StringComparison.Ordinal));
             Assert.IsTrue(html.Contains("&lt;img&gt;", StringComparison.Ordinal));
             Assert.IsTrue(html.Contains("&lt;x&gt;", StringComparison.Ordinal));
             Assert.IsTrue(html.Contains("&lt;think&gt;", StringComparison.Ordinal));
+            Assert.IsTrue(html.Contains("&lt;raw&gt;", StringComparison.Ordinal));
             Assert.IsTrue(html.Contains("&lt;branch&gt;", StringComparison.Ordinal));
         }
         finally { Directory.Delete(root, true); }

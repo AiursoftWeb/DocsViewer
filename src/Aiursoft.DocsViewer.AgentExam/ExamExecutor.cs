@@ -20,12 +20,15 @@ using Newtonsoft.Json.Linq;
 
 namespace Aiursoft.DocsViewer.AgentExam;
 
-public sealed record ExamStepThinking(int StepIndex, IReadOnlyList<string> Blocks);
+public sealed record ExamStepDiagnostics(
+    int StepIndex,
+    IReadOnlyList<string>? Thinking = null,
+    string? RawResponse = null);
 
 public sealed record ExamAttempt(
     EvaluationCaseResult Result,
     TimeSpan Elapsed,
-    IReadOnlyList<ExamStepThinking>? StepThinking = null);
+    IReadOnlyList<ExamStepDiagnostics>? StepDiagnostics = null);
 
 public sealed record ExamExecutionOptions(LoadedDocumentCorpus? Corpus = null);
 
@@ -56,7 +59,7 @@ public static class ExamExecutor
         var clock = Stopwatch.StartNew();
         var expected = ScenarioLoader.ToCase(scenario);
         var evidence = new List<EvaluationStepEvidence>();
-        var stepThinking = new List<ExamStepThinking>();
+        var stepDiagnostics = new List<ExamStepDiagnostics>();
         using var db = new InMemoryContext(new DbContextOptionsBuilder<InMemoryContext>()
             .UseInMemoryDatabase($"agent-exam-{Guid.NewGuid():N}").Options);
         using var cache = new MemoryCache(new MemoryCacheOptions());
@@ -165,9 +168,15 @@ public static class ExamExecutor
                 }
                 evidence.Add(adapted with { State = snapshot, Response = output.Answer.Answer });
                 var thinkingBlocks = ExtractThinkingBlocks(output.Run.Transcript, output.RunTranscriptStartIndex);
-                if (thinkingBlocks.Length > 0)
+                var rawResponse = string.Equals(output.Run.FinalText, output.Answer.Answer, StringComparison.Ordinal)
+                    ? null
+                    : output.Run.FinalText;
+                if (thinkingBlocks.Length > 0 || rawResponse is not null)
                 {
-                    stepThinking.Add(new ExamStepThinking(index, thinkingBlocks));
+                    stepDiagnostics.Add(new ExamStepDiagnostics(
+                        index,
+                        thinkingBlocks.Length > 0 ? thinkingBlocks : null,
+                        rawResponse));
                 }
                 history = output.Transcript;
                 nextLabel = output.NextLabel;
@@ -183,7 +192,7 @@ public static class ExamExecutor
             return new ExamAttempt(
                 new AssertionEvaluator().Evaluate(expected, new EvaluationEvidence(evidence)),
                 clock.Elapsed,
-                stepThinking.Count > 0 ? stepThinking : null);
+                stepDiagnostics.Count > 0 ? stepDiagnostics : null);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -195,7 +204,7 @@ public static class ExamExecutor
             return new ExamAttempt(
                 new AssertionEvaluator().Evaluate(expected, new EvaluationEvidence(evidence, false, reason)),
                 clock.Elapsed,
-                stepThinking.Count > 0 ? stepThinking : null);
+                stepDiagnostics.Count > 0 ? stepDiagnostics : null);
         }
     }
 
