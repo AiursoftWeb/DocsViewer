@@ -63,6 +63,30 @@ public static partial class ExamConfigurationLoader
         if (corpusDirectory is not null && PathsOverlap(corpusDirectory, output))
             throw new InvalidOperationException("Report output must be separate from the corpus directory.");
 
+        LoadedEmbeddingConfiguration? embedding = null;
+        if (configuration.Embedding is { } embeddingConfig)
+        {
+            if (string.IsNullOrWhiteSpace(embeddingConfig.Model) ||
+                embeddingConfig.MaxConcurrency is < 1 or > 16 ||
+                !Uri.TryCreate(embeddingConfig.Endpoint, UriKind.Absolute, out var embeddingUri) ||
+                !IsAllowedEmbeddingUri(embeddingUri) ||
+                !string.IsNullOrEmpty(embeddingUri.UserInfo) ||
+                embeddingUri.Fragment.Length > 0)
+                throw new InvalidOperationException("Invalid exam embedding configuration.");
+
+            var embeddingCredential = ResolveAuthentication(embeddingConfig.Authentication, "embedding");
+            if (embeddingCredential is not null && embeddingUri.Scheme != Uri.UriSchemeHttps && !embeddingUri.IsLoopback)
+                throw new InvalidOperationException("Bearer authentication for non-loopback embedding endpoints requires HTTPS.");
+
+            var cachePath = ResolvePath(directory, embeddingConfig.CachePath);
+            if (paths.Any(scenarioPath => PathsOverlap(scenarioPath, cachePath)))
+                throw new InvalidOperationException("Embedding cache path must be separate from scenario paths.");
+            if (corpusDirectory is not null && PathsOverlap(corpusDirectory, cachePath))
+                throw new InvalidOperationException("Embedding cache path must be separate from the corpus directory.");
+
+            embedding = new LoadedEmbeddingConfiguration(embeddingConfig, embeddingCredential, cachePath);
+        }
+
         var candidates = new List<LoadedCandidate>();
         var ids = new HashSet<string>(StringComparer.Ordinal);
         foreach (var candidate in configuration.Candidates)
@@ -72,23 +96,30 @@ public static partial class ExamConfigurationLoader
                 !Uri.TryCreate(candidate.Endpoint, UriKind.Absolute, out var endpoint) || endpoint.Scheme != Uri.UriSchemeHttps ||
                 !string.IsNullOrEmpty(endpoint.UserInfo) || endpoint.Fragment.Length > 0)
                 throw new InvalidOperationException("Invalid exam candidate configuration.");
-            string? credential;
-            switch (candidate.Authentication.Mode)
-            {
-                case "none" when candidate.Authentication.EnvironmentVariable is null:
-                    credential = null;
-                    break;
-                case "bearer" when !string.IsNullOrWhiteSpace(candidate.Authentication.EnvironmentVariable):
-                    credential = Environment.GetEnvironmentVariable(candidate.Authentication.EnvironmentVariable);
-                    if (string.IsNullOrWhiteSpace(credential))
-                        throw new InvalidOperationException("Exam candidate credential environment variable is missing.");
-                    break;
-                default:
-                    throw new InvalidOperationException("Unsupported exam authentication configuration.");
-            }
+            var credential = ResolveAuthentication(candidate.Authentication, "candidate");
             candidates.Add(new LoadedCandidate(candidate, credential));
         }
-        return new LoadedExamConfiguration(configuration, paths, output, candidates, corpusDirectory);
+        return new LoadedExamConfiguration(configuration, paths, output, candidates, corpusDirectory, embedding);
+    }
+
+    private static bool IsAllowedEmbeddingUri(Uri uri) =>
+        uri.Scheme == Uri.UriSchemeHttps ||
+        (uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback);
+
+    private static string? ResolveAuthentication(CandidateAuthentication authentication, string targetName)
+    {
+        switch (authentication.Mode)
+        {
+            case "none" when authentication.EnvironmentVariable is null:
+                return null;
+            case "bearer" when !string.IsNullOrWhiteSpace(authentication.EnvironmentVariable):
+                var credential = Environment.GetEnvironmentVariable(authentication.EnvironmentVariable);
+                if (string.IsNullOrWhiteSpace(credential))
+                    throw new InvalidOperationException($"Exam {targetName} credential environment variable is missing.");
+                return credential;
+            default:
+                throw new InvalidOperationException("Unsupported exam authentication configuration.");
+        }
     }
 
     public static string ResolveCorpusDirectory(string baseDirectory, string value)

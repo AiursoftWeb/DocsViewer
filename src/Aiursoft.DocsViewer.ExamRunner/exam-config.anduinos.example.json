@@ -2,6 +2,16 @@
   "schemaVersion": "1.0",
   "scenarios": ["Scenarios/anduinos-docs-live-v1.json"],
   "corpusDirectoryEnvironmentVariable": "ANDUINOS_DOCS_DIR",
+  "embedding": {
+    "endpoint": "https://example.invalid",
+    "model": "bge-m3",
+    "cachePath": "obj/exam-cache/embeddings.json",
+    "maxConcurrency": 4,
+    "authentication": {
+      "mode": "bearer",
+      "environmentVariable": "DOCSVIEWER_EXAM_EMBEDDING_TOKEN"
+    }
+  },
   "outputDirectory": "obj/exam-reports",
   "includeTrace": true,
   "failBelow": 80,

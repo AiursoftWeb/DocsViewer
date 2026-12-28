@@ -1,3 +1,6 @@
+using System.Net;
+using System.Text;
+using System.Text.Json;
 using Aiursoft.AgentKit;
 using Aiursoft.AgentKit.Evaluator;
 using Aiursoft.AgentKit.Messages;
@@ -638,6 +641,168 @@ public sealed class AgentExamTests
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             ExamExecutor.RunAsync(externalMissing, new DelegateExamModel((_, _) => new AgentModelResponse([new TextBlock("unused")])),
                 new ExamExecutionOptions(corpus)));
+    }
+
+    [TestMethod]
+    public async Task EmbeddingStoreCachesContentHashesSupportsModelIsolationAndContextRetry()
+    {
+        var root = Path.Combine(Path.GetTempPath(), $"docs-exam-embed-store-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        try
+        {
+            var cacheFile = Path.Combine(root, "embeddings.json");
+            var requestCount = 0;
+            var handler = new FakeEmbeddingHandler((input, auth) =>
+            {
+                Interlocked.Increment(ref requestCount);
+                Assert.AreEqual("Bearer embed-secret", auth);
+                if (input.Contains("oversized-doc", StringComparison.Ordinal) && input.Length > 4500)
+                {
+                    return (HttpStatusCode.BadRequest, "{\"error\":\"the input length exceeds the context length\"}");
+                }
+                var vector = input.Contains("oversized-doc", StringComparison.Ordinal)
+                    ? new[] { 0f, 1f, 0f, 0f }
+                    : new[] { 1f, 0f, 0f, 0f };
+                return (HttpStatusCode.OK, JsonSerializer.Serialize(new { embeddings = new[] { vector } }));
+            });
+            using var http = new HttpClient(handler);
+
+            var docs = new List<ExamDocument>
+            {
+                new() { Path = "a.md", Title = "Doc A", Category = "root", Content = "Short document content." },
+                new() { Path = "b.md", Title = "Doc B", Category = "root", Content = "oversized-doc " + new string('x', 7000) }
+            };
+
+            var options = new ExamEmbeddingOptions("https://embed.example.invalid", "bge-m3", "embed-secret", cacheFile, MaxConcurrency: 2);
+            var store = new ExamEmbeddingStore(options);
+            var first = await store.EnsureEmbeddingsAsync(docs, http);
+            Assert.AreEqual(2, first.TotalUniqueDocuments);
+            Assert.AreEqual(0, first.CacheHits);
+            Assert.AreEqual(2, first.Generated);
+            Assert.AreEqual(3, requestCount); // 1 for Doc A + 2 for Doc B (retry after context-length 400)
+            Assert.IsTrue(File.Exists(cacheFile));
+            Assert.IsFalse((await File.ReadAllTextAsync(cacheFile)).Contains("embed-secret", StringComparison.Ordinal));
+
+            // Reloading into a fresh store should hit cache with 0 HTTP calls.
+            var reloaded = new ExamEmbeddingStore(options);
+            var second = await reloaded.EnsureEmbeddingsAsync(docs, http);
+            Assert.AreEqual(2, second.CacheHits);
+            Assert.AreEqual(0, second.Generated);
+            Assert.AreEqual(3, requestCount);
+
+            // Editing one document regenerates only that document.
+            var updatedDocs = new List<ExamDocument>
+            {
+                docs[0],
+                new() { Path = "b.md", Title = "Doc B", Category = "root", Content = "Updated short doc B." }
+            };
+            var third = await reloaded.EnsureEmbeddingsAsync(updatedDocs, http);
+            Assert.AreEqual(1, third.CacheHits);
+            Assert.AreEqual(1, third.Generated);
+            Assert.AreEqual(4, requestCount);
+
+            // Switching embedding model isolates cache keys.
+            var otherModelStore = new ExamEmbeddingStore(options with { Model = "nomic-embed-text" });
+            var fourth = await otherModelStore.EnsureEmbeddingsAsync([docs[0]], http);
+            Assert.AreEqual(0, fourth.CacheHits);
+            Assert.AreEqual(1, fourth.Generated);
+            Assert.AreEqual(5, requestCount);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    [TestMethod]
+    public async Task ExamExecutorUsesVectorSearchForCrossLingualRetrievalWhenEmbeddingEnabled()
+    {
+        var handler = new FakeEmbeddingHandler((input, _) =>
+        {
+            float[] vector = input.Contains("デュアルブート", StringComparison.Ordinal) ||
+                             input.Contains("Keep another operating system", StringComparison.Ordinal)
+                ? [1f, 0f, 0f, 0f]
+                : [0f, 1f, 0f, 0f];
+            return (HttpStatusCode.OK, JsonSerializer.Serialize(new { embeddings = new[] { vector } }));
+        });
+        using var http = new HttpClient(handler);
+
+        var embeddingOptions = new ExamEmbeddingOptions("https://embed.example.invalid", "bge-m3");
+        var store = new ExamEmbeddingStore(embeddingOptions);
+        var scenario = new ExamScenario
+        {
+            SchemaVersion = "1.0",
+            Id = "cross-lingual-vector-search",
+            Documents =
+            [
+                new ExamDocument
+                {
+                    Path = "Install/Install-AnduinOS-From-USB.md",
+                    Title = "Install AnduinOS from USB",
+                    Category = "Install",
+                    Content = "# Install AnduinOS from USB\n\n### Keep another operating system\nPrepare unallocated space and reuse the existing EFI System Partition."
+                },
+                new ExamDocument
+                {
+                    Path = "Install/Backup-And-Restore.md",
+                    Title = "Backup and Restore",
+                    Category = "Install",
+                    Content = "# Backup and Restore\n\nBack up your home folder regularly."
+                }
+            ],
+            Turns =
+            [
+                new ExamTurn
+                {
+                    Question = "他のLinuxとデュアルブートしたいです。",
+                    Replay =
+                    [
+                        new ExamReply
+                        {
+                            FinishReason = "tool_calls",
+                            Calls = [new ExamCall { Id = "search-ja", Name = DocumentSearchAgentTool.Name, Arguments = JObject.Parse("{\"query\":\"他のLinux デュアルブート\"}") }]
+                        },
+                        new ExamReply
+                        {
+                            Text = "未割り当て領域と既存のEFIパーティションを利用してください [D1]。"
+                        }
+                    ],
+                    Assertions =
+                    [
+                        new ExamAssertion
+                        {
+                            Id = "vector-search-used",
+                            Kind = EvaluationAssertionKinds.State,
+                            Dimension = "grounding",
+                            Match = JToken.Parse("{\"status\":\"Completed\",\"embeddingEnabled\":true,\"usedVectorSearch\":true,\"citations\":[{\"label\":\"[D1]\",\"path\":\"Install/Install-AnduinOS-From-USB.md\"}]}")
+                        }
+                    ]
+                }
+            ]
+        };
+
+        var attempt = await ExamExecutor.RunAsync(
+            scenario,
+            model: null,
+            new ExamExecutionOptions(Embedding: new ExamEmbeddingContext(embeddingOptions, store, http)));
+
+        Assert.IsTrue(attempt.Result.Valid, attempt.Result.Error);
+        Assert.IsTrue(attempt.Result.Passed);
+    }
+
+    private sealed class FakeEmbeddingHandler(Func<string, string?, (HttpStatusCode Status, string Body)> responder) : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var body = await request.Content!.ReadAsStringAsync(cancellationToken);
+            using var doc = JsonDocument.Parse(body);
+            var input = doc.RootElement.GetProperty("input").GetString() ?? string.Empty;
+            var (status, responseBody) = responder(input, request.Headers.Authorization?.ToString());
+            return new HttpResponseMessage(status)
+            {
+                Content = new StringContent(responseBody, Encoding.UTF8, "application/json")
+            };
+        }
     }
 
     private static AgentModelResponse CapturePromptAndReturn(

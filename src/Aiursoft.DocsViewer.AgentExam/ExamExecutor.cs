@@ -30,7 +30,9 @@ public sealed record ExamAttempt(
     TimeSpan Elapsed,
     IReadOnlyList<ExamStepDiagnostics>? StepDiagnostics = null);
 
-public sealed record ExamExecutionOptions(LoadedDocumentCorpus? Corpus = null);
+public sealed record ExamExecutionOptions(
+    LoadedDocumentCorpus? Corpus = null,
+    ExamEmbeddingContext? Embedding = null);
 
 public static class ExamExecutor
 {
@@ -63,16 +65,30 @@ public static class ExamExecutor
         using var db = new InMemoryContext(new DbContextOptionsBuilder<InMemoryContext>()
             .UseInMemoryDatabase($"agent-exam-{Guid.NewGuid():N}").Options);
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        using var http = new HttpClient();
+        using var ownedHttp = new HttpClient();
+        var embeddingContext = options?.Embedding;
+        var embeddingEnabled = embeddingContext is not null;
+        var embeddingHttp = embeddingContext?.HttpClient ?? ownedHttp;
         using var services = new ServiceCollection().AddLogging().AddRouting().BuildServiceProvider();
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        var settingValues = new Dictionary<string, string?>
         {
-            ["GlobalSettings:" + SettingsMap.EnableEmbeddingBasedSearch] = "False"
-        }).Build();
+            ["GlobalSettings:" + SettingsMap.EnableEmbeddingBasedSearch] = embeddingEnabled ? "True" : "False"
+        };
+        if (embeddingContext is not null)
+        {
+            settingValues["GlobalSettings:" + SettingsMap.EmbeddingOllamaInstance] = embeddingContext.Options.Endpoint;
+            settingValues["GlobalSettings:" + SettingsMap.EmbeddingModel] = embeddingContext.Options.Model;
+            if (!string.IsNullOrWhiteSpace(embeddingContext.Options.Credential))
+            {
+                settingValues["GlobalSettings:" + SettingsMap.EmbeddingApiToken] = embeddingContext.Options.Credential;
+            }
+        }
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(settingValues).Build();
         var settings = new GlobalSettingsService(db, configuration, null!, cache, new EphemeralDataProtectionProvider(), NullLogger<GlobalSettingsService>.Instance);
+        var embeddingCache = new DocumentEmbeddingCache(NullLogger<DocumentEmbeddingCache>.Instance);
         var vector = new DocumentVectorSearchService(db,
-            new DocumentEmbeddingCache(NullLogger<DocumentEmbeddingCache>.Instance), settings,
-            new ExamHttpFactory(http), NullLogger<DocumentVectorSearchService>.Instance);
+            embeddingCache, settings,
+            new ExamHttpFactory(embeddingHttp), NullLogger<DocumentVectorSearchService>.Instance);
         var search = new DocumentSearchAgentTool(db, vector, services.GetRequiredService<LinkGenerator>(),
             new HttpContextAccessor());
         var read = new DocumentReadAgentTool(db, search);
@@ -85,13 +101,26 @@ public static class ExamExecutor
         var nextLabel = 0;
         try
         {
+            if (embeddingContext is not null && documents.Count > 0)
+            {
+                await embeddingContext.Store.EnsureEmbeddingsAsync(documents, embeddingHttp, deadline.Token);
+            }
             foreach (var document in documents)
+            {
+                var serializedEmbedding = embeddingContext?.Store.TryGetSerializedEmbedding(document);
                 db.Documents.Add(new Document
                 {
                     Title = document.Title, Category = document.Category, FilePath = document.Path,
-                    Content = document.Content, SourceCulture = scenario.Culture, FileLastModified = DateTime.UnixEpoch
+                    Content = document.Content, SourceCulture = scenario.Culture, FileLastModified = DateTime.UnixEpoch,
+                    Embedding = serializedEmbedding,
+                    LastEmbeddedAt = serializedEmbedding is not null ? DateTime.UnixEpoch : DateTime.MinValue
                 });
+            }
             await db.SaveChangesAsync(deadline.Token);
+            if (embeddingEnabled)
+            {
+                await embeddingCache.LoadAsync(db);
+            }
             var documentCount = documents.Count;
             JArray? inlineDocumentsSnapshot = documentCount <= InlineSnapshotDocumentLimit
                 ? JArray.FromObject(documents.OrderBy(d => d.Path, StringComparer.Ordinal)
@@ -156,6 +185,8 @@ public static class ExamExecutor
                     ["currentDocumentPath"] = currentDocument?.Path,
                     ["toolsUsed"] = JArray.FromObject(toolsUsed),
                     ["toolCallCount"] = adapted.Tools.Count,
+                    ["embeddingEnabled"] = embeddingEnabled,
+                    ["usedVectorSearch"] = search.LastEvidence.UsedAi,
                     ["documentCount"] = documentCount,
                     ["citations"] = JArray.FromObject(output.Answer.Citations.Select(c => new
                     {

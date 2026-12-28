@@ -18,6 +18,10 @@ public static class ExamReportWriter
             .Append(" · Candidate: ").Append(Encode(report.CandidateId))
             .Append(" · Model: ").Append(Encode(report.Model)).Append(" · Repetition: ")
             .Append(report.Repetition).Append(" · Score: ").Append(Number(report.Total));
+        if (!string.IsNullOrWhiteSpace(report.EmbeddingModel))
+        {
+            html.Append(" · Embedding: <code>").Append(Encode(report.EmbeddingModel)).Append("</code>");
+        }
         if (!string.IsNullOrWhiteSpace(report.ScenarioHash))
         {
             html.Append(" · Scenario hash: <code>").Append(Encode(ShortHash(report.ScenarioHash))).Append("</code>");
@@ -136,6 +140,10 @@ public static class ExamReportWriter
         html.Append("<h1>Exam Summary</h1><p>Started (UTC): ").Append(Encode(report.StartedAt.ToString("O")))
             .Append(" · Pass threshold: ").Append(report.FailBelow.ToString(CultureInfo.InvariantCulture))
             .Append(" · Passed: ").Append(report.Passed);
+        if (!string.IsNullOrWhiteSpace(report.EmbeddingModel))
+        {
+            html.Append(" · Embedding: <code>").Append(Encode(report.EmbeddingModel)).Append("</code>");
+        }
         if (!string.IsNullOrWhiteSpace(report.ScenarioHash))
         {
             html.Append(" · Scenario hash: <code>").Append(Encode(ShortHash(report.ScenarioHash))).Append("</code>");

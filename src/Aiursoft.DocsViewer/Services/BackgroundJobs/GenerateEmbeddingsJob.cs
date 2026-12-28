@@ -24,7 +24,7 @@ public class GenerateEmbeddingsJob(
     ILogger<GenerateEmbeddingsJob> logger) : IBackgroundJob
 {
     internal const int MaxDocumentsPerRun = 50;
-    internal const int MaxInputCharacters = 8192;
+    public const int MaxInputCharacters = 8192;
     private static readonly SemaphoreSlim RunLock = new(1, 1);
 
     public string Name => "Generate Document Embeddings";
@@ -193,7 +193,7 @@ public class GenerateEmbeddingsJob(
         }
     }
 
-    internal static string TruncateForEmbedding(string text, int maxChars)
+    public static string TruncateForEmbedding(string text, int maxChars)
     {
         if (text.Length <= maxChars) return text;
 
@@ -209,19 +209,19 @@ public class GenerateEmbeddingsJob(
         return string.Concat(text.AsSpan(0, head), separator, text.AsSpan(tailStart));
     }
 
-    private static string BuildDocumentText(Document doc)
+    public static string BuildDocumentText(string title, string? content)
     {
         var sb = new StringBuilder();
-        sb.AppendLine(doc.Title);
-        if (!string.IsNullOrWhiteSpace(doc.Content))
+        sb.AppendLine(title);
+        if (!string.IsNullOrWhiteSpace(content))
         {
             // Long documents get head+tail truncated at MaxInputCharacters, which would otherwise
             // drop middle section headings from the embedding vector. Prepend a bounded outline
             // only when truncation will occur so short documents stay unchanged.
-            if (doc.Content.Length > MaxInputCharacters)
+            if (content.Length > MaxInputCharacters)
             {
                 var headings = CurrentDocumentContextProvider.ExtractOutlineHeadings(
-                    doc.Content,
+                    content,
                     maxHeadings: 32,
                     prioritizeTopLevel: true);
                 if (headings.Count > 0)
@@ -235,10 +235,12 @@ public class GenerateEmbeddingsJob(
                     sb.AppendLine(outline);
                 }
             }
-            sb.Append(doc.Content);
+            sb.Append(content);
         }
         return sb.ToString();
     }
+
+    private static string BuildDocumentText(Document doc) => BuildDocumentText(doc.Title, doc.Content);
 
     internal static async Task<bool> TrySaveEmbeddingIfDocumentUnchangedAsync(
         DocsViewerDbContext db,

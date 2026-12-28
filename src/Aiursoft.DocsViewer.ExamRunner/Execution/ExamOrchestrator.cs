@@ -28,6 +28,7 @@ public sealed class ExamOrchestrator
     private readonly Func<LoadedCandidate, IAgentModelClient>? modelFactory;
     private readonly Func<ExamScenario, IAgentModelClient, ExamExecutionOptions?, CancellationToken, Task<ExamAttempt>>? attemptFactory;
     private readonly Func<GitMetadata?> gitMetadataProvider;
+    private readonly Func<LoadedEmbeddingConfiguration, HttpClient>? embeddingHttpClientFactory;
 
     public ExamOrchestrator(
         Func<LoadedCandidate, IAgentModelClient>? modelFactory,
@@ -42,11 +43,13 @@ public sealed class ExamOrchestrator
     public ExamOrchestrator(
         Func<LoadedCandidate, IAgentModelClient>? modelFactory = null,
         Func<ExamScenario, IAgentModelClient, ExamExecutionOptions?, CancellationToken, Task<ExamAttempt>>? attemptFactory = null,
-        Func<GitMetadata?>? gitMetadataProvider = null)
+        Func<GitMetadata?>? gitMetadataProvider = null,
+        Func<LoadedEmbeddingConfiguration, HttpClient>? embeddingHttpClientFactory = null)
     {
         this.modelFactory = modelFactory;
         this.attemptFactory = attemptFactory;
         this.gitMetadataProvider = gitMetadataProvider ?? GitMetadataResolver.Resolve;
+        this.embeddingHttpClientFactory = embeddingHttpClientFactory;
     }
 
     private static readonly IReadOnlyDictionary<string, double> Weights = new Dictionary<string, double>
@@ -80,105 +83,143 @@ public sealed class ExamOrchestrator
                 throw new InvalidOperationException("External corpus directory is required by one or more scenarios.");
             externalCorpus = await DocumentCorpusLoader.LoadAsync(loaded.CorpusDirectory, token);
         }
-        var executionOptions = externalCorpus is null ? null : new ExamExecutionOptions(externalCorpus);
-        var includeTrace = loaded.Configuration.IncludeTrace;
-        var scenarioHash = ComputeScenarioHash(scenarios);
 
-        token.ThrowIfCancellationRequested();
-        var startedAt = DateTimeOffset.UtcNow;
-        var gitMetadata = gitMetadataProvider();
-        var directory = ReserveDirectory(loaded.OutputDirectory, startedAt, gitMetadata);
-        var summaries = new List<CandidateSummary>();
-        foreach (var candidate in loaded.Candidates)
+        HttpClient? ownedEmbeddingHttp = null;
+        ExamEmbeddingContext? embeddingContext = null;
+        var embeddingModel = loaded.Embedding?.Configuration.Model;
+        try
         {
-            var runs = new List<RepetitionReport>();
-            for (var repetition = 1; repetition <= candidate.Candidate.Repetitions; repetition++)
+            if (loaded.Embedding is { } loadedEmbedding)
             {
-                token.ThrowIfCancellationRequested();
-                var cases = new List<EvaluationCaseResult>();
-                var scenarioReports = new List<ScenarioReport>();
+                ownedEmbeddingHttp = embeddingHttpClientFactory is not null
+                    ? embeddingHttpClientFactory(loadedEmbedding)
+                    : new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
+                var embeddingOptions = new ExamEmbeddingOptions(
+                    loadedEmbedding.Configuration.Endpoint,
+                    loadedEmbedding.Configuration.Model,
+                    loadedEmbedding.Credential,
+                    loadedEmbedding.CachePath,
+                    loadedEmbedding.Configuration.MaxConcurrency);
+                var embeddingStore = new ExamEmbeddingStore(embeddingOptions);
+                var documentsToEmbed = new List<ExamDocument>();
+                if (externalCorpus is not null)
+                    documentsToEmbed.AddRange(externalCorpus.Documents);
                 foreach (var scenario in scenarios)
+                    documentsToEmbed.AddRange(scenario.Documents);
+                if (documentsToEmbed.Count > 0)
+                {
+                    await embeddingStore.EnsureEmbeddingsAsync(documentsToEmbed, ownedEmbeddingHttp, token);
+                }
+                embeddingContext = new ExamEmbeddingContext(embeddingOptions, embeddingStore, ownedEmbeddingHttp);
+            }
+
+            var executionOptions = externalCorpus is null && embeddingContext is null
+                ? null
+                : new ExamExecutionOptions(externalCorpus, embeddingContext);
+            var includeTrace = loaded.Configuration.IncludeTrace;
+            var scenarioHash = ComputeScenarioHash(scenarios);
+
+            token.ThrowIfCancellationRequested();
+            var startedAt = DateTimeOffset.UtcNow;
+            var gitMetadata = gitMetadataProvider();
+            var directory = ReserveDirectory(loaded.OutputDirectory, startedAt, gitMetadata);
+            var summaries = new List<CandidateSummary>();
+            foreach (var candidate in loaded.Candidates)
+            {
+                var runs = new List<RepetitionReport>();
+                for (var repetition = 1; repetition <= candidate.Candidate.Repetitions; repetition++)
                 {
                     token.ThrowIfCancellationRequested();
-                    var watch = Stopwatch.StartNew();
-                    EvaluationCaseResult result;
-                    TimeSpan elapsed;
-                    IReadOnlyList<ExamStepDiagnostics>? stepDiagnostics = null;
-                    try
+                    var cases = new List<EvaluationCaseResult>();
+                    var scenarioReports = new List<ScenarioReport>();
+                    foreach (var scenario in scenarios)
                     {
-                        var model = (modelFactory ?? CreateModel)(candidate);
+                        token.ThrowIfCancellationRequested();
+                        var watch = Stopwatch.StartNew();
+                        EvaluationCaseResult result;
+                        TimeSpan elapsed;
+                        IReadOnlyList<ExamStepDiagnostics>? stepDiagnostics = null;
                         try
                         {
-                            var attempt = await (attemptFactory ?? ExamExecutor.RunAsync)(scenario, model, executionOptions, token);
-                            result = attempt.Result;
-                            elapsed = attempt.Elapsed;
-                            stepDiagnostics = attempt.StepDiagnostics;
+                            var model = (modelFactory ?? CreateModel)(candidate);
+                            try
+                            {
+                                var attempt = await (attemptFactory ?? ExamExecutor.RunAsync)(scenario, model, executionOptions, token);
+                                result = attempt.Result;
+                                elapsed = attempt.Elapsed;
+                                stepDiagnostics = attempt.StepDiagnostics;
+                            }
+                            finally
+                            {
+                                (model as IDisposable)?.Dispose();
+                            }
+                            watch.Stop();
                         }
-                        finally
+                        catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
+                        catch (Exception)
                         {
-                            (model as IDisposable)?.Dispose();
+                            elapsed = watch.Elapsed;
+                            result = new AssertionEvaluator().Evaluate(ScenarioLoader.ToCase(scenario),
+                                new EvaluationEvidence([], false, "ExecutionFailure"));
                         }
-                        watch.Stop();
+                        cases.Add(result);
+                        var steps = includeTrace ? BuildStepReports(scenario, result, stepDiagnostics) : null;
+                        scenarioReports.Add(new ScenarioReport(
+                            scenario.Id,
+                            result.Valid,
+                            result.Passed,
+                            result.Score,
+                            elapsed.TotalSeconds,
+                            ClassifyFailureKind(result),
+                            result.Assertions.Select(a => new AssertionReport(
+                                a.Id,
+                                a.Dimension,
+                                a.Matched,
+                                a.Earned,
+                                a.Maximum,
+                                a.Required,
+                                a.HardFail,
+                                includeTrace && !string.IsNullOrWhiteSpace(a.Detail) ? a.Detail : null)).ToArray(),
+                            includeTrace ? result.Error : null,
+                            steps));
                     }
-                    catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
-                    catch (Exception)
-                    {
-                        elapsed = watch.Elapsed;
-                        result = new AssertionEvaluator().Evaluate(ScenarioLoader.ToCase(scenario),
-                            new EvaluationEvidence([], false, "ExecutionFailure"));
-                    }
-                    cases.Add(result);
-                    var steps = includeTrace ? BuildStepReports(scenario, result, stepDiagnostics) : null;
-                    scenarioReports.Add(new ScenarioReport(
-                        scenario.Id,
-                        result.Valid,
-                        result.Passed,
-                        result.Score,
-                        elapsed.TotalSeconds,
-                        ClassifyFailureKind(result),
-                        result.Assertions.Select(a => new AssertionReport(
-                            a.Id,
-                            a.Dimension,
-                            a.Matched,
-                            a.Earned,
-                            a.Maximum,
-                            a.Required,
-                            a.HardFail,
-                            includeTrace && !string.IsNullOrWhiteSpace(a.Detail) ? a.Detail : null)).ToArray(),
-                        includeTrace ? result.Error : null,
-                        steps));
+                    var score = EvaluationScoreCalculator.Calculate(cases, Weights);
+                    var report = new RepetitionReport(
+                        "1.0",
+                        candidate.Candidate.Id,
+                        candidate.Candidate.Model,
+                        repetition,
+                        score.Total,
+                        score.Incomplete,
+                        score.Dimensions.Select(d => new DimensionReport(
+                            d.Dimension, d.Score, d.Weight, d.Contribution)).ToArray(),
+                        scenarioReports,
+                        scenarioHash,
+                        gitMetadata,
+                        embeddingModel);
+                    runs.Add(report);
+                    await ExamReportWriter.WriteAsync(report,
+                        Path.Combine(directory, candidate.Candidate.Id, $"repetition-{repetition}"), token);
                 }
-                var score = EvaluationScoreCalculator.Calculate(cases, Weights);
-                var report = new RepetitionReport(
-                    "1.0",
-                    candidate.Candidate.Id,
-                    candidate.Candidate.Model,
-                    repetition,
-                    score.Total,
-                    score.Incomplete,
-                    score.Dimensions.Select(d => new DimensionReport(
-                        d.Dimension, d.Score, d.Weight, d.Contribution)).ToArray(),
-                    scenarioReports,
-                    scenarioHash,
-                    gitMetadata);
-                runs.Add(report);
-                await ExamReportWriter.WriteAsync(report,
-                    Path.Combine(directory, candidate.Candidate.Id, $"repetition-{repetition}"), token);
+                var totals = runs.Select(run => run.Total).ToArray();
+                var mean = totals.Average();
+                summaries.Add(new CandidateSummary(candidate.Candidate.Id, candidate.Candidate.Model, runs.Count,
+                    mean, totals.Min(), totals.Max(), Math.Sqrt(totals.Average(total => Math.Pow(total - mean, 2))),
+                    runs.Count(run => !run.Incomplete) / (double)runs.Count, runs.Count(run => run.Incomplete),
+                    runs.Sum(run => run.Scenarios.Count(scenario => !scenario.Valid)),
+                    Weights.Keys.Order(StringComparer.Ordinal).Select(dimension => new DimensionSummary(dimension,
+                        runs.Average(run => run.Dimensions.Single(d => d.Dimension == dimension).Score),
+                        runs.Average(run => run.Dimensions.Single(d => d.Dimension == dimension).Contribution))).ToArray()));
             }
-            var totals = runs.Select(run => run.Total).ToArray();
-            var mean = totals.Average();
-            summaries.Add(new CandidateSummary(candidate.Candidate.Id, candidate.Candidate.Model, runs.Count,
-                mean, totals.Min(), totals.Max(), Math.Sqrt(totals.Average(total => Math.Pow(total - mean, 2))),
-                runs.Count(run => !run.Incomplete) / (double)runs.Count, runs.Count(run => run.Incomplete),
-                runs.Sum(run => run.Scenarios.Count(scenario => !scenario.Valid)),
-                Weights.Keys.Order(StringComparer.Ordinal).Select(dimension => new DimensionSummary(dimension,
-                    runs.Average(run => run.Dimensions.Single(d => d.Dimension == dimension).Score),
-                    runs.Average(run => run.Dimensions.Single(d => d.Dimension == dimension).Contribution))).ToArray()));
+            var passed = summaries.All(summary => summary.IncompleteRuns == 0 && summary.Mean >= loaded.Configuration.FailBelow);
+            var summaryReport = new SummaryReport("1.0", startedAt, loaded.Configuration.FailBelow, passed, summaries, scenarioHash, gitMetadata, embeddingModel);
+            await ExamReportWriter.WriteSummaryAsync(summaryReport, directory, token);
+            return new ExamExecutionResult(passed ? 0 : 2, directory, summaryReport);
         }
-        var passed = summaries.All(summary => summary.IncompleteRuns == 0 && summary.Mean >= loaded.Configuration.FailBelow);
-        var summaryReport = new SummaryReport("1.0", startedAt, loaded.Configuration.FailBelow, passed, summaries, scenarioHash, gitMetadata);
-        await ExamReportWriter.WriteSummaryAsync(summaryReport, directory, token);
-        return new ExamExecutionResult(passed ? 0 : 2, directory, summaryReport);
+        finally
+        {
+            ownedEmbeddingHttp?.Dispose();
+        }
     }
 
     private static IReadOnlyList<StepReport>? BuildStepReports(

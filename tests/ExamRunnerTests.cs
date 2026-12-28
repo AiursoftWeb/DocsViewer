@@ -1,3 +1,5 @@
+using System.Net;
+using System.Text;
 using System.Text.Json;
 using Aiursoft.AgentKit;
 using Aiursoft.AgentKit.Evaluator;
@@ -365,6 +367,164 @@ public sealed class ExamRunnerTests
         {
             Environment.SetEnvironmentVariable(envName, null);
             Directory.Delete(root, true);
+        }
+    }
+
+    [TestMethod]
+    public async Task ConfigurationLoadsAndValidatesEmbeddingSettings()
+    {
+        var root = Path.Combine(Path.GetTempPath(), $"docs-exam-embed-cfg-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        var envName = "DOCSVIEWER_TEST_EMBED_TOKEN_" + Guid.NewGuid().ToString("N");
+        try
+        {
+            File.Copy(Scenarios, Path.Combine(root, "scenario.json"));
+            var configPath = Path.Combine(root, "config.json");
+            Environment.SetEnvironmentVariable(envName, "embed-token-secret");
+
+            string BuildConfig(string endpoint, string cachePath, object auth, int maxConcurrency = 4) => JsonSerializer.Serialize(new
+            {
+                schemaVersion = "1.0",
+                scenarios = new[] { "scenario.json" },
+                embedding = new
+                {
+                    endpoint,
+                    model = "bge-m3",
+                    cachePath,
+                    maxConcurrency,
+                    authentication = auth
+                },
+                candidates = new[]
+                {
+                    new
+                    {
+                        id = "candidate",
+                        endpoint = "https://example.invalid/v1/chat/completions",
+                        model = "test",
+                        authentication = new { mode = "none" }
+                    }
+                }
+            });
+
+            await File.WriteAllTextAsync(configPath, BuildConfig("https://embed.example.invalid", "obj/exam-cache/embeddings.json",
+                new { mode = "bearer", environmentVariable = envName }));
+            var loadedHttps = await ExamConfigurationLoader.LoadAsync(configPath);
+            Assert.IsNotNull(loadedHttps.Embedding);
+            Assert.AreEqual("bge-m3", loadedHttps.Embedding.Configuration.Model);
+            Assert.AreEqual("embed-token-secret", loadedHttps.Embedding.Credential);
+            Assert.AreEqual(Path.Combine(root, "obj", "exam-cache", "embeddings.json"), loadedHttps.Embedding.CachePath);
+
+            // Local loopback HTTP is permitted for local Ollama instances.
+            await File.WriteAllTextAsync(configPath, BuildConfig("http://127.0.0.1:11434", "obj/exam-cache/local.json",
+                new { mode = "none" }));
+            var loadedLocal = await ExamConfigurationLoader.LoadAsync(configPath);
+            Assert.IsNotNull(loadedLocal.Embedding);
+            Assert.IsNull(loadedLocal.Embedding.Credential);
+
+            // Remote plain HTTP is rejected.
+            await File.WriteAllTextAsync(configPath, BuildConfig("http://embed.example.invalid", "obj/exam-cache/bad.json",
+                new { mode = "none" }));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => ExamConfigurationLoader.LoadAsync(configPath));
+
+            // Escaping cachePath is rejected.
+            await File.WriteAllTextAsync(configPath, BuildConfig("https://embed.example.invalid", "../escape.json",
+                new { mode = "none" }));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => ExamConfigurationLoader.LoadAsync(configPath));
+
+            // Missing credential env var is rejected.
+            await File.WriteAllTextAsync(configPath, BuildConfig("https://embed.example.invalid", "obj/exam-cache/e.json",
+                new { mode = "bearer", environmentVariable = "MISSING_EMBED_ENV_" + Guid.NewGuid().ToString("N") }));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => ExamConfigurationLoader.LoadAsync(configPath));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(envName, null);
+            Directory.Delete(root, true);
+        }
+    }
+
+    [TestMethod]
+    public async Task OrchestratorPrewarmsAndReusesEmbeddingCacheAcrossRepetitionsWithoutLeakingToken()
+    {
+        var root = Path.Combine(Path.GetTempPath(), $"docs-exam-orch-embed-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        try
+        {
+            var scenario = ScenarioLoader.Load(Scenarios).Single(item => item.Id == "grounded-answer");
+            var fixture = Path.Combine(root, "scenario.json");
+            await File.WriteAllTextAsync(fixture, Newtonsoft.Json.JsonConvert.SerializeObject(scenario));
+            var cachePath = Path.Combine(root, "cache", "embeddings.json");
+            var candidate = Candidate("candidate"); // Repetitions = 2
+            var embeddingConfig = new EmbeddingConfiguration
+            {
+                Endpoint = "https://embed.example.invalid",
+                Model = "bge-m3",
+                CachePath = "cache/embeddings.json",
+                Authentication = new CandidateAuthentication { Mode = "bearer", EnvironmentVariable = "UNUSED" }
+            };
+            var loaded = new LoadedExamConfiguration(
+                new ExamConfiguration { SchemaVersion = "1.0", Scenarios = ["scenario.json"], FailBelow = 100, Candidates = [candidate], Embedding = embeddingConfig },
+                [fixture],
+                Path.Combine(root, "reports"),
+                [new LoadedCandidate(candidate, null)],
+                Embedding: new LoadedEmbeddingConfiguration(embeddingConfig, "embed-canary-token", cachePath));
+
+            var docEmbedCalls = 0;
+            var queryEmbedCalls = 0;
+            var orchestrator = new ExamOrchestrator(
+                _ => new ScriptedExamModel(scenario.Turns),
+                attemptFactory: null,
+                gitMetadataProvider: null,
+                embeddingHttpClientFactory: _ => new HttpClient(new DelegateHttpHandler(body =>
+                {
+                    using var parsed = JsonDocument.Parse(body);
+                    var input = parsed.RootElement.GetProperty("input").GetString() ?? string.Empty;
+                    if (input.Contains("release switch", StringComparison.Ordinal))
+                        Interlocked.Increment(ref docEmbedCalls);
+                    else
+                        Interlocked.Increment(ref queryEmbedCalls);
+                    return JsonSerializer.Serialize(new { embeddings = new[] { new[] { 1f, 0f, 0f, 0f } } });
+                })));
+
+            var result = await orchestrator.RunAsync(loaded);
+
+            Assert.AreEqual(0, result.ExitCode);
+            Assert.AreEqual(1, docEmbedCalls); // Embedded once during prewarm, reused across both repetitions.
+            Assert.AreEqual(2, queryEmbedCalls); // 1 query per repetition.
+            Assert.AreEqual("bge-m3", result.Summary.EmbeddingModel);
+            Assert.IsTrue(File.Exists(cachePath));
+            Assert.IsFalse((await File.ReadAllTextAsync(cachePath)).Contains("embed-canary-token", StringComparison.Ordinal));
+
+            var rep1Json = await File.ReadAllTextAsync(Path.Combine(result.OutputDirectory, "candidate", "repetition-1", "report.json"));
+            var rep1Html = await File.ReadAllTextAsync(Path.Combine(result.OutputDirectory, "candidate", "repetition-1", "report.html"));
+            var summaryJson = await File.ReadAllTextAsync(Path.Combine(result.OutputDirectory, "summary.json"));
+            Assert.IsFalse(rep1Json.Contains("embed-canary-token", StringComparison.Ordinal));
+            Assert.IsFalse(summaryJson.Contains("embed-canary-token", StringComparison.Ordinal));
+            StringAssert.Contains(rep1Html, "bge-m3");
+            var parsedRep1 = JsonSerializer.Deserialize<RepetitionReport>(rep1Json, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+            Assert.AreEqual("bge-m3", parsedRep1.EmbeddingModel);
+            Assert.IsTrue(parsedRep1.Scenarios.Single().Steps!.Single().State.GetProperty("usedVectorSearch").GetBoolean());
+
+            // Second orchestrator run reuses the persisted disk cache with 0 document embedding calls.
+            var second = await orchestrator.RunAsync(loaded);
+            Assert.AreEqual(0, second.ExitCode);
+            Assert.AreEqual(1, docEmbedCalls);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    private sealed class DelegateHttpHandler(Func<string, string> responder) : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var body = await request.Content!.ReadAsStringAsync(cancellationToken);
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(responder(body), Encoding.UTF8, "application/json")
+            };
         }
     }
 

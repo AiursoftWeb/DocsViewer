@@ -64,7 +64,8 @@ public sealed record RepetitionReport(
     IReadOnlyList<DimensionReport> Dimensions,
     IReadOnlyList<ScenarioReport> Scenarios,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ScenarioHash = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] GitMetadata? Git = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] GitMetadata? Git = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? EmbeddingModel = null);
 
 public sealed record DimensionSummary(string Dimension, double MeanScore, double MeanContribution);
 
@@ -88,4 +89,5 @@ public sealed record SummaryReport(
     bool Passed,
     IReadOnlyList<CandidateSummary> Candidates,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ScenarioHash = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] GitMetadata? Git = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] GitMetadata? Git = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? EmbeddingModel = null);
