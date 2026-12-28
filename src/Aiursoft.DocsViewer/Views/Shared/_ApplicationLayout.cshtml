@@ -48,6 +48,7 @@
 }
 @* ReSharper disable once Razor.SectionNotResolved *@
 @section styles {
+    <link rel="stylesheet" href="~/styles/docs-layout.css" asp-append-version="true" />
     @await RenderSectionAsync("styles", required: false)
     @if (showFloatingAssistant)
     {

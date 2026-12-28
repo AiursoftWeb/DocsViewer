@@ -263,4 +263,41 @@ public class AdmonitionPreprocessorTests
         Assert.IsTrue(html.Contains("<strong>Markdown</strong>"));
         Assert.IsFalse(html.Contains("<script>"));
     }
+
+    [TestMethod]
+    [DataRow("note", "info", "text-primary")]
+    [DataRow("info", "info", "text-primary")]
+    [DataRow("abstract", "file-text", "text-secondary")]
+    [DataRow("summary", "file-text", "text-secondary")]
+    [DataRow("tip", "lightbulb", "text-success")]
+    [DataRow("hint", "lightbulb", "text-success")]
+    [DataRow("success", "circle-check", "text-success")]
+    [DataRow("check", "circle-check", "text-success")]
+    [DataRow("done", "circle-check", "text-success")]
+    [DataRow("question", "circle-help", "text-info")]
+    [DataRow("help", "circle-help", "text-info")]
+    [DataRow("faq", "circle-help", "text-info")]
+    [DataRow("warning", "triangle-alert", "text-warning-emphasis")]
+    [DataRow("failure", "circle-x", "text-danger")]
+    [DataRow("fail", "circle-x", "text-danger")]
+    [DataRow("danger", "octagon-alert", "text-danger")]
+    [DataRow("error", "octagon-alert", "text-danger")]
+    [DataRow("bug", "bug", "text-danger")]
+    [DataRow("example", "book-open", "text-success")]
+    [DataRow("quote", "quote", "text-secondary")]
+    [DataRow("cite", "quote", "text-secondary")]
+    [DataRow("customtype", "sticky-note", "text-secondary")]
+    public void AllAdmonitionTypes_EmitLucideIconsInsteadOfRawEmojiEntities(
+        string type,
+        string expectedIcon,
+        string expectedColorClass)
+    {
+        var input = $"!!! {type} \"Check Title\"\n    Body content.\n";
+        var result = AdmonitionPreprocessor.Preprocess(input);
+
+        Assert.IsTrue(
+            result.Contains($"<i class=\"admonition-icon {expectedColorClass}\" data-lucide=\"{expectedIcon}\" aria-hidden=\"true\"></i><span>Check Title</span>", StringComparison.Ordinal),
+            $"Expected Lucide icon '{expectedIcon}' with '{expectedColorClass}' for admonition type '{type}', got:\n{result}");
+        Assert.IsFalse(result.Contains("&#", StringComparison.Ordinal), "Should not emit raw Unicode emoji HTML entities.");
+    }
 }

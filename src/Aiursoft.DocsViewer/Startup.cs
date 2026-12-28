@@ -138,6 +138,8 @@ public class Startup : IWebStartup
             sanitizer.AllowedAttributes.Add("class");
             sanitizer.AllowedAttributes.Add("loading");
             sanitizer.AllowedAttributes.Add("decoding");
+            sanitizer.AllowedAttributes.Add("data-lucide");
+            sanitizer.AllowedAttributes.Add("aria-hidden");
             return sanitizer;
         });
 

@@ -113,25 +113,25 @@ public static partial class AdmonitionPreprocessor
 
             var body = string.Join("\n", bodyLines);
 
-            var (emoji, bgClass, borderClass) = type switch
+            var (iconName, iconColorClass, bgClass, borderClass) = type switch
             {
-                "note" or "info" => ("&#8505;&#65039;", "bg-body-tertiary", "border-primary"),
-                "abstract" or "summary" => ("&#128196;", "bg-body-tertiary", "border-secondary"),
-                "tip" or "hint" => ("&#128161;", "bg-body-tertiary", "border-success"),
-                "success" or "check" or "done" => ("&#9989;", "bg-body-tertiary", "border-success"),
-                "question" or "help" or "faq" => ("&#10067;", "bg-body-tertiary", "border-info"),
-                "warning" => ("&#9888;&#65039;", "bg-warning-subtle", "border-warning"),
-                "failure" or "fail" => ("&#10060;", "bg-danger-subtle", "border-danger"),
-                "danger" or "error" => ("&#128721;", "bg-danger-subtle", "border-danger"),
-                "bug" => ("&#128027;", "bg-danger-subtle", "border-danger"),
-                "example" => ("&#128214;", "bg-body-tertiary", "border-success"),
-                "quote" or "cite" => ("&#128172;", "bg-body-tertiary", "border-secondary"),
-                _ => ("&#128221;", "bg-body-tertiary", "border-secondary")
+                "note" or "info" => ("info", "text-primary", "bg-body-tertiary", "border-primary"),
+                "abstract" or "summary" => ("file-text", "text-secondary", "bg-body-tertiary", "border-secondary"),
+                "tip" or "hint" => ("lightbulb", "text-success", "bg-body-tertiary", "border-success"),
+                "success" or "check" or "done" => ("circle-check", "text-success", "bg-body-tertiary", "border-success"),
+                "question" or "help" or "faq" => ("circle-help", "text-info", "bg-body-tertiary", "border-info"),
+                "warning" => ("triangle-alert", "text-warning-emphasis", "bg-warning-subtle", "border-warning"),
+                "failure" or "fail" => ("circle-x", "text-danger", "bg-danger-subtle", "border-danger"),
+                "danger" or "error" => ("octagon-alert", "text-danger", "bg-danger-subtle", "border-danger"),
+                "bug" => ("bug", "text-danger", "bg-danger-subtle", "border-danger"),
+                "example" => ("book-open", "text-success", "bg-body-tertiary", "border-success"),
+                "quote" or "cite" => ("quote", "text-secondary", "bg-body-tertiary", "border-secondary"),
+                _ => ("sticky-note", "text-secondary", "bg-body-tertiary", "border-secondary")
             };
 
             var safeTitle = WebUtility.HtmlEncode(title);
             var openingHtml = $"<div class=\"admonition {bgClass} border-start border-4 {borderClass} rounded-2 p-3 my-3\">\n" +
-                              $"<p class=\"admonition-title fw-semibold mb-2\">{emoji} {safeTitle}</p>\n" +
+                              $"<p class=\"admonition-title fw-semibold mb-2\"><i class=\"admonition-icon {iconColorClass}\" data-lucide=\"{iconName}\" aria-hidden=\"true\"></i><span>{safeTitle}</span></p>\n" +
                               (isCollapsible ? "<details open><summary class=\"d-none\"></summary>\n" : string.Empty);
             var closingHtml = (isCollapsible ? "</details>\n" : string.Empty) + "</div>\n";
             var html = protectHtml(openingHtml) + $"\n{body}\n\n" + protectHtml(closingHtml);
