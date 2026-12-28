@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using Aiursoft.DocsViewer.Entities;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Playwright;
 using SkiaSharp;
 using static Microsoft.Playwright.Assertions;
@@ -8,6 +10,88 @@ namespace Aiursoft.DocsViewer.Tests.BrowserTests;
 [TestClass]
 public class SmokeTests : BrowserTestBase
 {
+    [TestMethod]
+    public async Task DocumentPageRendersLucideAdmonitionsClearSidebarChevronAndDarkTables()
+    {
+        using (var scope = Server!.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<DocsViewerDbContext>();
+            db.Documents.Add(new Document
+            {
+                FilePath = "Skills/File System Management/Mounting-Remote-Folder.md",
+                Title = "Mounting Remote Folder",
+                Category = "Skills",
+                SourceCulture = "en-US",
+                FileLastModified = DateTime.UtcNow,
+                Content = """
+                          # Mounting Remote Folder
+
+                          !!! tip "Need a quick answer while reading?"
+                              Use Docs Assistant in the corner.
+
+                          !!! warning "Heads up"
+                              Verify mount permissions first.
+
+                          | Branch | Support Window |
+                          | --- | --- |
+                          | 2.0 LTS | 5 years |
+                          | 2.1 Standard | 9 months |
+                          """
+            });
+            await db.SaveChangesAsync();
+
+            var cache = scope.ServiceProvider.GetRequiredService<IMemoryCache>();
+            cache.Remove("document_tree");
+        }
+
+        await Page.SetViewportSizeAsync(1440, 900);
+        await NavigateAsync("/Skills/File%20System%20Management/Mounting-Remote-Folder.html");
+
+        // 1. Lucide replaced admonition <i> tags with real inline <svg> icons (no emoji tofu).
+        var tipSvg = Page.Locator(".admonition .admonition-title svg.lucide-lightbulb");
+        var warningSvg = Page.Locator(".admonition .admonition-title svg.lucide-triangle-alert");
+        await Expect(tipSvg).ToBeVisibleAsync();
+        await Expect(warningSvg).ToBeVisibleAsync();
+
+        var tipBox = await tipSvg.BoundingBoxAsync();
+        Assert.IsNotNull(tipBox);
+        Assert.IsGreaterThan(0, tipBox.Width);
+        Assert.IsGreaterThan(0, tipBox.Height);
+
+        // 2. Sidebar collapsible label "File System Management" has clear space before the ::before chevron.
+        var folderLink = Page.Locator("#sidebar a.sidebar-link[data-bs-toggle='collapse']", new() { HasTextString = "File System Management" });
+        await Expect(folderLink).ToBeVisibleAsync();
+
+        var chevronClearancePx = await folderLink.EvaluateAsync<double>("""
+            link => {
+                const linkRect = link.getBoundingClientRect();
+                const span = link.querySelector('span');
+                const range = document.createRange();
+                range.selectNodeContents(span);
+                const textRect = range.getBoundingClientRect();
+                const spanRect = span.getBoundingClientRect();
+                const effectiveRight = Math.max(textRect.right, spanRect.right);
+                const before = getComputedStyle(link, '::before');
+                const rightOffset = parseFloat(before.right) || 0;
+                const chevronLeft = linkRect.right - rightOffset - 6;
+                return chevronLeft - effectiveRight;
+            }
+            """);
+        Assert.IsGreaterThan(8.0, chevronClearancePx, $"Expected > 8px clearance between sidebar label and chevron, got {chevronClearancePx:F1}px.");
+
+        // 3. Dark mode markdown tables use dark surfaces instead of light #f6f8fa.
+        await Page.EvaluateAsync("() => document.documentElement.setAttribute('data-bs-theme', 'dark')");
+        var tableColors = await Page.EvaluateAsync<string[]>("""
+            () => {
+                const th = document.querySelector('.markdown-content table th');
+                const evenRow = document.querySelector('.markdown-content table tr:nth-child(even)');
+                return [getComputedStyle(th).backgroundColor, getComputedStyle(evenRow).backgroundColor];
+            }
+            """);
+        Assert.AreEqual("rgb(22, 27, 34)", tableColors[0], $"Expected dark header background in dark mode, got {tableColors[0]}.");
+        Assert.AreNotEqual("rgb(246, 248, 250)", tableColors[1], "Even table rows must not stay light #f6f8fa in dark mode.");
+    }
+
     [TestMethod]
     public async Task LoginPageRendersWithLocalAssets()
     {

@@ -35,6 +35,7 @@
     <None Include="../src/Aiursoft.DocsViewer/wwwroot/scripts/system.js" TargetPath="wwwroot/scripts/system.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../src/Aiursoft.DocsViewer/wwwroot/scripts/uploader.js" TargetPath="wwwroot/scripts/uploader.js" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../src/Aiursoft.DocsViewer/wwwroot/styles/agent-widget.css" TargetPath="wwwroot/styles/agent-widget.css" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../src/Aiursoft.DocsViewer/wwwroot/styles/docs-layout.css" TargetPath="wwwroot/styles/docs-layout.css" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../src/Aiursoft.DocsViewer/wwwroot/styles/markdown-reader.css" TargetPath="wwwroot/styles/markdown-reader.css" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../src/Aiursoft.DocsViewer/wwwroot/styles/site.css" TargetPath="wwwroot/styles/site.css" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../src/Aiursoft.DocsViewer/wwwroot/styles/uploader.css" TargetPath="wwwroot/styles/uploader.css" CopyToOutputDirectory="PreserveNewest" />
