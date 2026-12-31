@@ -18,9 +18,17 @@ public class BasicTests : TestBase
         Assert.IsTrue(options.Enabled);
         options.PermitLimit = 2;
 
-        using var first = await Http.GetAsync("/Culture/Set?culture=en-US");
+        using var first = await Http.PostAsync("/Culture/Set", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["culture"] = "en-US",
+            ["returnUrl"] = "/"
+        }));
         using var second = await Http.GetAsync("/Home/Index");
-        using var rejected = await Http.GetAsync("/Culture/Set?culture=zh-CN");
+        using var rejected = await Http.PostAsync("/Culture/Set", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["culture"] = "zh-CN",
+            ["returnUrl"] = "/"
+        }));
         Assert.AreEqual(HttpStatusCode.Found, first.StatusCode);
         Assert.AreEqual(HttpStatusCode.OK, second.StatusCode);
         Assert.AreEqual(HttpStatusCode.TooManyRequests, rejected.StatusCode);
