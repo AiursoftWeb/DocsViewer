@@ -158,6 +158,8 @@ public sealed class CurrentDocumentAndMultiTurnAgentTests
         Assert.IsTrue(formatted.Length <= CurrentDocumentContextProvider.MaxTotalPromptCharacters,
             $"Expected <= {CurrentDocumentContextProvider.MaxTotalPromptCharacters} chars, got {formatted.Length}.");
         Assert.IsFalse(formatted.Contains("---", StringComparison.Ordinal));
+        Assert.IsFalse(formatted.Contains("Lead excerpt:", StringComparison.Ordinal));
+        Assert.IsFalse(formatted.Contains("concise introduction to AnduinOS installation", StringComparison.Ordinal));
         StringAssert.Contains(formatted, "Navigation update: User switched reading view from guides/overview.md to guides/install.md");
         StringAssert.Contains(formatted, "Outline (H2/H3):");
 

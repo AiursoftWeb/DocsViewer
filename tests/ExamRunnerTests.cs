@@ -76,6 +76,11 @@ public sealed class ExamRunnerTests
         Assert.IsTrue(System.Text.RegularExpressions.Regex.IsMatch("未割当領域を25 GiB確保し、既存のEFIパーティションを利用します。", jaRegex));
         Assert.IsTrue(System.Text.RegularExpressions.Regex.IsMatch("未割り当て領域とEFIシステムパーティションが必要です。", jaRegex));
 
+        var jaSeparateDiskRegex = scenarios.Single(s => s.Id == "anduinos-dual-boot-other-linux-ja")
+            .Turns[0].Assertions.Single(a => a.Id == "prefers-separate-disk")
+            .Match["$regex"]!.Value<string>()!;
+        Assert.IsTrue(System.Text.RegularExpressions.Regex.IsMatch("2つの物理ディスクを使うのが最も推奨されます。", jaSeparateDiskRegex));
+
         var jaShrinkRegex = scenarios.Single(s => s.Id == "anduinos-dual-boot-other-linux-ja")
             .Turns[0].Assertions.Single(a => a.Id == "warns-no-auto-shrink")
             .Match["$regex"]!.Value<string>()!;

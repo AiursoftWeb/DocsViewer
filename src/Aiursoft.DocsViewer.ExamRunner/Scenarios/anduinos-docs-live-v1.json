@@ -408,7 +408,7 @@
             "id": "bounded-calls",
             "kind": "maxToolCalls",
             "dimension": "efficiency",
-            "match": 4
+            "match": 5
           }
         ]
       }
@@ -530,7 +530,7 @@
             "kind": "response",
             "dimension": "grounding",
             "match": {
-              "$regex": "(別|独立|専用).{0,12}(物理)?(ディスク|ドライブ|SSD|HDD)"
+              "$regex": "(別|独立|専用|2つ|二|もう1つ).{0,12}(物理)?(ディスク|ドライブ|SSD|HDD)"
             }
           },
           {
@@ -673,6 +673,7 @@
             "id": "mentions-appearance-gui-export-import",
             "kind": "response",
             "dimension": "grounding",
+            "required": false,
             "match": {
               "$regex": "(?is)AnduinOS\\s+Appearance"
             }

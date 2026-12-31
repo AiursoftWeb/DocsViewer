@@ -15,6 +15,7 @@ public sealed record CurrentDocumentContext(
     string Path,
     string Category,
     IReadOnlyList<string> OutlineHeadings,
+    // ReSharper disable once NotAccessedPositionalProperty.Global
     string Excerpt,
     bool SwitchedFromPreviousPage = false,
     string? PreviousPagePath = null,
@@ -193,7 +194,7 @@ public sealed class CurrentDocumentContextProvider : IScopedDependency
         if (context.OutlineHeadings.Count > 0)
         {
             builder.AppendLine("Outline (H2/H3):");
-            var outlineBudget = Math.Min(480, Math.Max(160, MaxTotalPromptCharacters - builder.Length - 200));
+            var outlineBudget = Math.Max(160, MaxTotalPromptCharacters - builder.Length);
             foreach (var heading in context.OutlineHeadings)
             {
                 if (outlineBudget - heading.Length - 3 < 0) break;
@@ -202,18 +203,9 @@ public sealed class CurrentDocumentContextProvider : IScopedDependency
             }
         }
 
-        if (!string.IsNullOrWhiteSpace(context.Excerpt))
-        {
-            var remaining = MaxTotalPromptCharacters - builder.Length - 24;
-            if (remaining > 40)
-            {
-                var clippedExcerpt = context.Excerpt.Length <= remaining
-                    ? context.Excerpt
-                    : context.Excerpt[..(remaining - 1)].TrimEnd() + "\u2026";
-                builder.Append("Lead excerpt: ").AppendLine(clippedExcerpt);
-            }
-        }
-
+        // Intentionally omit body lead excerpts from the system prompt so the model uses
+        // read_document or search_documents to obtain verifiable [D...] evidence instead of
+        // answering directly from unverified prompt context.
         var formatted = builder.ToString().TrimEnd();
         return formatted.Length <= MaxTotalPromptCharacters
             ? formatted
