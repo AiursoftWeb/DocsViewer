@@ -11,6 +11,15 @@ namespace Aiursoft.DocsViewer.Controllers;
 [LimitPerMin]
 public class CultureController : ControllerBase
 {
+    [HttpGet("/Culture/Set")]
+    [HttpHead("/Culture/Set")]
+    public IActionResult RejectGet()
+    {
+        Response.Headers.Allow = "POST";
+        return StatusCode(StatusCodes.Status405MethodNotAllowed);
+    }
+
+    [HttpPost]
     public IActionResult Set(string culture, string returnUrl)
     {
         if (string.IsNullOrEmpty(culture))
